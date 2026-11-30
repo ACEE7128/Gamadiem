@@ -1,0 +1,457 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* =========================================================
+   THEME TOGGLE BUTTON (LIGHT & DARK MODES)
+   ========================================================= */
+.theme-toggle-btn {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  margin-top: auto;
+  margin-bottom: 6px;
+  justify-content: flex-start;
+  text-align: left;
+  font-family: inherit;
+}
+
+.theme-toggle-btn .theme-toggle-icon {
+  width: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.sidebar .navigation .theme-toggle-btn + #logoutLink {
+  margin-top: 6px;
+}
+
+.auth-nav-button.theme-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* =========================================================
+   DARK MODE OVERRIDES (html[data-theme="dark"])
+   Modern Dark Finance App UI/UX
+   ========================================================= */
+html[data-theme="dark"] {
+  --bg-canvas: #0D0F14;
+  --bg-surface: #151822;
+  --bg-subtle: #1C202D;
+  --bg-input: #1A1E2B;
+  --bg-elevated: #232838;
+  --border-soft: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  --slate-950: #0A0C10;
+  --slate-900: #FFFFFF;
+  --slate-800: #1C202D;
+  --slate-700: #C8CDD9;
+  --slate-500: #8E94A8;
+  --slate-400: #5E6478;
+
+  --gold-600: #E03E5C;
+  --gold-500: #FF4D6D;
+  --gold-400: #FF6B85;
+  --gold-100: rgba(255, 77, 109, 0.14);
+
+  --emerald-600: #00D68F;
+  --emerald-100: rgba(0, 214, 143, 0.12);
+  --crimson-600: #FF4D6D;
+  --crimson-100: rgba(255, 77, 109, 0.14);
+
+  --accent-pink: #FF4D6D;
+  --accent-gradient: linear-gradient(135deg, #FF5E62 0%, #FF9966 50%, #FF4D79 100%);
+  --accent-gradient-btn: linear-gradient(135deg, #FF4D6D 0%, #E03E5C 100%);
+  --accent-green: #00D68F;
+  --accent-amber: #FFB547;
+
+  --font-display: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.5);
+  --shadow-pink: 0 8px 24px rgba(255, 77, 109, 0.28);
+}
+
+/* Global Body & Typography */
+html[data-theme="dark"] body {
+  background: var(--bg-canvas);
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+}
+
+/* Sidebar */
+html[data-theme="dark"] .sidebar {
+  background: #151822;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .brand-icon,
+html[data-theme="dark"] .brand-mark {
+  background: var(--accent-gradient);
+  border-color: transparent;
+  box-shadow: var(--shadow-pink);
+}
+
+html[data-theme="dark"] .nav-item {
+  color: #8E94A8;
+}
+
+html[data-theme="dark"] .nav-item img {
+  filter: brightness(0) invert(1) opacity(0.55);
+}
+
+html[data-theme="dark"] .nav-item:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+html[data-theme="dark"] .nav-item:hover img {
+  filter: brightness(0) invert(1) opacity(0.95);
+}
+
+html[data-theme="dark"] .nav-item.active {
+  background: rgba(255, 77, 109, 0.14);
+  color: #FF4D6D;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 22px;
+  background: #FF4D6D;
+  border-radius: 0 4px 4px 0;
+}
+
+html[data-theme="dark"] .nav-item.active img {
+  filter: brightness(0) saturate(100%) invert(42%) sepia(93%) saturate(1352%) hue-rotate(326deg) brightness(101%) contrast(101%);
+}
+
+html[data-theme="dark"] .theme-toggle-btn {
+  background: #1C202D;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #C8CDD9;
+}
+
+html[data-theme="dark"] .theme-toggle-btn:hover {
+  background: rgba(255, 77, 109, 0.14);
+  border-color: rgba(255, 77, 109, 0.35);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] #logoutLink {
+  border-top-color: rgba(255, 255, 255, 0.06);
+  color: #8E94A8;
+}
+
+html[data-theme="dark"] #logoutLink:hover {
+  color: #FF4D6D;
+  background: rgba(255, 77, 109, 0.1);
+}
+
+/* Topbar */
+html[data-theme="dark"] .topbar {
+  background: rgba(13, 15, 20, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="dark"] .search {
+  background: #1C202D;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="dark"] .search img {
+  filter: brightness(0) invert(1) opacity(0.45);
+}
+
+html[data-theme="dark"] .search input {
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .search input::placeholder {
+  color: #5E6478;
+}
+
+html[data-theme="dark"] .topbar-user {
+  background: #1C202D;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="dark"] .topbar-avatar {
+  background: var(--accent-gradient);
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+/* Summary Cards */
+html[data-theme="dark"] .card.spendable,
+html[data-theme="dark"] .card-teal,
+html[data-theme="dark"] .history-stat:nth-child(1) {
+  background: var(--accent-gradient);
+  border-color: transparent;
+  box-shadow: var(--shadow-pink);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .card.spendable h2,
+html[data-theme="dark"] .history-stat:nth-child(1) h2 {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+html[data-theme="dark"] .card.spendable .amount,
+html[data-theme="dark"] .card-teal .metric-value,
+html[data-theme="dark"] .history-stat:nth-child(1) p {
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .history-stat:nth-child(1) small {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+html[data-theme="dark"] .card.spendable .money-icon {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+html[data-theme="dark"] .card.piggy {
+  border-top: 3px solid var(--accent-amber);
+}
+
+html[data-theme="dark"] .card.piggy .amount {
+  color: var(--accent-amber);
+}
+
+html[data-theme="dark"] .card.safe {
+  border-top: 3px solid var(--accent-green);
+}
+
+html[data-theme="dark"] .card.safe .amount {
+  color: var(--accent-green);
+}
+
+html[data-theme="dark"] .card.safe.at-limit {
+  border-top-color: var(--accent-amber);
+}
+
+html[data-theme="dark"] .card.safe.at-limit .amount {
+  color: var(--accent-amber);
+}
+
+html[data-theme="dark"] .card.safe.over-limit {
+  border-top-color: var(--accent-pink);
+  background: linear-gradient(180deg, rgba(255, 77, 109, 0.1) 0%, #151822 100%);
+}
+
+html[data-theme="dark"] .card.safe.over-limit .amount,
+html[data-theme="dark"] .card.safe.over-limit .safe-meta {
+  color: var(--accent-pink);
+}
+
+html[data-theme="dark"] .budget-health-bar {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+html[data-theme="dark"] .budget-health-fill {
+  background: #FFFFFF;
+}
+
+/* Forms & Inputs */
+html[data-theme="dark"] .field input,
+html[data-theme="dark"] .wishlist-form input,
+html[data-theme="dark"] .form-group input,
+html[data-theme="dark"] .settings-field input {
+  background: #1A1E2B;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .field input::placeholder,
+html[data-theme="dark"] .wishlist-form input::placeholder,
+html[data-theme="dark"] .form-group input::placeholder,
+html[data-theme="dark"] .settings-field input::placeholder {
+  color: #5E6478;
+}
+
+html[data-theme="dark"] .field input:focus,
+html[data-theme="dark"] .wishlist-form input:focus,
+html[data-theme="dark"] .form-group input:focus,
+html[data-theme="dark"] .settings-field input:focus {
+  background: #1E2333;
+  border-color: #FF4D6D;
+  box-shadow: 0 0 0 3px rgba(255, 77, 109, 0.16);
+}
+
+/* Buttons & Chips */
+html[data-theme="dark"] .cat,
+html[data-theme="dark"] .history-filter,
+html[data-theme="dark"] .filter-chip {
+  background: #1A1E2B;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #8E94A8;
+}
+
+html[data-theme="dark"] .cat.active,
+html[data-theme="dark"] .cat[aria-pressed='true'],
+html[data-theme="dark"] .history-filter.active,
+html[data-theme="dark"] .history-filter[aria-pressed='true'],
+html[data-theme="dark"] .filter-chip.active,
+html[data-theme="dark"] .filter-chip[aria-pressed='true'] {
+  background: rgba(255, 77, 109, 0.16);
+  color: #FF4D6D;
+  border-color: #FF4D6D;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .submit,
+html[data-theme="dark"] .wishlist-submit,
+html[data-theme="dark"] .settings-save,
+html[data-theme="dark"] .open-map-link,
+html[data-theme="dark"] .btn-primary,
+html[data-theme="dark"] .btn-teal,
+html[data-theme="dark"] .btn-amber,
+html[data-theme="dark"] .logout-confirm,
+html[data-theme="dark"] .overlimit-confirm,
+html[data-theme="dark"] .auth-nav-button.active {
+  background: var(--accent-gradient-btn);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-pink);
+}
+
+html[data-theme="dark"] .logout-cancel {
+  background: #1C202D;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .feedback {
+  background: #232838;
+  color: #FFFFFF;
+  border-left-color: var(--accent-green);
+}
+
+html[data-theme="dark"] .feedback.error {
+  background: #27151B;
+  border-left-color: #FF4D6D;
+}
+
+/* History Specifics */
+html[data-theme="dark"] .weekly-bars {
+  height: 100px;
+  padding-top: 14px;
+  padding-bottom: 2px;
+}
+
+html[data-theme="dark"] .weekly-bar {
+  background: var(--accent-gradient);
+  opacity: 0.78;
+}
+
+html[data-theme="dark"] .weekly-bar:hover {
+  opacity: 1;
+  background: var(--accent-green);
+}
+
+html[data-theme="dark"] .category-track {
+  background: #1C202D;
+}
+
+html[data-theme="dark"] .category-track span {
+  background: var(--accent-gradient);
+}
+
+html[data-theme="dark"] .spending-trend.trend-up {
+  color: #FF4D6D;
+}
+
+html[data-theme="dark"] .spending-trend.trend-down {
+  color: #00D68F;
+}
+
+/* Recommendation Specifics */
+html[data-theme="dark"] .food-card.selected {
+  border-color: #FF4D6D;
+  background: linear-gradient(135deg, rgba(255, 77, 109, 0.08), #151822);
+}
+
+html[data-theme="dark"] .food-price {
+  color: #00D68F;
+}
+
+html[data-theme="dark"] .food-heart {
+  filter: brightness(0) invert(1) opacity(0.6);
+}
+
+html[data-theme="dark"] .food-card.selected .food-heart,
+html[data-theme="dark"] .food-card:hover .food-heart {
+  filter: brightness(0) saturate(100%) invert(42%) sepia(93%) saturate(1352%) hue-rotate(326deg) brightness(101%) contrast(101%);
+}
+
+html[data-theme="dark"] .price-filter select {
+  background: #151822;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+}
+
+/* Settings Database Status High Contrast in Dark Mode */
+html[data-theme="dark"] .settings-db-status.status-connected {
+  background: rgba(0, 214, 143, 0.12);
+  border-color: rgba(0, 214, 143, 0.35);
+  color: #00D68F;
+}
+
+html[data-theme="dark"] .settings-db-status.status-warning {
+  background: rgba(255, 181, 71, 0.12);
+  border-color: rgba(255, 181, 71, 0.35);
+  color: #FFB547;
+}
+
+html[data-theme="dark"] .settings-db-status.status-error {
+  background: rgba(255, 77, 109, 0.12);
+  border-color: rgba(255, 77, 109, 0.35);
+  color: #FF4D6D;
+}
+
+/* Auth Page Dark Overrides */
+html[data-theme="dark"] .auth-view {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 77, 109, 0.12), transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(255, 153, 102, 0.08), transparent 45%),
+    #0D0F14;
+}
+
+html[data-theme="dark"] .auth-nav {
+  background: #151822;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="dark"] .auth-card {
+  background: #151822;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .auth-heading {
+  background: var(--accent-gradient);
+  border-bottom: none;
+}
+
+html[data-theme="dark"] .welcome-copy {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+html[data-theme="dark"] .decor {
+  filter: grayscale(100%) brightness(2);
+  opacity: 0.05;
+}

@@ -421,6 +421,7 @@ body:not(.auth-body) {
   gap: 10px;
 }
 
+<<<<<<< HEAD
 .date-picker-wrap {
   position: relative;
   display: inline-flex;
@@ -446,6 +447,16 @@ body:not(.auth-body) {
   padding: 0;
   opacity: 0;
   cursor: pointer;
+=======
+.date-picker-native {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+>>>>>>> ea34a536fee1b40ca5971fc4b8e13d71cf2fa607
 }
 
 .page-heading .date,
@@ -468,8 +479,12 @@ body:not(.auth-body) {
   transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-out);
 }
 
+<<<<<<< HEAD
 .date-btn:hover,
 .date-picker-wrap:hover .date-btn {
+=======
+.date-btn:hover {
+>>>>>>> ea34a536fee1b40ca5971fc4b8e13d71cf2fa607
   border-color: var(--gold-500);
   color: var(--slate-900);
   transform: translateY(-1px);

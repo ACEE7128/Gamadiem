@@ -66,8 +66,13 @@
     <main class="content settings-content">
       <h1 class="settings-title">Settings</h1>
 
-      <section class="settings-panel" aria-labelledby="settingsPanelTitle">
-        <h2 id="settingsPanelTitle">Account &amp; Budget Preferences</h2>
+      <section class="settings-panel" id="settingsPanel" aria-labelledby="settingsPanelTitle">
+        <div class="settings-panel-header">
+          <h2 id="settingsPanelTitle">Account &amp; Budget Preferences</h2>
+          <button type="button" class="settings-nav-btn" id="openBudgetPanelBtn">
+            Configure Category Budgets →
+          </button>
+        </div>
         <div class="settings-db-status" id="firebaseStatusBadge" role="status" aria-live="polite">
           Checking Firebase database connection...
         </div>
@@ -90,22 +95,82 @@
             <input id="savingTarget" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
               autocomplete="off" required>
           </div>
-          <div class="settings-field">
-            <label for="rentPrice">Rent for A Room (Rp):</label>
-            <input id="rentPrice" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off"
-              required>
-          </div>
-          <div class="settings-field">
-            <label for="electricity">Electricity (Rp):</label>
-            <input id="electricity" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
-              autocomplete="off" required>
-          </div>
           <button type="submit" class="settings-save">
             <img src="assets/settings-save-button.svg" alt="" aria-hidden="true">
             <span>SAVE CHANGES</span>
           </button>
         </form>
         <img class="settings-cash" src="assets/settings-cash.svg" alt="" aria-hidden="true">
+      </section>
+
+      <section class="settings-panel hidden" id="budgetPanel" aria-labelledby="budgetPanelTitle">
+        <div class="settings-panel-header">
+          <button type="button" class="settings-back-btn" id="backToSettingsBtn">
+            ← Back to Settings
+          </button>
+          <h2 id="budgetPanelTitle">Category Budgets</h2>
+        </div>
+
+        <div class="budget-summary-card" id="budgetSummaryCard">
+          <div class="budget-summary-grid">
+            <div class="budget-metric">
+              <span class="budget-metric-label">Total Allocated Funds</span>
+              <strong class="budget-metric-value" id="totalAllocatedDisplay">Rp 0</strong>
+              <small class="budget-metric-sub" id="totalAllocatedDailyDisplay">Est. Rp 0/day</small>
+            </div>
+            <div class="budget-metric">
+              <span class="budget-metric-label">Remaining Variable Funds</span>
+              <strong class="budget-metric-value" id="remainingVariableDisplay">Rp 0</strong>
+              <small class="budget-metric-sub" id="variablePoolDisplay">Of Rp 0 variable pool</small>
+            </div>
+          </div>
+          <div class="budget-progress-track" aria-hidden="true">
+            <div class="budget-progress-fill" id="budgetProgressFill"></div>
+          </div>
+          <p class="budget-progress-caption" id="budgetProgressCaption">0% of variable funds allocated</p>
+        </div>
+
+        <form class="settings-form" id="budgetForm">
+          <div class="settings-field">
+            <label for="budgetFood">Food Budget (Rp):</label>
+            <input id="budgetFood" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
+              autocomplete="off" required>
+            <small class="field-daily-hint" id="budgetFoodDaily">Est. Rp 0/day</small>
+          </div>
+          <div class="settings-field">
+            <label for="budgetTransport">Fuel &amp; Transport Budget (Rp):</label>
+            <input id="budgetTransport" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
+              autocomplete="off" required>
+            <small class="field-daily-hint" id="budgetTransportDaily">Est. Rp 0/day</small>
+          </div>
+          <div class="settings-field">
+            <label for="rentPrice">Rent for A Room (Rp):</label>
+            <input id="rentPrice" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
+              autocomplete="off" required>
+            <small class="field-daily-hint" id="rentPriceDaily">Fixed cost · Est. Rp 0/day</small>
+          </div>
+          <div class="settings-field">
+            <label for="budgetElectricity">Electricity Budget (Rp):</label>
+            <input id="budgetElectricity" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
+              autocomplete="off" required>
+            <small class="field-daily-hint" id="budgetElectricityDaily">Fixed cost · Est. Rp 0/day</small>
+          </div>
+          <div class="settings-field">
+            <label for="budgetLaundry">Laundry Budget (Rp):</label>
+            <input id="budgetLaundry" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
+              autocomplete="off" required>
+            <small class="field-daily-hint" id="budgetLaundryDaily">Est. Rp 0/day</small>
+          </div>
+          <div class="settings-field">
+            <label for="budgetSocial">Have Fun / Social Budget (Rp):</label>
+            <input id="budgetSocial" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
+              autocomplete="off" required>
+            <small class="field-daily-hint" id="budgetSocialDaily">Est. Rp 0/day</small>
+          </div>
+          <button type="submit" class="settings-save" id="saveBudgetsBtn">
+            <span>SAVE CATEGORY BUDGETS</span>
+          </button>
+        </form>
       </section>
     </main>
   </div>

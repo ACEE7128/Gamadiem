@@ -473,10 +473,7 @@ html[data-theme="dark"] .date-today-btn {
 }
 
 html[data-theme="dark"] .date-btn:hover,
-<<<<<<< HEAD
 html[data-theme="dark"] .date-picker-wrap:hover .date-btn,
-=======
->>>>>>> ea34a536fee1b40ca5971fc4b8e13d71cf2fa607
 html[data-theme="dark"] .date-today-btn:hover {
   border-color: #FF4D6D;
   background: rgba(255, 77, 109, 0.14);

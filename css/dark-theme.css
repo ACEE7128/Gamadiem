@@ -424,6 +424,117 @@ html[data-theme="dark"] .settings-db-status.status-error {
   color: #FF4D6D;
 }
 
+html[data-theme="dark"] .settings-panel-header {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .settings-nav-btn,
+html[data-theme="dark"] .settings-back-btn {
+  background: #1A1E2B;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .settings-nav-btn:hover,
+html[data-theme="dark"] .settings-back-btn:hover {
+  background: rgba(255, 77, 109, 0.14);
+  border-color: #FF4D6D;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .budget-summary-card {
+  background: #1A1E2B;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .budget-progress-track {
+  background: #0D0F14;
+}
+
+html[data-theme="dark"] .budget-progress-fill {
+  background: linear-gradient(135deg, #00D68F, #FFB547);
+}
+
+html[data-theme="dark"] .budget-summary-card.over-budget .budget-progress-fill {
+  background: #FF4D6D;
+}
+
+html[data-theme="dark"] .budget-summary-card.over-budget .budget-metric-value#remainingVariableDisplay,
+html[data-theme="dark"] .budget-summary-card.over-budget .budget-progress-caption {
+  color: #FF4D6D;
+}
+
+/* Dashboard Past-Date Controls & Day Transactions */
+html[data-theme="dark"] .date-btn,
+html[data-theme="dark"] .date-today-btn {
+  background: #151822;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #C8CDD9;
+}
+
+html[data-theme="dark"] .date-btn:hover,
+html[data-theme="dark"] .date-today-btn:hover {
+  border-color: #FF4D6D;
+  background: rgba(255, 77, 109, 0.14);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .date-btn.is-past-date {
+  background: rgba(255, 181, 71, 0.14);
+  border-color: #FFB547;
+  color: #FFB547;
+}
+
+html[data-theme="dark"] .cancel-edit-btn {
+  background: #1A1E2B;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #C8CDD9;
+}
+
+html[data-theme="dark"] .cancel-edit-btn:hover {
+  border-color: #FF4D6D;
+  background: rgba(255, 77, 109, 0.14);
+  color: #FF4D6D;
+}
+
+html[data-theme="dark"] .day-transactions {
+  background: #151822;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="dark"] .day-tx-item {
+  background: #1A1E2B;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .day-tx-item.is-editing {
+  background: rgba(255, 77, 109, 0.12);
+  border-color: #FF4D6D;
+}
+
+html[data-theme="dark"] .day-tx-edit-btn,
+html[data-theme="dark"] .day-tx-delete-btn {
+  background: #151822;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #C8CDD9;
+}
+
+html[data-theme="dark"] .day-tx-edit-btn:hover {
+  border-color: #FF4D6D;
+  background: rgba(255, 77, 109, 0.14);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .day-tx-delete-btn:hover {
+  border-color: #FF4D6D;
+  background: rgba(255, 77, 109, 0.18);
+  color: #FF4D6D;
+}
+
+html[data-theme="dark"] .day-tx-empty {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
 /* Auth Page Dark Overrides */
 html[data-theme="dark"] .auth-view {
   background:

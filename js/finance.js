@@ -20,6 +20,19 @@
       date.getDate() === parts[2];
   }
 
+  function normalizeBudgets(value) {
+    const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    const keys = ["food", "transport", "laundry", "social"];
+    const budgets = {};
+    for (let i = 0; i < keys.length; i += 1) {
+      const key = keys[i];
+      const amount = source[key] === undefined ? 0 : Number(source[key]);
+      if (!Number.isSafeInteger(amount) || amount < 0) return null;
+      budgets[key] = amount;
+    }
+    return budgets;
+  }
+
   function normalizeSettings(value) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return null;
 
@@ -39,6 +52,7 @@
     const cycleStartDate = value.cycleStartDate === undefined
       ? localDateKey(new Date())
       : value.cycleStartDate;
+    const budgets = normalizeBudgets(value.budgets);
 
     if (!name ||
       !Number.isSafeInteger(totalAllowance) || totalAllowance <= 0 ||
@@ -46,7 +60,8 @@
       !Number.isSafeInteger(electricity) || electricity < 0 ||
       !Number.isSafeInteger(cycleDurationDays) || cycleDurationDays < 1 || cycleDurationDays > 365 ||
       !Number.isSafeInteger(savingTarget) || savingTarget < 0 ||
-      !isValidDateKey(cycleStartDate)) {
+      !isValidDateKey(cycleStartDate) ||
+      !budgets) {
       return null;
     }
 
@@ -57,7 +72,8 @@
       electricity: electricity,
       cycleDurationDays: cycleDurationDays,
       savingTarget: savingTarget,
-      cycleStartDate: cycleStartDate
+      cycleStartDate: cycleStartDate,
+      budgets: budgets
     };
   }
 
@@ -90,7 +106,8 @@
         electricity: account.electricity,
         cycleDurationDays: account.cycleDurationDays === undefined ? account.daysLeft : account.cycleDurationDays,
         savingTarget: account.savingsTarget,
-        cycleStartDate: account.cycleStartDate
+        cycleStartDate: account.cycleStartDate,
+        budgets: account.budgets
       };
     return normalizeSettings(source);
   }
@@ -128,6 +145,7 @@
       cycleDurationDays: settings.cycleDurationDays,
       daysLeft: settings.cycleDurationDays,
       cycleStartDate: settings.cycleStartDate,
+      budgets: settings.budgets,
       userSettings: settings
     });
     localStorage.setItem(USERS_KEY, JSON.stringify(users));

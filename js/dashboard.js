@@ -117,6 +117,41 @@ if (!isLoggedIn) {
     return year + "-" + month + "-" + day;
   }
 
+  function isValidDateKey(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const parts = value.split("-").map(Number);
+    const date = new Date(parts[0], parts[1] - 1, parts[2]);
+    return date.getFullYear() === parts[0] &&
+      date.getMonth() === parts[1] - 1 &&
+      date.getDate() === parts[2];
+  }
+
+  function parseLocalDateKey(dateKey) {
+    const parts = dateKey.split("-").map(Number);
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+
+  function getTransactionDateKey(transaction) {
+    if (!transaction || typeof transaction !== "object") return "";
+    if (typeof transaction.date === "string" && isValidDateKey(transaction.date)) {
+      return transaction.date;
+    }
+    const timestamp = transaction.createdAt || transaction.timestamp;
+    if (typeof timestamp === "string") {
+      const parsed = new Date(timestamp);
+      if (!Number.isNaN(parsed.getTime())) return localDateKey(parsed);
+    }
+    return "";
+  }
+
+  function formatDisplayDate(date) {
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric"
+    });
+  }
+
   function formatRupiah(amount) {
     return "Rp. " + amount.toLocaleString("id-ID");
   }
@@ -182,17 +217,29 @@ if (!isLoggedIn) {
   const safeCheckMessageEl = document.getElementById("safeCheckMessage");
   const priceInputEl = document.getElementById("price");
   const itemNameInputEl = document.getElementById("itemName");
+  const dateEl = document.getElementById("date");
+  const datePickerBtn = document.getElementById("datePickerBtn");
+  const datePickerInput = document.getElementById("datePickerInput");
+  const resetTodayBtn = document.getElementById("resetTodayBtn");
+  const buyFormEl = document.getElementById("buyForm");
+  const buyFormTitleEl = document.getElementById("buyFormTitle");
+  const buySubmitBtnEl = document.getElementById("buySubmitBtn");
+  const cancelEditBtnEl = document.getElementById("cancelEditBtn");
+  const dayTxTitleEl = document.getElementById("dayTxTitle");
+  const dayTxTotalEl = document.getElementById("dayTxTotal");
+  const dayTxListEl = document.getElementById("dayTxList");
 
   const overLimitModal = document.getElementById("overLimitModal");
   const overLimitMessageEl = document.getElementById("overLimitMessage");
   const confirmOverLimitButton = document.getElementById("confirmOverLimit");
   const cancelOverLimitButton = document.getElementById("cancelOverLimit");
   let pendingOverLimitPurchase = null;
+  let selectedDateKey = localDateKey(new Date());
+  let editingIndex = null;
 
   function getCurrentBalances() {
-    return financialSettings
-      ? window.GamadiemFinance.calculateBalances(financialSettings, state.history, new Date())
-      : {
+    if (!financialSettings) {
+      return {
         spendableBalance: 0,
         piggyBank: 0,
         dailyBudget: 0,
@@ -202,6 +249,28 @@ if (!isLoggedIn) {
         isOverDailyLimit: false,
         remainingDays: 1
       };
+    }
+    const effectiveHistory = editingIndex !== null && state.history[editingIndex]
+      ? state.history.filter(function (_, index) { return index !== editingIndex; })
+      : state.history;
+    return window.GamadiemFinance.calculateBalances(
+      financialSettings,
+      effectiveHistory,
+      parseLocalDateKey(selectedDateKey)
+    );
+  }
+
+  function formatFutureBudgetNote(balances, purchaseAmount) {
+    const remainingAfter = Math.max(0, balances.spendableBalance - purchaseAmount);
+    if (balances.remainingDays <= 1) {
+      return " Remaining balance will be " + formatRupiah(remainingAfter) + ".";
+    }
+    const nextDaily = Math.floor(remainingAfter / (balances.remainingDays - 1));
+    if (nextDaily < balances.dailyBudget) {
+      return " Future daily budget drops from " + formatRupiah(balances.dailyBudget) +
+        "/day to " + formatRupiah(nextDaily) + "/day.";
+    }
+    return " Future daily budget remains " + formatRupiah(nextDaily) + "/day.";
   }
 
   function setSafeBanner(mode, title, message, showWarningIcon) {
@@ -236,10 +305,7 @@ if (!isLoggedIn) {
       }
 
       if (enteredAmount > balances.safeToSpendToday) {
-        const remainingAfter = Math.max(0, balances.spendableBalance - enteredAmount);
-        const projectedDaily = balances.remainingDays > 1
-          ? " Future daily budget drops to " + formatRupiah(Math.floor(remainingAfter / (balances.remainingDays - 1))) + "/day."
-          : " Remaining balance will be " + formatRupiah(remainingAfter) + ".";
+        const projectedDaily = formatFutureBudgetNote(balances, enteredAmount);
         const detail = balances.safeToSpendToday === 0
           ? "You have Rp. 0 Safe-to-Spend Today left."
           : "Exceeds today's Safe-to-Spend by " + formatRupiah(enteredAmount - balances.safeToSpendToday) + ".";
@@ -316,14 +382,212 @@ if (!isLoggedIn) {
     renderSafeSpendCheck();
   }
 
-  const dateEl = document.getElementById("date");
-  const today = new Date();
-  dateEl.textContent = today.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric"
+  function updateDateUI() {
+    const todayKey = localDateKey(new Date());
+    if (!isValidDateKey(selectedDateKey) || selectedDateKey > todayKey) {
+      selectedDateKey = todayKey;
+    }
+    const selectedDate = parseLocalDateKey(selectedDateKey);
+    const formatted = formatDisplayDate(selectedDate);
+    const isPastDate = selectedDateKey !== todayKey;
+
+    dateEl.textContent = formatted;
+    dateEl.dateTime = selectedDateKey;
+    datePickerInput.max = todayKey;
+    datePickerInput.value = selectedDateKey;
+    datePickerBtn.classList.toggle("is-past-date", isPastDate);
+    resetTodayBtn.classList.toggle("hidden", !isPastDate);
+
+    if (editingIndex !== null) {
+      buyFormTitleEl.textContent = "Edit purchase";
+      buySubmitBtnEl.textContent = "Save changes";
+    } else if (isPastDate) {
+      buyFormTitleEl.textContent = "What did you buy on " + formatted + "?";
+      buySubmitBtnEl.textContent = "Add to " + formatted;
+    } else {
+      buyFormTitleEl.textContent = "What did you buy today?";
+      buySubmitBtnEl.textContent = "Add to purchase history";
+    }
+    cancelEditBtnEl.classList.toggle("hidden", editingIndex === null);
+  }
+
+  function setActiveCategory(categoryName) {
+    let matched = false;
+    catButtons.forEach(function (button) {
+      const isMatch = button.textContent.trim() === categoryName;
+      if (isMatch) matched = true;
+      button.classList.toggle("active", isMatch);
+      button.setAttribute("aria-pressed", String(isMatch));
+    });
+    if (!matched && catButtons.length > 0) {
+      catButtons[0].classList.add("active");
+      catButtons[0].setAttribute("aria-pressed", "true");
+    }
+  }
+
+  function resetBuyFormFields() {
+    buyFormEl.reset();
+    catButtons.forEach(function (button, index) {
+      const selected = index === 0;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+  }
+
+  function cancelEdit(skipReset) {
+    editingIndex = null;
+    if (!skipReset) resetBuyFormFields();
+    updateDateUI();
+    renderBalances();
+    renderDayTransactions();
+  }
+
+  function startEditTransaction(index) {
+    const tx = state.history[index];
+    if (!tx) return;
+    editingIndex = index;
+    itemNameInputEl.value = tx.name;
+    priceInputEl.value = tx.amount.toLocaleString("id-ID");
+    setActiveCategory(tx.category || "Food");
+    document.getElementById("notes").value = tx.notes || "";
+    updateDateUI();
+    renderBalances();
+    renderDayTransactions();
+    itemNameInputEl.focus();
+  }
+
+  function deleteTransaction(index) {
+    const tx = state.history[index];
+    if (!tx) return;
+    const updatedHistory = state.history.filter(function (_, idx) { return idx !== index; });
+    if (!saveArray("history", updatedHistory)) return;
+
+    state.history = updatedHistory;
+    if (editingIndex === index) {
+      editingIndex = null;
+      resetBuyFormFields();
+    } else if (editingIndex !== null && editingIndex > index) {
+      editingIndex -= 1;
+    }
+    updateDateUI();
+    renderBalances();
+    renderDayTransactions();
+    showFeedback("Deleted \"" + tx.name + "\".", false);
+  }
+
+  function renderDayTransactions() {
+    dayTxListEl.replaceChildren();
+    const todayKey = localDateKey(new Date());
+    const selectedDate = parseLocalDateKey(selectedDateKey);
+    dayTxTitleEl.textContent = selectedDateKey === todayKey
+      ? "Today's Purchases"
+      : "Purchases on " + formatDisplayDate(selectedDate);
+
+    const matching = [];
+    let dayTotal = 0;
+    state.history.forEach(function (tx, index) {
+      if (getTransactionDateKey(tx) === selectedDateKey) {
+        matching.push({ tx: tx, index: index });
+        dayTotal += tx.amount;
+      }
+    });
+    dayTxTotalEl.textContent = formatRupiah(dayTotal);
+
+    if (matching.length === 0) {
+      const empty = document.createElement("li");
+      empty.className = "day-tx-empty";
+      empty.textContent = "No purchases logged for this date.";
+      dayTxListEl.appendChild(empty);
+      return;
+    }
+
+    matching.forEach(function (entry) {
+      const tx = entry.tx;
+      const row = document.createElement("li");
+      row.className = "day-tx-item" + (editingIndex === entry.index ? " is-editing" : "");
+
+      const info = document.createElement("div");
+      info.className = "day-tx-info";
+      const nameEl = document.createElement("span");
+      nameEl.className = "day-tx-name";
+      nameEl.textContent = tx.name;
+      const metaEl = document.createElement("span");
+      metaEl.className = "day-tx-meta";
+      metaEl.textContent = tx.notes ? (tx.category || "Other") + " · " + tx.notes : (tx.category || "Other");
+      info.append(nameEl, metaEl);
+
+      const right = document.createElement("div");
+      right.className = "day-tx-right";
+      const amountEl = document.createElement("span");
+      amountEl.className = "day-tx-amount";
+      amountEl.textContent = formatRupiah(tx.amount);
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "day-tx-edit-btn";
+      editBtn.textContent = "Edit";
+      editBtn.setAttribute("aria-label", "Edit " + tx.name);
+      editBtn.addEventListener("click", function () {
+        startEditTransaction(entry.index);
+      });
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "day-tx-delete-btn";
+      deleteBtn.textContent = "×";
+      deleteBtn.setAttribute("aria-label", "Delete " + tx.name);
+      deleteBtn.addEventListener("click", function () {
+        deleteTransaction(entry.index);
+      });
+
+      right.append(amountEl, editBtn, deleteBtn);
+      row.append(info, right);
+      dayTxListEl.appendChild(row);
+    });
+  }
+
+  function applySelectedDate(nextKey) {
+    const todayKey = localDateKey(new Date());
+    if (!isValidDateKey(nextKey) || nextKey > todayKey) {
+      showFeedback("Please choose today or a past date.", true);
+      datePickerInput.value = selectedDateKey;
+      return;
+    }
+    if (nextKey === selectedDateKey) return;
+    selectedDateKey = nextKey;
+    if (editingIndex !== null) {
+      editingIndex = null;
+      resetBuyFormFields();
+    }
+    updateDateUI();
+    renderBalances();
+    renderDayTransactions();
+  }
+
+  datePickerBtn.addEventListener("click", function () {
+    if (typeof datePickerInput.showPicker === "function") {
+      try {
+        datePickerInput.showPicker();
+        return;
+      } catch (err) {
+        // Fallback to focus/click below
+      }
+    }
+    datePickerInput.focus();
+    datePickerInput.click();
   });
-  dateEl.dateTime = localDateKey(today);
+
+  datePickerInput.addEventListener("change", function () {
+    applySelectedDate(datePickerInput.value);
+  });
+
+  resetTodayBtn.addEventListener("click", function () {
+    applySelectedDate(localDateKey(new Date()));
+  });
+
+  cancelEditBtnEl.addEventListener("click", function () {
+    cancelEdit(false);
+  });
 
   document.getElementById("logoutLink").addEventListener("click", function (event) {
     event.preventDefault();
@@ -391,10 +655,7 @@ if (!isLoggedIn) {
   function openOverLimitModal(transaction, balances) {
     pendingOverLimitPurchase = transaction;
     const excess = transaction.amount - balances.safeToSpendToday;
-    const remainingAfter = Math.max(0, balances.spendableBalance - transaction.amount);
-    const futureText = balances.remainingDays > 1
-      ? " Future days' Safe-to-Spend will shrink to " + formatRupiah(Math.floor(remainingAfter / (balances.remainingDays - 1))) + "/day."
-      : "";
+    const futureText = formatFutureBudgetNote(balances, transaction.amount);
     overLimitMessageEl.textContent =
       "\"" + transaction.name + "\" (" + formatRupiah(transaction.amount) + ") exceeds your remaining Safe-to-Spend Today (" +
       formatRupiah(balances.safeToSpendToday) + ") by " + formatRupiah(excess) + "." + futureText;
@@ -425,33 +686,35 @@ if (!isLoggedIn) {
   });
 
   function commitPurchase(transaction, wasOverDailyLimit) {
-    const updatedHistory = state.history.concat(transaction);
+    const isEditing = editingIndex !== null && state.history[editingIndex];
+    const updatedHistory = isEditing
+      ? state.history.map(function (item, idx) { return idx === editingIndex ? transaction : item; })
+      : state.history.concat(transaction);
     if (!saveArray("history", updatedHistory)) return;
 
     state.history = updatedHistory;
-    document.getElementById("buyForm").reset();
-    catButtons.forEach(function (button, index) {
-      const selected = index === 0;
-      button.classList.toggle("active", selected);
-      button.setAttribute("aria-pressed", String(selected));
-    });
+    editingIndex = null;
+    resetBuyFormFields();
+    updateDateUI();
     renderBalances();
+    renderDayTransactions();
 
     const updatedBalances = getCurrentBalances();
+    const actionLabel = isEditing ? "Updated!" : "Purchased!";
     if (wasOverDailyLimit || updatedBalances.isOverDailyLimit) {
       showFeedback(
-        "Purchased! Warning: Safe-to-Spend Today exceeded by " + formatRupiah(updatedBalances.overDailyBy) + ".",
+        actionLabel + " Warning: Safe-to-Spend Today exceeded by " + formatRupiah(updatedBalances.overDailyBy) + ".",
         true
       );
     } else {
       showFeedback(
-        "Purchased! Within Safe-to-Spend Today (" + formatRupiah(updatedBalances.safeToSpendToday) + " left today).",
+        actionLabel + " Within Safe-to-Spend Today (" + formatRupiah(updatedBalances.safeToSpendToday) + " left today).",
         false
       );
     }
   }
 
-  document.getElementById("buyForm").addEventListener("submit", function (event) {
+  buyFormEl.addEventListener("submit", function (event) {
     event.preventDefault();
 
     const name = itemNameInputEl.value.trim();
@@ -472,15 +735,27 @@ if (!isLoggedIn) {
       return;
     }
 
-    const purchasedAt = new Date();
+    const existingTx = editingIndex !== null ? state.history[editingIndex] : null;
+    const todayKey = localDateKey(new Date());
+    let createdAt;
+    if (existingTx && getTransactionDateKey(existingTx) === selectedDateKey && existingTx.createdAt) {
+      createdAt = existingTx.createdAt;
+    } else if (selectedDateKey === todayKey) {
+      createdAt = new Date().toISOString();
+    } else {
+      const selectedDate = parseLocalDateKey(selectedDateKey);
+      createdAt = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), 12, 0, 0).toISOString();
+    }
+
     const transaction = {
       name: name,
       amount: amount,
       category: document.querySelector(".cat.active").textContent.trim(),
       notes: document.getElementById("notes").value.trim(),
-      date: localDateKey(purchasedAt),
-      createdAt: purchasedAt.toISOString()
+      date: selectedDateKey,
+      createdAt: createdAt
     };
+    if (existingTx && existingTx.id) transaction.id = existingTx.id;
 
     if (amount > balances.safeToSpendToday) {
       openOverLimitModal(transaction, balances);
@@ -510,7 +785,9 @@ if (!isLoggedIn) {
   });
 
   renderWishlist();
+  updateDateUI();
   renderBalances();
+  renderDayTransactions();
   function syncDashboardWishlistToRtdb() {
     const fb = window.gamadiemFirebase;
     if (!fb || !fb.db || !fb.ref || !fb.set) return;
@@ -548,7 +825,13 @@ if (!isLoggedIn) {
       renderWishlist();
     }
 
+    if (editingIndex !== null && !state.history[editingIndex]) {
+      editingIndex = null;
+      resetBuyFormFields();
+      updateDateUI();
+    }
     renderBalances();
+    renderDayTransactions();
   }
 
   // Bungkus saveArray agar setiap perubahan wishlist juga ikut ke RTDB

@@ -208,7 +208,7 @@ async function handleSignUp() {
 
     if (typeof GamadiemFinance.syncAccountToRtdb === 'function') {
         await Promise.race([
-            GamadiemFinance.syncAccountToRtdb(),
+            GamadiemFinance.syncAccountToRtdb(true),
             new Promise(resolve => setTimeout(resolve, 1500))
         ]);
     }
@@ -222,13 +222,20 @@ async function handleSignIn() {
     const users = readUsers();
     if (!users) return;
 
+    const normalizeList = typeof GamadiemFinance.normalizeRtdbList === 'function'
+        ? GamadiemFinance.normalizeRtdbList
+        : (val => Array.isArray(val) ? val : []);
+
     let account = users[email];
     if (!account && typeof GamadiemFinance.fetchUserFromRtdb === 'function') {
         const remote = await GamadiemFinance.fetchUserFromRtdb(email);
         if (remote && remote.account && typeof remote.account === 'object') {
+            const remoteHistory = remote.history !== undefined ? remote.history : remote.account.history;
+            const remoteWishlist = remote.wishlist !== undefined ? remote.wishlist : remote.account.wishlist;
             account = Object.assign({}, remote.account, {
                 userSettings: remote.settings || remote.account.userSettings,
-                history: Array.isArray(remote.history) ? remote.history : remote.account.history
+                history: normalizeList(remoteHistory),
+                wishlist: normalizeList(remoteWishlist)
             });
         }
     }
@@ -247,15 +254,17 @@ async function handleSignIn() {
         showAuthAlert('Pengaturan keuangan akun tidak valid. Periksa data allowance dan target tabungan.');
         return;
     }
-    const history = Array.isArray(account.history)
-        ? account.history
+    const history = account.history !== undefined
+        ? normalizeList(account.history)
         : accountExpensesToHistory(account.expenses);
+    const wishlist = normalizeList(account.wishlist);
 
-    state = { ...createEmptyState(), ...account, userSettings, history };
+    state = { ...createEmptyState(), ...account, userSettings, history, wishlist };
     state.expenses = Array.isArray(account.expenses) ? account.expenses : [];
     try {
-        users[email] = Object.assign({}, account, { userSettings, history });
+        users[email] = Object.assign({}, account, { userSettings, history, wishlist });
         localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+        localStorage.setItem('wishlist', JSON.stringify(wishlist));
         GamadiemFinance.initializeSession(email, userSettings, history);
     } catch (error) {
         showAuthAlert('Sesi tidak dapat disimpan di browser ini.');
@@ -468,7 +477,7 @@ const originalSignInSaveData = saveData;
 saveData = function () {
     const ok = originalSignInSaveData();
     if (ok && window.GamadiemFinance && typeof window.GamadiemFinance.syncAccountToRtdb === "function") {
-        window.GamadiemFinance.syncAccountToRtdb();
+        window.GamadiemFinance.syncAccountToRtdb(true);
     }
     return ok;
 };

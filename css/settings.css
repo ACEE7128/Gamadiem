@@ -38,10 +38,10 @@
 
 .settings-nav-btn,
 .settings-back-btn {
-  padding: 10px 16px;
-  border-radius: var(--radius-sm);
+  padding: 10px 18px;
+  border-radius: 999px;
   border: 1px solid var(--border-strong);
-  background: var(--bg-canvas);
+  background: var(--bg-subtle);
   color: var(--slate-900);
   font-size: 0.86rem;
   font-weight: 700;
@@ -61,7 +61,7 @@
   padding: 18px 20px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-soft);
-  background: var(--bg-canvas);
+  background: var(--bg-subtle);
 }
 
 .budget-summary-grid {
@@ -202,7 +202,7 @@
   padding: 13px 15px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-soft);
-  background: var(--bg-canvas);
+  background: var(--bg-subtle);
   color: var(--slate-900);
   font-size: 0.96rem;
   font-variant-numeric: tabular-nums;
@@ -213,7 +213,7 @@
   outline: none;
   background: var(--bg-surface);
   border-color: var(--gold-500);
-  box-shadow: 0 0 0 4px rgba(184, 139, 68, 0.14);
+  box-shadow: 0 0 0 4px rgba(223, 176, 104, 0.2);
 }
 
 .settings-save {
@@ -221,14 +221,14 @@
   margin-top: 10px;
   padding: 15px 24px;
   border: none;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, var(--gold-500), var(--gold-600));
-  color: #ffffff;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #E8C37D 0%, #CFA052 100%);
+  color: #121318;
   font-size: 0.94rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(184, 139, 68, 0.28);
+  box-shadow: 0 8px 22px rgba(223, 176, 104, 0.32);
   transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease, filter 0.25s ease;
 }
 

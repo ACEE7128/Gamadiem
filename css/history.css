@@ -43,21 +43,23 @@
 }
 
 .history-stat:nth-child(1) {
-  background: linear-gradient(135deg, var(--slate-900), var(--slate-800));
-  color: #ffffff;
-  border-color: rgba(207, 164, 93, 0.32);
+  background:
+    radial-gradient(circle at 90% 10%, rgba(223, 176, 104, 0.28), rgba(223, 176, 104, 0.08) 48%, transparent 74%),
+    var(--bg-surface);
+  color: var(--slate-900);
+  border-color: rgba(201, 152, 74, 0.36);
 }
 
 .history-stat:nth-child(1) h2 {
-  color: rgba(246, 244, 239, 0.72);
+  color: var(--slate-500);
 }
 
 .history-stat:nth-child(1) p {
-  color: var(--gold-400);
+  color: var(--slate-900);
 }
 
 .history-stat:nth-child(1) small {
-  color: rgba(246, 244, 239, 0.6);
+  color: var(--slate-500);
 }
 
 .history-stat:hover {
@@ -112,10 +114,10 @@
 
 .history-filter.active,
 .history-filter[aria-pressed='true'] {
-  background: var(--slate-900);
-  color: var(--gold-400);
-  border-color: var(--slate-900);
-  box-shadow: 0 6px 16px rgba(21, 30, 39, 0.14);
+  background: linear-gradient(135deg, rgba(223, 176, 104, 0.28), rgba(223, 176, 104, 0.12));
+  color: var(--slate-900);
+  border-color: rgba(201, 152, 74, 0.5);
+  box-shadow: 0 4px 12px rgba(223, 176, 104, 0.18);
 }
 
 .history-layout {
@@ -157,10 +159,10 @@
 
 .transactions button {
   border: 1px solid var(--border-soft);
-  background: var(--bg-canvas);
+  background: var(--bg-subtle);
   color: var(--slate-700);
-  border-radius: 8px;
-  padding: 6px 12px;
+  border-radius: 999px;
+  padding: 6px 14px;
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;

@@ -81,7 +81,7 @@ if (!isLoggedIn) {
       item.name.trim().length > 0 &&
       Number.isSafeInteger(item.amount) &&
       item.amount > 0 &&
-      typeof item.date === "string";
+      (typeof item.date === "string" || typeof item.createdAt === "string");
   }
 
   function isValidWishlistItem(item) {
@@ -784,11 +784,80 @@ if (!isLoggedIn) {
     showFeedback("Item berhasil ditambahkan ke Wishlist.", false);
   });
 
+  const addFundsFormEl = document.getElementById("addFundsForm");
+  const extraFundsInputEl = document.getElementById("extraFundsAmount");
+  const addFundChipButtons = document.querySelectorAll("[data-add-fund]");
+
+  if (extraFundsInputEl) {
+    attachThousandsFormatter(extraFundsInputEl);
+  }
+
+  addFundChipButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      if (!extraFundsInputEl) return;
+      const increment = Number(button.dataset.addFund);
+      if (!Number.isSafeInteger(increment) || increment <= 0) return;
+      const current = parseRupiahInput(extraFundsInputEl);
+      const nextTotal = (Number.isSafeInteger(current) && current > 0 ? current : 0) + increment;
+      extraFundsInputEl.value = nextTotal.toLocaleString("id-ID");
+      extraFundsInputEl.focus();
+    });
+  });
+
+  if (addFundsFormEl) {
+    addFundsFormEl.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const extraAmount = parseRupiahInput(extraFundsInputEl);
+      if (!Number.isSafeInteger(extraAmount) || extraAmount <= 0) {
+        showFeedback("Masukkan nominal tambahan dana yang valid.", true);
+        return;
+      }
+
+      const finance = window.GamadiemFinance;
+      if (!finance || typeof finance.loadSettings !== "function" || typeof finance.saveSettings !== "function") {
+        showFeedback("Layanan pengaturan keuangan tidak tersedia.", true);
+        return;
+      }
+
+      const currentSettings = finance.loadSettings();
+      if (!currentSettings) {
+        showFeedback("Pengaturan keuangan tidak ditemukan. Perbarui Settings terlebih dahulu.", true);
+        return;
+      }
+
+      const budgetKeys = ["totalAllowance", "monthlyBudget", "allowance", "totalBudget", "budget"];
+      const activeKey = budgetKeys.find(function (key) {
+        return Number.isSafeInteger(currentSettings[key]) && currentSettings[key] >= 0;
+      }) || "totalAllowance";
+
+      const nextSettings = Object.assign({}, currentSettings);
+      nextSettings[activeKey] = (Number(currentSettings[activeKey]) || 0) + extraAmount;
+
+      try {
+        financialSettings = finance.saveSettings(nextSettings);
+      } catch (err) {
+        console.error("Could not save extra funds to settings.", err);
+        showFeedback("Tambahan dana tidak berhasil disimpan.", true);
+        return;
+      }
+
+      addFundsFormEl.reset();
+      renderBalances();
+      renderSafeSpendCheck();
+      showFeedback("Added " + formatRupiah(extraAmount) + " to Spendable Balance.", false);
+    });
+  }
+
   renderWishlist();
   updateDateUI();
   renderBalances();
   renderDayTransactions();
   function syncDashboardWishlistToRtdb() {
+    if (window.GamadiemFinance && typeof window.GamadiemFinance.syncAccountToRtdb === "function") {
+      window.GamadiemFinance.syncAccountToRtdb(true);
+      return;
+    }
+
     const fb = window.gamadiemFirebase;
     if (!fb || !fb.db || !fb.ref || !fb.set) return;
 
@@ -803,26 +872,53 @@ if (!isLoggedIn) {
   }
 
   function refreshDashboardFromRtdb(remote) {
+    const finance = window.GamadiemFinance;
+    const normalizeList = finance && typeof finance.normalizeRtdbList === "function"
+      ? finance.normalizeRtdbList
+      : function (raw) { return Array.isArray(raw) ? raw : []; };
+
     try {
-      financialSettings = window.GamadiemFinance.loadSettings();
-      if (financialSettings) {
-        window.GamadiemFinance.renderUserIdentity(financialSettings);
+      if (remote && remote.settings && finance && typeof finance.normalizeSettings === "function") {
+        const normalizedSettings = finance.normalizeSettings(remote.settings);
+        if (normalizedSettings) {
+          localStorage.setItem("gamadiem_userSettings", JSON.stringify(normalizedSettings));
+          financialSettings = normalizedSettings;
+        }
+      } else if (finance) {
+        financialSettings = finance.loadSettings();
+      }
+      if (financialSettings && finance) {
+        finance.renderUserIdentity(financialSettings);
       }
     } catch (err) {
       console.error("Gagal memuat ulang settings setelah sync RTDB:", err);
     }
 
     try {
-      state.history = window.GamadiemFinance.readHistory();
+      const rawHistory = remote
+        ? (remote.history !== undefined ? remote.history : (remote.account ? remote.account.history : undefined))
+        : undefined;
+      if (remote && (rawHistory !== undefined || remote.updatedAt !== undefined)) {
+        const validHistory = normalizeList(rawHistory).filter(isValidTransaction);
+        state.history = validHistory;
+        localStorage.setItem("history", JSON.stringify(validHistory));
+      } else if (finance) {
+        state.history = finance.readHistory();
+      }
     } catch (err) {
       console.error("Gagal memuat ulang history setelah sync RTDB:", err);
     }
 
-    if (remote && Array.isArray(remote.wishlist)) {
-      const validWishlist = remote.wishlist.filter(isValidWishlistItem);
-      state.wishlist = validWishlist;
-      localStorage.setItem("wishlist", JSON.stringify(validWishlist));
-      renderWishlist();
+    if (remote) {
+      const rawWishlist = remote.wishlist !== undefined
+        ? remote.wishlist
+        : (remote.account ? remote.account.wishlist : undefined);
+      if (rawWishlist !== undefined || remote.updatedAt !== undefined) {
+        const validWishlist = normalizeList(rawWishlist).filter(isValidWishlistItem);
+        state.wishlist = validWishlist;
+        localStorage.setItem("wishlist", JSON.stringify(validWishlist));
+        renderWishlist();
+      }
     }
 
     if (editingIndex !== null && !state.history[editingIndex]) {
@@ -846,7 +942,6 @@ if (!isLoggedIn) {
 
   if (window.GamadiemFinance && typeof window.GamadiemFinance.onFirebaseReady === "function") {
     window.GamadiemFinance.onFirebaseReady(function () {
-      syncDashboardWishlistToRtdb();
       if (typeof window.GamadiemFinance.listenUserFromRtdb === "function") {
         window.GamadiemFinance.listenUserFromRtdb(function (remote) {
           refreshDashboardFromRtdb(remote);

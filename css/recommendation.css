@@ -48,10 +48,10 @@
 
 .filter-chip.active,
 .filter-chip[aria-pressed='true'] {
-  background: var(--slate-900);
-  color: var(--gold-400);
-  border-color: var(--slate-900);
-  box-shadow: 0 6px 16px rgba(21, 30, 39, 0.14);
+  background: linear-gradient(135deg, rgba(223, 176, 104, 0.28), rgba(223, 176, 104, 0.12));
+  color: var(--slate-900);
+  border-color: rgba(201, 152, 74, 0.5);
+  box-shadow: 0 4px 12px rgba(223, 176, 104, 0.18);
 }
 
 .price-filter {
@@ -118,10 +118,10 @@
 
 .food-list button {
   border: 1px solid var(--border-soft);
-  background: var(--bg-canvas);
+  background: var(--bg-subtle);
   color: var(--slate-900);
-  border-radius: var(--radius-sm);
-  padding: 8px 14px;
+  border-radius: 999px;
+  padding: 8px 16px;
   font-weight: 600;
   font-size: 0.84rem;
   cursor: pointer;
@@ -129,9 +129,16 @@
 }
 
 .food-list button:hover {
-  background: var(--slate-900);
-  color: var(--gold-400);
-  border-color: var(--slate-900);
+  background: var(--gold-100);
+  color: var(--slate-900);
+  border-color: var(--gold-500);
+}
+
+.food-card.selected {
+  border-color: rgba(201, 152, 74, 0.55);
+  background:
+    radial-gradient(circle at 90% 10%, rgba(223, 176, 104, 0.2), transparent 65%),
+    var(--bg-surface);
 }
 
 .map-panel {
@@ -173,19 +180,21 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: 12px 18px;
-  border-radius: var(--radius-sm);
-  background: var(--slate-900);
-  color: var(--gold-400);
+  padding: 13px 20px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #E8C37D 0%, #CFA052 100%);
+  color: #121318;
   text-decoration: none;
   font-weight: 700;
   font-size: 0.9rem;
+  box-shadow: 0 8px 22px rgba(223, 176, 104, 0.32);
   transition: all 0.25s var(--ease-out);
 }
 
 .open-map-link:hover {
-  background: var(--slate-800);
-  transform: translateY(-2px);
+  filter: brightness(1.03);
+  box-shadow: 0 12px 26px rgba(223, 176, 104, 0.42);
+  transform: translateY(-1px);
 }
 
 .map-hint,

@@ -4,9 +4,9 @@
   function getStoredTheme() {
     try {
       var saved = localStorage.getItem(THEME_KEY);
-      return saved === 'dark' || saved === 'light' ? saved : 'light';
+      return saved === 'dark' || saved === 'light' ? saved : 'dark';
     } catch (e) {
-      return 'light';
+      return 'dark';
     }
   }
 
@@ -14,7 +14,7 @@
     document.documentElement.setAttribute('data-theme', theme);
     var metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#0D0F14' : '#151E27');
+      metaTheme.setAttribute('content', theme === 'dark' ? '#090A0D' : '#F5F4F0');
     }
     updateToggleButtons(theme);
   }

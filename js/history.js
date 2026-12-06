@@ -31,6 +31,15 @@ if (!authenticated) {
     }, 3500);
   }
 
+  function isValidHistoryItem(item) {
+    return item !== null &&
+      typeof item === "object" &&
+      typeof item.name === "string" &&
+      item.name.trim().length > 0 &&
+      Number.isSafeInteger(item.amount) &&
+      item.amount > 0;
+  }
+
   function readTransactions() {
     let serialized;
     try {
@@ -59,14 +68,7 @@ if (!authenticated) {
       return [];
     }
 
-    const transactions = parsed.filter(function (item) {
-      return item !== null &&
-        typeof item === "object" &&
-        typeof item.name === "string" &&
-        item.name.trim().length > 0 &&
-        Number.isSafeInteger(item.amount) &&
-        item.amount > 0;
-    });
+    const transactions = parsed.filter(isValidHistoryItem);
 
     if (transactions.length !== parsed.length) {
       console.error("Some invalid purchase history entries were skipped.");
@@ -452,8 +454,24 @@ if (!authenticated) {
   renderStatistics();
   renderTransactions();
   renderSpendingSummary();
-  function refreshHistoryFromRtdb() {
-    const latest = readTransactions();
+  function refreshHistoryFromRtdb(remote) {
+    let latest;
+    const rawHistory = remote
+      ? (remote.history !== undefined ? remote.history : (remote.account ? remote.account.history : undefined))
+      : undefined;
+    if (remote && (rawHistory !== undefined || remote.updatedAt !== undefined)) {
+      const normalized = window.GamadiemFinance && typeof window.GamadiemFinance.normalizeRtdbList === "function"
+        ? window.GamadiemFinance.normalizeRtdbList(rawHistory)
+        : (Array.isArray(rawHistory) ? rawHistory : []);
+      latest = normalized.filter(isValidHistoryItem);
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(latest));
+      } catch (err) {
+        console.error("Could not update local history from RTDB.", err);
+      }
+    } else {
+      latest = readTransactions();
+    }
     transactions.length = 0;
     latest.forEach(function (item) {
       transactions.push(item);
@@ -466,8 +484,8 @@ if (!authenticated) {
   if (window.GamadiemFinance && typeof window.GamadiemFinance.onFirebaseReady === "function") {
     window.GamadiemFinance.onFirebaseReady(function () {
       if (typeof window.GamadiemFinance.listenUserFromRtdb === "function") {
-        window.GamadiemFinance.listenUserFromRtdb(function () {
-          refreshHistoryFromRtdb();
+        window.GamadiemFinance.listenUserFromRtdb(function (remote) {
+          refreshHistoryFromRtdb(remote);
         });
       }
     });

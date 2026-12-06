@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#151E27">
+  <meta name="theme-color" content="#090A0D">
   <title>Gamadiem — Financial Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,7 +39,7 @@
         <img src="assets/sidebar-food.png" alt="">
         <span>Food Recommendation</span>
       </a>
-      <a class="nav-item" href="settings.html">
+      <a class="nav-item nav-item-settings" href="settings.html">
         <img src="assets/sidebar-settings.png" alt="">
         <span>Settings</span>
       </a>
@@ -51,41 +51,58 @@
   </aside>
 
   <div class="main">
-    <header class="topbar">
-      <label class="search" for="searchInput">
-        <img src="assets/search-icon.png" alt="">
-        <input id="searchInput" type="search" placeholder="Search for anything..." aria-label="Search">
-      </label>
-      <div class="topbar-user" aria-label="Signed-in user">
-        <span class="topbar-avatar" data-user-initial aria-hidden="true"></span>
-        <span class="topbar-user-name" data-user-name></span>
+    <header class="topbar topbar-dashboard">
+      <div class="topbar-greeting">
+        <h1>Welcome, <span data-user-name>Student</span></h1>
+        <p class="topbar-subtitle">Your UGM daily budget, wishlist &amp; spending overview</p>
+      </div>
+
+      <div class="topbar-right">
+        <div class="topbar-quick-actions" aria-label="Quick actions">
+          <a class="icon-pill-btn" href="history.html" aria-label="History" title="History">
+            <img src="assets/sidebar-history.png" alt="">
+          </a>
+          <a class="icon-pill-btn" href="settings.html" aria-label="Settings" title="Settings">
+            <img src="assets/sidebar-settings.png" alt="">
+          </a>
+        </div>
+        <div class="topbar-user" aria-label="Signed-in user">
+          <span class="topbar-avatar" data-user-initial aria-hidden="true"></span>
+          <div class="topbar-user-meta">
+            <span class="topbar-user-name" data-user-name></span>
+            <span class="topbar-user-role">UGM Student</span>
+          </div>
+        </div>
       </div>
     </header>
 
     <main class="content">
-      <section class="page-heading">
-        <h1>Financial Dashboard</h1>
-        <div class="date-controls">
-          <button type="button" class="date date-btn" id="datePickerBtn" aria-label="Select date">
-            <time id="date" datetime="">Nov 15, 2026</time>
-          </button>
-          <input type="date" class="date-picker-native" id="datePickerInput" aria-label="Choose dashboard date">
-          <button type="button" class="date-today-btn hidden" id="resetTodayBtn">Back to Today</button>
+      <section class="pill-toolbar" aria-label="Dashboard controls">
+        <div class="pill-toolbar-left">
+          <div class="date-controls">
+            <div class="date-picker-wrap">
+              <button type="button" class="date date-btn" id="datePickerBtn" aria-label="Select date">
+                <time id="date" datetime="">Nov 15, 2026</time>
+              </button>
+              <input type="date" class="date-picker-native" id="datePickerInput" aria-label="Choose dashboard date"
+                tabindex="-1">
+            </div>
+            <button type="button" class="date-today-btn hidden" id="resetTodayBtn">Back to Today</button>
+          </div>
+          <a class="toolbar-pill-link" href="settings.html#budget">Category Budgets</a>
         </div>
+
+        <label class="search" for="searchInput">
+          <img src="assets/search-icon.png" alt="">
+          <input id="searchInput" type="search" placeholder="Search for anything..." aria-label="Search">
+        </label>
       </section>
 
-      <section class="cards" aria-label="Balance summary">
+      <section class="balance-bento-row" aria-label="Balance summary">
         <article class="card spendable">
           <h2>Spendable Balance</h2>
           <span class="money-icon" aria-hidden="true">$$$</span>
           <p class="amount" id="spendableBalance">Rp 0</p>
-
-        </article>
-
-        <article class="card piggy">
-          <h2>Virtual Piggy Bank</h2>
-          <p class="amount" id="virtualPiggyBank">Rp 0</p>
-
         </article>
 
         <article class="card safe" id="safeCard">
@@ -95,14 +112,23 @@
           <img class="safe-warning-icon hidden" id="safeWarningIcon" src="assets/safe-warning.png"
             alt="Daily limit warning">
         </article>
+
+        <article class="card piggy">
+          <div class="piggy-card-head">
+            <h2>Virtual Piggy Bank</h2>
+            <a class="group-action-link" href="settings.html#budget" aria-label="Configure category budgets"
+              title="Configure category budgets">↗</a>
+          </div>
+          <p class="amount" id="virtualPiggyBank">Rp 0</p>
+        </article>
       </section>
 
-      <section class="lower" aria-label="Purchase planner and wishlist">
-        <div class="buy-column">
-          <form class="buy-form" id="buyForm">
-            <h2 id="buyFormTitle">What did you buy today?</h2>
+      <section class="workspace-bento-row" aria-label="Purchase planner, extra funds, and wishlist">
+        <!-- Left Column: Buy Form -->
+        <form class="buy-form" id="buyForm">
+          <h2 id="buyFormTitle">What did you buy today?</h2>
 
-
+          <div class="buy-form-row">
             <div class="field">
               <label for="itemName">Item name:</label>
               <input type="text" id="itemName" placeholder="e.g., Mie Ayam" required>
@@ -112,57 +138,86 @@
               <input type="text" id="price" inputmode="numeric" pattern="[0-9.]*" placeholder="e.g., Rp. 15.000"
                 autocomplete="off" required>
             </div>
-            <fieldset class="category-field">
-              <legend>Category:</legend>
-              <div class="categories">
-                <button type="button" class="cat active" aria-pressed="true">Food</button>
-                <button type="button" class="cat" aria-pressed="false">Transport</button>
-                <button type="button" class="cat" aria-pressed="false">Groceries</button>
-                <button type="button" class="cat" aria-pressed="false">Social</button>
-              </div>
-            </fieldset>
-            <div class="field notes-field">
-              <label for="notes">Notes:</label>
-              <input type="text" id="notes" placeholder="Write your notes here...">
+          </div>
+
+          <fieldset class="category-field">
+            <legend>Category:</legend>
+            <div class="categories">
+              <button type="button" class="cat active" aria-pressed="true">Food</button>
+              <button type="button" class="cat" aria-pressed="false">Transport</button>
+              <button type="button" class="cat" aria-pressed="false">Groceries</button>
+              <button type="button" class="cat" aria-pressed="false">Social</button>
             </div>
-            <div class="safe-check-banner hidden" id="safeCheckBanner" role="status" aria-live="polite">
-              <img class="safe-check-icon hidden" id="safeCheckIcon" src="assets/safe-warning.png" alt="">
-              <div class="safe-check-copy">
-                <strong id="safeCheckTitle"></strong>
-                <p id="safeCheckMessage"></p>
-              </div>
+          </fieldset>
+
+          <div class="field notes-field">
+            <label for="notes">Notes:</label>
+            <input type="text" id="notes" placeholder="Write your notes here...">
+          </div>
+
+          <div class="safe-check-banner hidden" id="safeCheckBanner" role="status" aria-live="polite">
+            <img class="safe-check-icon hidden" id="safeCheckIcon" src="assets/safe-warning.png" alt="">
+            <div class="safe-check-copy">
+              <strong id="safeCheckTitle"></strong>
+              <p id="safeCheckMessage"></p>
             </div>
-            <div class="buy-form-actions">
-              <button type="submit" class="submit" id="buySubmitBtn">Add to purchase history</button>
-              <button type="button" class="cancel-edit-btn hidden" id="cancelEditBtn">Cancel Edit</button>
+          </div>
+
+          <div class="buy-form-actions">
+            <button type="submit" class="submit" id="buySubmitBtn">Add to purchase history</button>
+            <button type="button" class="cancel-edit-btn hidden" id="cancelEditBtn">Cancel Edit</button>
+          </div>
+        </form>
+
+        <!-- Right Column: Add Extra Funds + Wishlist -->
+        <div class="workspace-col-right">
+          <form class="card add-funds-card" id="addFundsForm">
+            <div class="bento-panel-head">
+              <h2>Add Extra Funds</h2>
+              <span class="bento-panel-tag">+ Balance</span>
+            </div>
+            <div class="add-funds-row">
+              <label class="visually-hidden" for="extraFundsAmount">Extra funds amount (Rp)</label>
+              <input id="extraFundsAmount" type="text" inputmode="numeric" pattern="[0-9.]*"
+                placeholder="e.g., 100.000" autocomplete="off" required>
+              <button type="submit" class="add-funds-submit" id="addFundsBtn">+ Add</button>
+            </div>
+            <div class="quick-price-chips add-funds-chips" role="group" aria-label="Quick add extra funds">
+              <button type="button" class="quick-chip" data-add-fund="50000">+50.000</button>
+              <button type="button" class="quick-chip" data-add-fund="100000">+100.000</button>
+              <button type="button" class="quick-chip" data-add-fund="250000">+250.000</button>
+              <button type="button" class="quick-chip" data-add-fund="500000">+500.000</button>
             </div>
           </form>
 
-          <section class="day-transactions" id="dayTransactions" aria-labelledby="dayTxTitle">
-            <div class="day-tx-header">
-              <h3 id="dayTxTitle">Today's Purchases</h3>
-              <span class="day-tx-total" id="dayTxTotal">Rp 0</span>
+          <aside class="wishlist" aria-label="Wishlist">
+            <div class="bento-panel-head">
+              <h2>Wishlist</h2>
+              <span class="bento-panel-tag">Watchlist</span>
             </div>
-            <ul class="day-tx-list" id="dayTxList" aria-label="Purchases for selected date"></ul>
-          </section>
+            <img class="necklace-sticker pixel-art" src="assets/necklace.svg" alt="">
+            <h3>Add wishlist</h3>
+            <form class="wishlist-form" id="wishlistForm">
+              <label class="visually-hidden" for="wishlistItemName">Wishlist item name</label>
+              <input id="wishlistItemName" type="text" placeholder="e.g., Laptop" maxlength="80" required>
+              <label class="wishlist-price-label" for="wishlistPrice">Price:</label>
+              <input id="wishlistPrice" type="text" inputmode="numeric" pattern="[0-9.]*" placeholder="e.g., 250.000"
+                autocomplete="off" required>
+              <button type="submit" class="wishlist-submit">Add</button>
+            </form>
+            <div class="wishlist-divider" aria-hidden="true"></div>
+            <ul id="wishlist" aria-label="Wishlist items"></ul>
+          </aside>
         </div>
+      </section>
 
-        <aside class="wishlist">
-
-          <h2>Wishlist</h2>
-          <img class="necklace-sticker pixel-art" src="assets/necklace.svg" alt="">
-          <h3>Add wishlist</h3>
-          <form class="wishlist-form" id="wishlistForm">
-            <label class="visually-hidden" for="wishlistItemName">Wishlist item name</label>
-            <input id="wishlistItemName" type="text" placeholder="e.g., Laptop" maxlength="80" required>
-            <label class="wishlist-price-label" for="wishlistPrice">Price:</label>
-            <input id="wishlistPrice" type="text" inputmode="numeric" pattern="[0-9.]*" placeholder="e.g., 250.000"
-              autocomplete="off" required>
-            <button type="submit" class="wishlist-submit">Add</button>
-          </form>
-          <div class="wishlist-divider" aria-hidden="true"></div>
-          <ul id="wishlist" aria-label="Wishlist items"></ul>
-        </aside>
+      <!-- Full-Width Bottom Panel: Today's Purchases -->
+      <section class="day-transactions bento-bottom-panel" id="dayTransactions" aria-labelledby="dayTxTitle">
+        <div class="day-tx-header">
+          <h2 id="dayTxTitle">Today's Purchases</h2>
+          <span class="day-tx-total" id="dayTxTotal">Rp 0</span>
+        </div>
+        <ul class="day-tx-list" id="dayTxList" aria-label="Purchases for selected date"></ul>
       </section>
     </main>
   </div>

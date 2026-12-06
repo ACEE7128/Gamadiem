@@ -852,25 +852,6 @@ if (!isLoggedIn) {
   updateDateUI();
   renderBalances();
   renderDayTransactions();
-  function syncDashboardWishlistToRtdb() {
-    if (window.GamadiemFinance && typeof window.GamadiemFinance.syncAccountToRtdb === "function") {
-      window.GamadiemFinance.syncAccountToRtdb(true);
-      return;
-    }
-
-    const fb = window.gamadiemFirebase;
-    if (!fb || !fb.db || !fb.ref || !fb.set) return;
-
-    const activeEmail = localStorage.getItem("gamadiem_active_user");
-    if (!activeEmail) return;
-
-    const userKey = String(activeEmail).replace(/[.#$[\]/]/g, "_");
-    fb.set(fb.ref(fb.db, "gamadiemUsers/" + userKey + "/wishlist"), state.wishlist)
-      .catch(function (err) {
-        console.error("Gagal sync wishlist ke RTDB:", err);
-      });
-  }
-
   function refreshDashboardFromRtdb(remote) {
     const finance = window.GamadiemFinance;
     const normalizeList = finance && typeof finance.normalizeRtdbList === "function"
@@ -935,7 +916,8 @@ if (!isLoggedIn) {
   saveArray = function (key, items) {
     const ok = originalSaveArray(key, items);
     if (ok && key === "wishlist") {
-      syncDashboardWishlistToRtdb();
+      // Explicit user save: bypass the startup guard.
+      window.GamadiemFinance.syncAccountToRtdb(true);
     }
     return ok;
   };

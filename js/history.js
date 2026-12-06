@@ -10,15 +10,21 @@ if (!authenticated) {
 } else {
   const HISTORY_KEY = "history";
   const categories = ["Food", "Transport", "Groceries", "Social"];
-  const categoryIcons = {
-    Food: "🍛",
-    Transport: "🚌",
-    Groceries: "🛒",
-    Social: "🎉"
+  const ICONS = {
+    coffee: "assets/Coffe-history.jpeg",
+    transport: "assets/transportation-history.jpeg",
+    food: "assets/food-history.jpeg"
   };
+  // Word boundaries keep "steak" from matching "tea" and "business" from matching "bus".
+  const COFFEE_PATTERN = /\b(kopi|coffee?|latte|tea|matcha)\b/i;
+  const TRANSPORT_PATTERN = /\b(grab|gojek|ojek|bensin|parkir|bus|kereta)\b/i;
   const categoryFilter = document.getElementById("historyFilters");
+  const searchInput = document.getElementById("searchInput");
+  const monthInput = document.getElementById("historyMonth");
+  const dateInput = document.getElementById("historyDate");
   const feedback = document.getElementById("feedback");
   let selectedCategory = "All";
+  let editingTransaction = null;
   let feedbackTimer;
 
   function showFeedback(message, isError) {
@@ -83,6 +89,10 @@ if (!authenticated) {
     return "Rp " + Number(amount || 0).toLocaleString("id-ID");
   }
 
+  function formatCompactCurrency(amount) {
+    return "Rp " + new Intl.NumberFormat("id-ID", { notation: "compact", maximumFractionDigits: 1 }).format(amount);
+  }
+
   function getDateKey(transaction) {
     if (typeof transaction.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(transaction.date)) {
       return transaction.date;
@@ -111,6 +121,10 @@ if (!authenticated) {
     return year + "-" + month + "-" + day;
   }
 
+  function getMonthKey(date) {
+    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
+  }
+
   function getTransactionDateTime(transaction) {
     const timestamp = transaction.createdAt || transaction.timestamp;
     if (typeof timestamp === "string") {
@@ -122,6 +136,84 @@ if (!authenticated) {
 
   function getCategory(transaction) {
     return categories.includes(transaction.category) ? transaction.category : "Other";
+  }
+
+  // Explicit category wins over name guesses ("Kopi" logged as Transport stays Transport).
+  function getTransactionIcon(transaction) {
+    const category = getCategory(transaction);
+    if (category === "Transport") return ICONS.transport;
+    if (category === "Social" || COFFEE_PATTERN.test(transaction.name)) return ICONS.coffee;
+    if (TRANSPORT_PATTERN.test(transaction.name)) return ICONS.transport;
+    return ICONS.food;
+  }
+
+  function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  function getActiveBudget() {
+    try {
+      const settings = window.GamadiemFinance.loadSettings();
+      if (!settings) return 0;
+      // Normalized settings only carry totalAllowance; the other keys cover legacy shapes.
+      return Number(
+        settings.monthlyBudget ?? settings.allowance ?? settings.totalBudget ?? settings.budget ?? settings.totalAllowance
+      ) || 0;
+    } catch (error) {
+      console.error("Could not read the active cycle budget.", error);
+      return 0;
+    }
+  }
+
+  function renderMonthlyCashflowChart(transactions) {
+    const chart = document.getElementById("cashflowComparisonChart");
+    const now = new Date();
+    const spentByMonth = {};
+    transactions.forEach(function (transaction) {
+      const monthKey = getDateKey(transaction).slice(0, 7);
+      if (monthKey) spentByMonth[monthKey] = (spentByMonth[monthKey] || 0) + transaction.amount;
+    });
+
+    // shortcut: both months use the current cycle budget as income; store per-month budgets to compare real history.
+    const income = getActiveBudget();
+    const months = [
+      { label: "Last Month", date: new Date(now.getFullYear(), now.getMonth() - 1, 1) },
+      { label: "This Month", date: now }
+    ].map(function (month) {
+      return {
+        label: month.label,
+        shortName: month.date.toLocaleDateString("en-US", { month: "short" }),
+        income: income,
+        expense: spentByMonth[getMonthKey(month.date)] || 0
+      };
+    });
+    const maximum = Math.max(1, income, months[0].expense, months[1].expense);
+
+    chart.replaceChildren();
+    months.forEach(function (month) {
+      const group = createElement("div", "cashflow-group");
+      const bars = createElement("div", "cashflow-bars");
+      [
+        ["is-income", "Pemasukan", month.income],
+        ["is-expense", "Pengeluaran", month.expense]
+      ].forEach(function (series) {
+        const bar = createElement("div", "cashflow-bar " + series[0]);
+        bar.style.height = (series[2] / maximum * 100) + "%";
+        bar.title = series[1] + " " + month.label + ": " + formatCurrency(series[2]);
+        bar.appendChild(createElement("span", "cashflow-value", formatCompactCurrency(series[2])));
+        bars.appendChild(bar);
+      });
+      group.append(bars, createElement("span", "cashflow-label", month.label + " · " + month.shortName));
+      chart.appendChild(group);
+    });
+
+    chart.setAttribute("aria-label", months.map(function (month) {
+      return month.label + ": Pemasukan " + formatCurrency(month.income) +
+        ", Pengeluaran " + formatCurrency(month.expense);
+    }).join(". "));
   }
 
   function renderStatistics() {
@@ -137,11 +229,13 @@ if (!authenticated) {
     document.getElementById("historyAverage").textContent = formatCurrency(
       transactions.length ? Math.round(total / transactions.length) : 0
     );
+    renderMonthlyCashflowChart(transactions);
   }
 
   function dateGroupLabel(dateKey, todayKey, yesterdayKey) {
     const date = new Date(dateKey + "T00:00:00");
     const formattedDate = date.toLocaleDateString("en-US", {
+      weekday: "short",
       month: "short",
       day: "numeric",
       year: "numeric"
@@ -151,58 +245,169 @@ if (!authenticated) {
     return formattedDate;
   }
 
+  function persistTransactions(nextTransactions) {
+    try {
+      window.GamadiemFinance.saveHistory(nextTransactions);
+    } catch (error) {
+      console.error("Could not save purchase history.", error);
+      showFeedback("Riwayat tidak berhasil disimpan. Coba lagi.", true);
+      return false;
+    }
+    transactions.splice(0, transactions.length, ...nextTransactions);
+    editingTransaction = null;
+    renderAll();
+    return true;
+  }
+
+  function startEdit(transaction) {
+    editingTransaction = transaction;
+    renderTransactions();
+    const nameInput = document.querySelector(".transaction-edit [name='name']");
+    if (nameInput) nameInput.focus();
+  }
+
+  function cancelEdit() {
+    editingTransaction = null;
+    renderTransactions();
+  }
+
+  function deleteTransaction(transaction) {
+    if (!window.confirm("Delete \"" + transaction.name + "\" (" + formatCurrency(transaction.amount) + ")?")) return;
+    if (persistTransactions(transactions.filter(function (item) { return item !== transaction; }))) {
+      showFeedback("Deleted \"" + transaction.name + "\".", false);
+    }
+  }
+
+  function createActionButton(label, transaction, onClick, extraClass) {
+    const button = createElement("button", "ledger-action" + (extraClass ? " " + extraClass : ""), label);
+    button.type = "button";
+    button.setAttribute("aria-label", label + " " + transaction.name);
+    button.addEventListener("click", function () {
+      onClick(transaction);
+    });
+    return button;
+  }
+
   function createTransactionRow(transaction) {
-    const row = document.createElement("article");
-    row.className = "transaction-row";
+    const row = createElement("article", "transaction-row");
 
-    const icon = document.createElement("span");
-    icon.className = "transaction-icon";
+    const icon = createElement("span", "transaction-icon");
     icon.setAttribute("aria-hidden", "true");
-    if (/kopi|coffee/i.test(transaction.name)) {
-      const phone = document.createElement("img");
-      phone.src = "assets/history-phone.png";
-      phone.alt = "";
-      icon.appendChild(phone);
-    } else {
-      icon.textContent = categoryIcons[getCategory(transaction)] || "🛍️";
-    }
+    const image = document.createElement("img");
+    image.src = getTransactionIcon(transaction);
+    image.alt = "";
+    image.width = 36;
+    image.height = 36;
+    image.loading = "lazy";
+    image.decoding = "async";
+    icon.appendChild(image);
 
-    const info = document.createElement("div");
-    info.className = "transaction-info";
-    const name = document.createElement("h3");
-    name.textContent = transaction.name;
-    const details = document.createElement("p");
-    details.textContent = transaction.notes || getCategory(transaction);
-    info.append(name, details);
-
-    const amount = document.createElement("span");
-    amount.className = "transaction-amount";
-    amount.textContent = "− " + formatCurrency(transaction.amount);
-
-    row.append(icon, info, amount);
-    if (/soto/i.test(transaction.name)) {
-      const foodSticker = document.createElement("img");
-      foodSticker.className = "transaction-sticker";
-      foodSticker.src = "assets/history-noodles.png";
-      foodSticker.alt = "";
-      foodSticker.setAttribute("aria-hidden", "true");
-      row.appendChild(foodSticker);
-    }
-
+    const info = createElement("div", "transaction-info");
     const purchasedAt = getTransactionDateTime(transaction);
-    const time = document.createElement("time");
-    time.className = "transaction-time";
-    if (purchasedAt) {
-      time.dateTime = purchasedAt.toISOString();
-      time.textContent = purchasedAt.toLocaleTimeString("en-GB", {
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-    } else {
-      time.textContent = "Time unavailable";
-    }
-    row.appendChild(time);
+    const time = purchasedAt
+      ? purchasedAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+      : "";
+    info.append(
+      createElement("h3", "", transaction.name),
+      createElement("p", "", [transaction.notes, time].filter(Boolean).join(" · ") || "No notes")
+    );
+
+    const actions = createElement("div", "transaction-actions");
+    actions.append(
+      createActionButton("Edit", transaction, startEdit),
+      createActionButton("Delete", transaction, deleteTransaction, "is-danger")
+    );
+
+    row.append(
+      icon,
+      info,
+      createElement("span", "transaction-category", getCategory(transaction)),
+      createElement("span", "transaction-amount", "− " + formatCurrency(transaction.amount)),
+      actions
+    );
     return row;
+  }
+
+  function createEditRow(transaction) {
+    const form = createElement("form", "transaction-row transaction-edit");
+    form.setAttribute("aria-label", "Edit " + transaction.name);
+
+    const nameInput = createElement("input");
+    nameInput.name = "name";
+    nameInput.required = true;
+    nameInput.maxLength = 80;
+    nameInput.value = transaction.name;
+    nameInput.setAttribute("aria-label", "Item name");
+
+    const amountInput = createElement("input");
+    amountInput.name = "amount";
+    amountInput.inputMode = "numeric";
+    amountInput.required = true;
+    amountInput.value = transaction.amount.toLocaleString("id-ID");
+    amountInput.setAttribute("aria-label", "Amount in Rupiah");
+    window.GamadiemFinance.attachThousandsFormatter(amountInput);
+
+    const categorySelect = createElement("select");
+    categorySelect.name = "category";
+    categorySelect.setAttribute("aria-label", "Category");
+    const options = categories.includes(transaction.category)
+      ? categories
+      : categories.concat(transaction.category || "Other");
+    options.forEach(function (category) {
+      const option = createElement("option", "", category);
+      option.value = category;
+      option.selected = category === (transaction.category || "Other");
+      categorySelect.appendChild(option);
+    });
+
+    const notesInput = createElement("input");
+    notesInput.name = "notes";
+    notesInput.maxLength = 120;
+    notesInput.placeholder = "Notes";
+    notesInput.value = transaction.notes || "";
+    notesInput.setAttribute("aria-label", "Notes");
+
+    const saveButton = createElement("button", "ledger-action is-primary", "Save");
+    saveButton.type = "submit";
+    const cancelButton = createElement("button", "ledger-action", "Cancel");
+    cancelButton.type = "button";
+    cancelButton.addEventListener("click", cancelEdit);
+
+    form.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") cancelEdit();
+    });
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const name = nameInput.value.trim();
+      const amount = window.GamadiemFinance.parseMoneyInput(amountInput.value);
+      if (!name || !Number.isSafeInteger(amount) || amount <= 0) {
+        showFeedback("Masukkan nama barang dan nominal yang valid.", true);
+        return;
+      }
+      const updated = Object.assign({}, transaction, {
+        name: name,
+        amount: amount,
+        category: categorySelect.value,
+        notes: notesInput.value.trim()
+      });
+      const nextTransactions = transactions.map(function (item) {
+        return item === transaction ? updated : item;
+      });
+      if (persistTransactions(nextTransactions)) showFeedback("Updated \"" + name + "\".", false);
+    });
+
+    form.append(nameInput, amountInput, categorySelect, notesInput, saveButton, cancelButton);
+    return form;
+  }
+
+  function matchesFilters(transaction, query, period) {
+    if (selectedCategory !== "All" && getCategory(transaction) !== selectedCategory) return false;
+    if (period && !getDateKey(transaction).startsWith(period)) return false;
+    if (!query) return true;
+    return [transaction.name, transaction.notes || "", getCategory(transaction)]
+      .join(" ")
+      .toLowerCase()
+      .includes(query);
   }
 
   function renderTransactions() {
@@ -212,9 +417,12 @@ if (!authenticated) {
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
     const yesterdayKey = localDateKey(yesterday);
+    const query = searchInput.value.trim().toLowerCase();
+    // Both inputs yield key prefixes: "YYYY-MM" or "YYYY-MM-DD".
+    const period = dateInput.value || monthInput.value;
 
     const visibleTransactions = transactions.filter(function (transaction) {
-      return selectedCategory === "All" || getCategory(transaction) === selectedCategory;
+      return matchesFilters(transaction, query, period);
     }).sort(function (first, second) {
       const firstDate = getTransactionDateTime(first);
       const secondDate = getTransactionDateTime(second);
@@ -226,12 +434,11 @@ if (!authenticated) {
     list.replaceChildren();
 
     if (visibleTransactions.length === 0) {
-      const emptyState = document.createElement("p");
-      emptyState.className = "history-empty";
-      emptyState.textContent = transactions.length
-        ? "No purchases for this category."
-        : "No purchase history yet.";
-      list.appendChild(emptyState);
+      list.appendChild(createElement(
+        "p",
+        "history-empty",
+        transactions.length ? "No purchases match these filters." : "No purchase history yet."
+      ));
       return;
     }
 
@@ -243,32 +450,19 @@ if (!authenticated) {
     });
 
     groups.forEach(function (items, dateKey) {
-      const group = document.createElement("section");
-      group.className = "date-group";
-      const heading = document.createElement("h3");
-      heading.className = "date-group-heading";
-      heading.textContent = dateKey === "unknown"
-        ? "DATE UNAVAILABLE"
-        : dateGroupLabel(dateKey, todayKey, yesterdayKey);
-
-      if (dateKey === todayKey || dateKey === yesterdayKey) {
-        const quote = document.createElement("img");
-        quote.src = "assets/history-quotes.png";
-        quote.alt = "";
-        quote.setAttribute("aria-hidden", "true");
-        heading.appendChild(quote);
-      }
-
-      group.appendChild(heading);
+      const group = createElement("section", "date-group");
+      group.appendChild(createElement(
+        "h3",
+        "date-group-heading",
+        dateKey === "unknown" ? "DATE UNAVAILABLE" : dateGroupLabel(dateKey, todayKey, yesterdayKey)
+      ));
       items.forEach(function (transaction) {
-        group.appendChild(createTransactionRow(transaction));
+        group.appendChild(transaction === editingTransaction
+          ? createEditRow(transaction)
+          : createTransactionRow(transaction));
       });
       list.appendChild(group);
     });
-  }
-
-  function getMonthKey(date) {
-    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
   }
 
   function getMonthlyTotal(monthKey) {
@@ -295,13 +489,15 @@ if (!authenticated) {
 
     const maximum = Math.max.apply(null, totals);
     totals.forEach(function (total, index) {
-      const bar = document.createElement("span");
-      bar.className = "weekly-bar";
-      const height = maximum ? Math.max(10, Math.round(total / maximum * 74)) : 10;
+      const bar = createElement("span", "weekly-bar");
+      const height = maximum ? Math.max(6, Math.round(total / maximum * 74)) : 6;
       bar.style.height = height + "px";
-      bar.setAttribute("aria-label", "Week " + (index + 1) + ": " + formatCurrency(total));
+      bar.title = "Week " + (index + 1) + ": " + formatCurrency(total);
       container.appendChild(bar);
     });
+    container.setAttribute("aria-label", "Weekly spending this month: " + totals.map(function (total, index) {
+      return "week " + (index + 1) + " " + formatCurrency(total);
+    }).join(", "));
   }
 
   function renderTopCategories(monthKey) {
@@ -325,24 +521,17 @@ if (!authenticated) {
     container.replaceChildren();
 
     sorted.forEach(function (entry) {
-      const category = entry[0];
-      const amount = entry[1];
-      const share = monthlyTotal ? Math.round(amount / monthlyTotal * 100) : 0;
-      const row = document.createElement("div");
-      row.className = "top-category";
-
-      const label = document.createElement("span");
-      label.textContent = category;
-      const value = document.createElement("span");
-      value.className = "top-category-amount";
-      value.textContent = formatCurrency(amount) + " · " + share + "%";
-
-      const track = document.createElement("span");
-      track.className = "category-track";
+      const share = monthlyTotal ? Math.round(entry[1] / monthlyTotal * 100) : 0;
+      const row = createElement("div", "top-category");
+      const track = createElement("span", "category-track");
       const fill = document.createElement("span");
       fill.style.width = share + "%";
       track.appendChild(fill);
-      row.append(label, value, track);
+      row.append(
+        createElement("span", "", entry[0]),
+        createElement("span", "top-category-amount", formatCurrency(entry[1]) + " · " + share + "%"),
+        track
+      );
       container.appendChild(row);
     });
   }
@@ -388,6 +577,12 @@ if (!authenticated) {
     renderTopCategories(currentMonthKey);
   }
 
+  function renderAll() {
+    renderStatistics();
+    renderTransactions();
+    renderSpendingSummary();
+  }
+
   const filterButtons = categoryFilter.querySelectorAll("[data-category]");
   filterButtons.forEach(function (button) {
     button.addEventListener("click", function () {
@@ -399,6 +594,17 @@ if (!authenticated) {
       });
       renderTransactions();
     });
+  });
+
+  searchInput.addEventListener("input", renderTransactions);
+  // Month and date filters are exclusive so the active period is never ambiguous.
+  monthInput.addEventListener("input", function () {
+    dateInput.value = "";
+    renderTransactions();
+  });
+  dateInput.addEventListener("input", function () {
+    monthInput.value = "";
+    renderTransactions();
   });
 
   const logoutModal = document.getElementById("logoutModal");
@@ -441,53 +647,22 @@ if (!authenticated) {
     window.location.assign("index.html");
   });
 
-  function showFeedback(message, isError) {
-    feedback.textContent = message;
-    feedback.classList.toggle("error", Boolean(isError));
-    feedback.classList.add("visible");
-    window.clearTimeout(feedbackTimer);
-    feedbackTimer = window.setTimeout(function () {
-      feedback.classList.remove("visible");
-    }, 3500);
-  }
+  renderAll();
 
-  renderStatistics();
-  renderTransactions();
-  renderSpendingSummary();
+  // finance.js has already written the normalized snapshot to localStorage when this runs.
   function refreshHistoryFromRtdb(remote) {
-    let latest;
     const rawHistory = remote
       ? (remote.history !== undefined ? remote.history : (remote.account ? remote.account.history : undefined))
       : undefined;
-    if (remote && (rawHistory !== undefined || remote.updatedAt !== undefined)) {
-      const normalized = window.GamadiemFinance && typeof window.GamadiemFinance.normalizeRtdbList === "function"
-        ? window.GamadiemFinance.normalizeRtdbList(rawHistory)
-        : (Array.isArray(rawHistory) ? rawHistory : []);
-      latest = normalized.filter(isValidHistoryItem);
-      try {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(latest));
-      } catch (err) {
-        console.error("Could not update local history from RTDB.", err);
-      }
-    } else {
-      latest = readTransactions();
-    }
-    transactions.length = 0;
-    latest.forEach(function (item) {
-      transactions.push(item);
-    });
-    renderStatistics();
-    renderTransactions();
-    renderSpendingSummary();
+    const latest = remote && (rawHistory !== undefined || remote.updatedAt !== undefined)
+      ? window.GamadiemFinance.normalizeRtdbList(rawHistory).filter(isValidHistoryItem)
+      : readTransactions();
+    transactions.splice(0, transactions.length, ...latest);
+    editingTransaction = null;
+    renderAll();
   }
 
-  if (window.GamadiemFinance && typeof window.GamadiemFinance.onFirebaseReady === "function") {
-    window.GamadiemFinance.onFirebaseReady(function () {
-      if (typeof window.GamadiemFinance.listenUserFromRtdb === "function") {
-        window.GamadiemFinance.listenUserFromRtdb(function (remote) {
-          refreshHistoryFromRtdb(remote);
-        });
-      }
-    });
-  }
+  window.GamadiemFinance.onFirebaseReady(function () {
+    window.GamadiemFinance.listenUserFromRtdb(refreshHistoryFromRtdb);
+  });
 }

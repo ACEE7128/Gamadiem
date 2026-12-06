@@ -473,19 +473,5 @@ document.addEventListener('click', event => {
     const deleteButton = event.target.closest('[data-expense-id]');
     if (deleteButton) deleteExpense(deleteButton.dataset.expenseId);
 });
-const originalSignInSaveData = saveData;
-saveData = function () {
-    const ok = originalSignInSaveData();
-    if (ok && window.GamadiemFinance && typeof window.GamadiemFinance.syncAccountToRtdb === "function") {
-        window.GamadiemFinance.syncAccountToRtdb(true);
-    }
-    return ok;
-};
-
-if (window.GamadiemFinance && typeof window.GamadiemFinance.onFirebaseReady === "function") {
-    window.GamadiemFinance.onFirebaseReady(function () {
-        if (typeof window.GamadiemFinance.syncAccountToRtdb === "function") {
-            window.GamadiemFinance.syncAccountToRtdb();
-        }
-    });
-}
+// saveData() syncs through GamadiemFinance.saveSettings/saveHistory (forceWrite = true).
+// No passive startup sync here: it could overwrite RTDB before the first pull.

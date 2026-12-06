@@ -121,18 +121,15 @@
     const users = readUsers();
     const settings = settingsFromAccount(users[email]);
     if (!settings) return null;
-    return saveSettings(settings);
+    // Local-only: a startup read must not force an RTDB write before the first pull.
+    return persistSettingsLocal(settings);
   }
 
   function normalizeRtdbList(raw) {
-    if (!raw) return [];
-    if (Array.isArray(raw)) {
-      return raw.filter(function (item) {
-        return item !== null && item !== undefined;
-      });
-    }
-    if (typeof raw === "object") {
-      return Object.keys(raw)
+    if (!raw || typeof raw !== "object") return [];
+    const items = Array.isArray(raw)
+      ? raw
+      : Object.keys(raw)
         .sort(function (a, b) {
           const na = Number(a);
           const nb = Number(b);
@@ -141,12 +138,17 @@
         })
         .map(function (key) {
           return raw[key];
-        })
-        .filter(function (item) {
-          return item !== null && item !== undefined;
         });
-    }
-    return [];
+    return items
+      .filter(function (item) {
+        return item !== null && item !== undefined;
+      })
+      .map(function (item) {
+        // Legacy entries may store amount as a string; validators would silently drop them.
+        return typeof item.amount === "string"
+          ? Object.assign({}, item, { amount: Number(item.amount) || 0 })
+          : item;
+      });
   }
 
   function persistSettingsLocal(settings) {
@@ -475,9 +477,14 @@
     const wishlist = readWishlistLocal();
     try {
       settings = readSettings();
-      history = readHistory();
+      // RTDB rules validate newData.child('amount').isNumber().
+      history = readHistory().map(function (item) {
+        return Object.assign({}, item, { amount: Number(item.amount) || 0 });
+      });
     } catch (e) {
-      // Ignore incomplete local state during initial load
+      // Writing here would replace remote data with empty history.
+      console.error("Local Gamadiem data is unreadable; skipping RTDB sync.", e);
+      return Promise.resolve(false);
     }
 
     const account = Object.assign({}, users[activeEmail] || {}, {

@@ -17,7 +17,7 @@ window.addEventListener('DOMContentLoaded', () => {
             return;
         }
     } catch (error) {
-        showAuthAlert('Sesi tidak dapat dibaca dari browser ini.');
+        showAuthAlert('Could not read session from this browser.');
         console.error('Gagal membaca status login Gamadiem:', error);
     }
 
@@ -101,7 +101,7 @@ function readUsers() {
     try {
         storedUsers = localStorage.getItem(STORAGE_USERS_KEY);
     } catch (error) {
-        showAuthAlert('Penyimpanan browser tidak dapat diakses.');
+        showAuthAlert('Browser storage is not accessible.');
         console.error('Gagal mengakses penyimpanan Gamadiem:', error);
         return null;
     }
@@ -114,7 +114,7 @@ function readUsers() {
         }
         return users;
     } catch (error) {
-        showAuthAlert('Data akun tersimpan rusak dan tidak dapat dibaca. Data tidak dihapus.');
+        showAuthAlert('Saved account data is corrupted and cannot be read. Data was not deleted.');
         console.error('Gagal membaca data akun Gamadiem:', error);
         return null;
     }
@@ -137,7 +137,7 @@ function togglePassword(inputId, button) {
     const showing = input.type === 'password';
     input.type = showing ? 'text' : 'password';
     button.classList.toggle('is-visible', showing);
-    button.setAttribute('aria-label', showing ? 'Sembunyikan password' : 'Tampilkan password');
+    button.setAttribute('aria-label', showing ? 'Hide password' : 'Show password');
 }
 
 function showAuthAlert(message, isSuccess) {
@@ -156,14 +156,14 @@ async function handleSignUp() {
     const days = Number(document.getElementById('regDays').value);
 
     if (!name || !email || password.length < 4 || allowance <= 0 || savings < 0 || days < 1 || days > 60) {
-        showAuthAlert('Periksa kembali nama, akun, password, dan pengaturan anggaran.');
+        showAuthAlert('Please check your nickname, account, password, and budget settings.');
         return;
     }
 
     const users = readUsers();
     if (!users) return;
     if (users[email]) {
-        showAuthAlert('Email/username sudah terdaftar. Silakan sign in.');
+        showAuthAlert('Email or username is already registered. Please sign in.');
         return;
     }
 
@@ -177,7 +177,7 @@ async function handleSignUp() {
         cycleStartDate: GamadiemFinance.localDateKey(new Date())
     });
     if (!userSettings) {
-        showAuthAlert('Pengaturan keuangan awal tidak valid.');
+        showAuthAlert('Initial budget settings are invalid.');
         return;
     }
 
@@ -201,14 +201,14 @@ async function handleSignUp() {
         localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
         GamadiemFinance.initializeSession(email, userSettings, []);
     } catch (error) {
-        showAuthAlert('Data akun tidak dapat disimpan di browser ini.');
+        showAuthAlert('Account data could not be saved in this browser.');
         console.error('Gagal menyimpan akun Gamadiem:', error);
         return;
     }
 
     if (typeof GamadiemFinance.syncAccountToRtdb === 'function') {
         await Promise.race([
-            GamadiemFinance.syncAccountToRtdb(),
+            GamadiemFinance.syncAccountToRtdb(true),
             new Promise(resolve => setTimeout(resolve, 1500))
         ]);
     }
@@ -222,43 +222,52 @@ async function handleSignIn() {
     const users = readUsers();
     if (!users) return;
 
+    const normalizeList = typeof GamadiemFinance.normalizeRtdbList === 'function'
+        ? GamadiemFinance.normalizeRtdbList
+        : (val => Array.isArray(val) ? val : []);
+
     let account = users[email];
     if (!account && typeof GamadiemFinance.fetchUserFromRtdb === 'function') {
         const remote = await GamadiemFinance.fetchUserFromRtdb(email);
         if (remote && remote.account && typeof remote.account === 'object') {
+            const remoteHistory = remote.history !== undefined ? remote.history : remote.account.history;
+            const remoteWishlist = remote.wishlist !== undefined ? remote.wishlist : remote.account.wishlist;
             account = Object.assign({}, remote.account, {
                 userSettings: remote.settings || remote.account.userSettings,
-                history: Array.isArray(remote.history) ? remote.history : remote.account.history
+                history: normalizeList(remoteHistory),
+                wishlist: normalizeList(remoteWishlist)
             });
         }
     }
 
     if (!account) {
-        showAuthAlert('Akun tidak ditemukan. Silakan sign up terlebih dahulu.');
+        showAuthAlert('Account not found. Please sign up first.');
         return;
     }
     if (account.password !== password) {
-        showAuthAlert('Password salah. Coba periksa kembali.');
+        showAuthAlert('Incorrect password. Please check and try again.');
         return;
     }
 
     const userSettings = GamadiemFinance.settingsFromAccount(account);
     if (!userSettings) {
-        showAuthAlert('Pengaturan keuangan akun tidak valid. Periksa data allowance dan target tabungan.');
+        showAuthAlert('Account budget settings are invalid. Please check your allowance and saving target.');
         return;
     }
-    const history = Array.isArray(account.history)
-        ? account.history
+    const history = account.history !== undefined
+        ? normalizeList(account.history)
         : accountExpensesToHistory(account.expenses);
+    const wishlist = normalizeList(account.wishlist);
 
-    state = { ...createEmptyState(), ...account, userSettings, history };
+    state = { ...createEmptyState(), ...account, userSettings, history, wishlist };
     state.expenses = Array.isArray(account.expenses) ? account.expenses : [];
     try {
-        users[email] = Object.assign({}, account, { userSettings, history });
+        users[email] = Object.assign({}, account, { userSettings, history, wishlist });
         localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+        localStorage.setItem('wishlist', JSON.stringify(wishlist));
         GamadiemFinance.initializeSession(email, userSettings, history);
     } catch (error) {
-        showAuthAlert('Sesi tidak dapat disimpan di browser ini.');
+        showAuthAlert('Session could not be saved in this browser.');
         console.error('Gagal menyimpan sesi Gamadiem:', error);
         return;
     }
@@ -422,7 +431,7 @@ function focusMap(mapQuery) {
 
 function saveData() {
     if (!state.email) {
-        showAuthAlert('Tidak ada akun aktif untuk menyimpan perubahan.');
+        showAuthAlert('No active account found to save changes.');
         return false;
     }
 
@@ -464,19 +473,5 @@ document.addEventListener('click', event => {
     const deleteButton = event.target.closest('[data-expense-id]');
     if (deleteButton) deleteExpense(deleteButton.dataset.expenseId);
 });
-const originalSignInSaveData = saveData;
-saveData = function () {
-    const ok = originalSignInSaveData();
-    if (ok && window.GamadiemFinance && typeof window.GamadiemFinance.syncAccountToRtdb === "function") {
-        window.GamadiemFinance.syncAccountToRtdb();
-    }
-    return ok;
-};
-
-if (window.GamadiemFinance && typeof window.GamadiemFinance.onFirebaseReady === "function") {
-    window.GamadiemFinance.onFirebaseReady(function () {
-        if (typeof window.GamadiemFinance.syncAccountToRtdb === "function") {
-            window.GamadiemFinance.syncAccountToRtdb();
-        }
-    });
-}
+// saveData() syncs through GamadiemFinance.saveSettings/saveHistory (forceWrite = true).
+// No passive startup sync here: it could overwrite RTDB before the first pull.

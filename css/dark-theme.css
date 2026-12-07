@@ -629,116 +629,30 @@ html[data-theme="dark"] .budget-summary-card.over-budget .budget-progress-captio
 
 /* Auth Page Dark Overrides */
 html[data-theme="dark"] .auth-view {
-  color-scheme: dark;
   background:
-    radial-gradient(circle at 14% 16%, rgba(240, 204, 136, 0.13), transparent 44%),
-    radial-gradient(circle at 86% 20%, rgba(52, 211, 153, 0.07), transparent 42%),
-    radial-gradient(circle at 84% 86%, rgba(217, 170, 91, 0.09), transparent 48%),
+    radial-gradient(circle at 14% 16%, rgba(240, 204, 136, 0.12), transparent 44%),
+    radial-gradient(circle at 86% 84%, rgba(217, 170, 91, 0.08), transparent 46%),
     #090A0D;
 }
 
 html[data-theme="dark"] .auth-view .topbar {
-  background: rgba(9, 10, 13, 0.84);
+  background: rgba(9, 10, 13, 0.86);
   border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 
-html[data-theme="dark"] .brand-badge {
-  background: rgba(240, 204, 136, 0.14);
-  border-color: rgba(240, 204, 136, 0.3);
-  color: #F0CC88;
-}
-
 html[data-theme="dark"] .auth-nav {
-  background: transparent;
-  border-color: transparent;
-}
-
-html[data-theme="dark"] .auth-nav-button:not(.active) {
-  color: #9CA1AE;
-}
-
-html[data-theme="dark"] .auth-nav-button:not(.active):hover {
-  color: #F4F4F6;
-}
-
-html[data-theme="dark"] .auth-nav-button.theme-toggle-pill {
   background: #131418;
-  border-color: rgba(255, 255, 255, 0.14);
-  color: #F4F4F6;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-}
-
-html[data-theme="dark"] .auth-nav-button.theme-toggle-pill:hover {
-  background: rgba(240, 204, 136, 0.14);
-  border-color: rgba(240, 204, 136, 0.4);
-  color: #F0CC88;
-}
-
-html[data-theme="dark"] .auth-stage::before {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-}
-
-html[data-theme="dark"] .showcase-eyebrow {
-  background: rgba(240, 204, 136, 0.12);
-  border-color: rgba(240, 204, 136, 0.28);
-  color: #F0CC88;
-}
-
-html[data-theme="dark"] .showcase-title {
-  color: #F4F4F6;
-}
-
-html[data-theme="dark"] .showcase-lead {
-  color: #A1A6B3;
-}
-
-html[data-theme="dark"] .bento-tile {
-  background: rgba(19, 20, 24, 0.88);
-  border-color: rgba(255, 255, 255, 0.09);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
-}
-
-html[data-theme="dark"] .bento-tile.bento-hero {
-  background:
-    radial-gradient(circle at 90% 10%, rgba(240, 204, 136, 0.24), rgba(217, 170, 91, 0.06) 52%, transparent 74%),
-    #131418;
-  border-color: rgba(240, 204, 136, 0.32);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52), 0 0 28px rgba(217, 170, 91, 0.08);
-}
-
-html[data-theme="dark"] .bento-label {
-  color: #9CA1AE;
-}
-
-html[data-theme="dark"] .bento-icon {
-  background: rgba(240, 204, 136, 0.14);
-  border-color: rgba(240, 204, 136, 0.3);
-  color: #F0CC88;
-}
-
-html[data-theme="dark"] .bento-icon.bento-icon-emerald {
-  background: rgba(52, 211, 153, 0.14);
-  border-color: rgba(52, 211, 153, 0.3);
-  color: #6EE7B7;
-}
-
-html[data-theme="dark"] .bento-value {
-  color: #F4F4F6;
-}
-
-html[data-theme="dark"] .bento-meta {
-  color: #8E939E;
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
 html[data-theme="dark"] .auth-card {
   background: #131418;
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.62);
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
 html[data-theme="dark"] .auth-heading {
   background:
-    radial-gradient(circle at 88% 12%, rgba(240, 204, 136, 0.2), transparent 64%),
+    radial-gradient(circle at 88% 14%, rgba(240, 204, 136, 0.22), transparent 64%),
     #171920;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   color: #F4F4F6;
@@ -748,86 +662,13 @@ html[data-theme="dark"] .welcome-copy {
   color: #F0CC88;
 }
 
-html[data-theme="dark"] .auth-subtitle {
-  color: #A1A6B3;
-}
-
-html[data-theme="dark"] .auth-tabs {
-  background: #0D0E12;
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
 html[data-theme="dark"] .retro-alert {
-  background: rgba(248, 113, 113, 0.12);
-  border-color: rgba(248, 113, 113, 0.3);
-  border-left-color: #F87171;
-  color: #FECACA;
-}
-
-html[data-theme="dark"] .retro-alert.alert-success {
-  background: rgba(52, 211, 153, 0.12);
-  border-color: rgba(52, 211, 153, 0.3);
-  border-left-color: #34D399;
-  color: #A7F3D0;
-}
-
-html[data-theme="dark"] .form-section + .form-section {
-  border-top-color: rgba(255, 255, 255, 0.12);
-}
-
-html[data-theme="dark"] .form-section-title {
-  color: #F0CC88;
-}
-
-html[data-theme="dark"] .form-section-badge {
-  background: #171920;
-  border-color: rgba(255, 255, 255, 0.1);
-  color: #A1A6B3;
-}
-
-html[data-theme="dark"] .form-group label {
-  color: #D1D4DC;
-}
-
-html[data-theme="dark"] .auth-card .form-group input {
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-html[data-theme="dark"] .auth-card .form-group input:hover:not(:focus) {
-  border-color: rgba(255, 255, 255, 0.24);
-}
-
-html[data-theme="dark"] .field-hint {
-  color: #8E939E;
-}
-
-html[data-theme="dark"] .leading-icon,
-html[data-theme="dark"] .input-affix {
-  color: #8E939E;
-}
-
-html[data-theme="dark"] .input-shell:focus-within .leading-icon {
-  color: #F0CC88;
-}
-
-html[data-theme="dark"] .icon-button.eye-icon {
-  color: #8E939E;
-}
-
-html[data-theme="dark"] .icon-button.eye-icon:hover {
+  background: rgba(240, 204, 136, 0.12);
+  border-left-color: #D9AA5B;
   color: #F4F4F6;
-  background: rgba(255, 255, 255, 0.06);
 }
 
-html[data-theme="dark"] .auth-switch-prompt {
-  color: #A1A6B3;
-}
-
-html[data-theme="dark"] .auth-switch-link {
-  color: #F0CC88;
-}
-
-html[data-theme="dark"] .auth-switch-link:hover {
-  color: #FFFFFF;
-  background: rgba(240, 204, 136, 0.14);
+html[data-theme="dark"] .decor {
+  filter: grayscale(100%) brightness(2);
+  opacity: 0.05;
 }

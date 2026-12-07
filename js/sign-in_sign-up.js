@@ -17,7 +17,7 @@ window.addEventListener('DOMContentLoaded', () => {
             return;
         }
     } catch (error) {
-        showAuthAlert('Could not read session from this browser.');
+        showAuthAlert('Sesi tidak dapat dibaca dari browser ini.');
         console.error('Gagal membaca status login Gamadiem:', error);
     }
 
@@ -101,7 +101,7 @@ function readUsers() {
     try {
         storedUsers = localStorage.getItem(STORAGE_USERS_KEY);
     } catch (error) {
-        showAuthAlert('Browser storage is not accessible.');
+        showAuthAlert('Penyimpanan browser tidak dapat diakses.');
         console.error('Gagal mengakses penyimpanan Gamadiem:', error);
         return null;
     }
@@ -114,7 +114,7 @@ function readUsers() {
         }
         return users;
     } catch (error) {
-        showAuthAlert('Saved account data is corrupted and cannot be read. Data was not deleted.');
+        showAuthAlert('Data akun tersimpan rusak dan tidak dapat dibaca. Data tidak dihapus.');
         console.error('Gagal membaca data akun Gamadiem:', error);
         return null;
     }
@@ -137,7 +137,7 @@ function togglePassword(inputId, button) {
     const showing = input.type === 'password';
     input.type = showing ? 'text' : 'password';
     button.classList.toggle('is-visible', showing);
-    button.setAttribute('aria-label', showing ? 'Hide password' : 'Show password');
+    button.setAttribute('aria-label', showing ? 'Sembunyikan password' : 'Tampilkan password');
 }
 
 function showAuthAlert(message, isSuccess) {
@@ -156,14 +156,14 @@ async function handleSignUp() {
     const days = Number(document.getElementById('regDays').value);
 
     if (!name || !email || password.length < 4 || allowance <= 0 || savings < 0 || days < 1 || days > 60) {
-        showAuthAlert('Please check your nickname, account, password, and budget settings.');
+        showAuthAlert('Periksa kembali nama, akun, password, dan pengaturan anggaran.');
         return;
     }
 
     const users = readUsers();
     if (!users) return;
     if (users[email]) {
-        showAuthAlert('Email or username is already registered. Please sign in.');
+        showAuthAlert('Email/username sudah terdaftar. Silakan sign in.');
         return;
     }
 
@@ -177,7 +177,7 @@ async function handleSignUp() {
         cycleStartDate: GamadiemFinance.localDateKey(new Date())
     });
     if (!userSettings) {
-        showAuthAlert('Initial budget settings are invalid.');
+        showAuthAlert('Pengaturan keuangan awal tidak valid.');
         return;
     }
 
@@ -201,7 +201,7 @@ async function handleSignUp() {
         localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
         GamadiemFinance.initializeSession(email, userSettings, []);
     } catch (error) {
-        showAuthAlert('Account data could not be saved in this browser.');
+        showAuthAlert('Data akun tidak dapat disimpan di browser ini.');
         console.error('Gagal menyimpan akun Gamadiem:', error);
         return;
     }
@@ -241,17 +241,17 @@ async function handleSignIn() {
     }
 
     if (!account) {
-        showAuthAlert('Account not found. Please sign up first.');
+        showAuthAlert('Akun tidak ditemukan. Silakan sign up terlebih dahulu.');
         return;
     }
     if (account.password !== password) {
-        showAuthAlert('Incorrect password. Please check and try again.');
+        showAuthAlert('Password salah. Coba periksa kembali.');
         return;
     }
 
     const userSettings = GamadiemFinance.settingsFromAccount(account);
     if (!userSettings) {
-        showAuthAlert('Account budget settings are invalid. Please check your allowance and saving target.');
+        showAuthAlert('Pengaturan keuangan akun tidak valid. Periksa data allowance dan target tabungan.');
         return;
     }
     const history = account.history !== undefined
@@ -267,7 +267,7 @@ async function handleSignIn() {
         localStorage.setItem('wishlist', JSON.stringify(wishlist));
         GamadiemFinance.initializeSession(email, userSettings, history);
     } catch (error) {
-        showAuthAlert('Session could not be saved in this browser.');
+        showAuthAlert('Sesi tidak dapat disimpan di browser ini.');
         console.error('Gagal menyimpan sesi Gamadiem:', error);
         return;
     }
@@ -431,7 +431,7 @@ function focusMap(mapQuery) {
 
 function saveData() {
     if (!state.email) {
-        showAuthAlert('No active account found to save changes.');
+        showAuthAlert('Tidak ada akun aktif untuk menyimpan perubahan.');
         return false;
     }
 

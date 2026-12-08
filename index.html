@@ -20,84 +20,106 @@
                 <span class="brand-mark"><img src="assets/gamadiem-logo.svg" alt=""></span>
                 <span class="brand-name">Gamadiem</span>
             </a>
-            <nav class="auth-nav" aria-label="Akun">
-                <button id="tabBtnSignIn" class="auth-nav-button active" type="button"
-                    onclick="switchAuthMode('signin')">SIGN IN</button>
-                <button id="tabBtnSignUp" class="auth-nav-button" type="button" onclick="switchAuthMode('signup')">SIGN
-                    UP</button>
-            </nav>
+            <nav class="auth-nav" aria-label="Display settings"></nav>
         </header>
 
         <main class="auth-stage">
-            <img class="decor decor-bill" src="assets/gamadiem-logo.svg" alt="" aria-hidden="true">
-            <img class="decor decor-left-stars" src="assets/star-cluster.png" alt="" aria-hidden="true">
-            <img class="decor decor-right-stars" src="assets/star-cluster.png" alt="" aria-hidden="true">
-            <img class="decor decor-left-cash" src="assets/cash-cluster.png" alt="" aria-hidden="true">
-            <img class="decor decor-right-cash" src="assets/cash-cluster.png" alt="" aria-hidden="true">
-            <img class="decor decor-bottom-cash" src="assets/cash-row.png" alt="" aria-hidden="true">
-            <img class="decor decor-piggy" src="assets/piggy-bank.png" alt="" aria-hidden="true">
-            <img class="decor decor-star" src="assets/pixel-star.png" alt="" aria-hidden="true">
-            <!-- Placeholder: replace with the Figma export at assets/sunglasses.png when available. -->
-            <div class="decor decor-sunglasses" aria-hidden="true"><span></span></div>
-
             <section class="auth-card" aria-labelledby="authTitleText">
                 <div class="auth-heading">
                     <p class="welcome-copy">Welcome Back!</p>
                     <h1 id="authTitleText">Login</h1>
+                    <p class="auth-subtitle subtitle-signin">Pantau sisa anggaran harian dan amankan target tabunganmu.</p>
+                    <p class="auth-subtitle subtitle-signup">Atur uang saku, target tabungan, dan siklus dana sejak hari pertama.</p>
                 </div>
+
                 <div class="auth-body">
+                    <div class="auth-tabs" role="group" aria-label="Pilih mode akun">
+                        <button id="tabBtnSignIn" class="auth-tab auth-nav-button active" type="button"
+                            onclick="switchAuthMode('signin')">Sign In</button>
+                        <button id="tabBtnSignUp" class="auth-tab auth-nav-button" type="button"
+                            onclick="switchAuthMode('signup')">Sign Up</button>
+                    </div>
+
                     <div id="authAlertBox" class="retro-alert hidden" role="status" aria-live="polite"></div>
 
-                    <form id="signInForm">
+                    <form id="signInForm" class="auth-form">
                         <div class="form-group">
-                            <label for="loginEmail">USERNAME OR EMAIL:</label>
-                            <div class="input-shell">
-                                <input type="text" id="loginEmail" autocomplete="username" required>
+                            <label for="loginEmail">Username atau Email</label>
+                            <div class="input-shell has-trailing-icon">
+                                <input type="text" id="loginEmail" placeholder="nama@mail.ugm.ac.id"
+                                    autocomplete="username" required>
                                 <span class="field-icon user-icon" aria-hidden="true"></span>
                             </div>
                         </div>
                         <div class="form-group">
-                            <label for="loginPassword">PASSWORD:</label>
-                            <div class="input-shell password-shell">
-                                <input type="password" id="loginPassword" autocomplete="current-password" required>
+                            <label for="loginPassword">Password</label>
+                            <div class="input-shell password-shell has-trailing-icon">
+                                <input type="password" id="loginPassword" placeholder="Masukkan password"
+                                    autocomplete="current-password" required>
                                 <button type="button" class="field-icon icon-button eye-icon"
                                     aria-label="Tampilkan password"
                                     onclick="togglePassword('loginPassword', this)"></button>
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-primary auth-submit">SIGN IN</button>
+                        <button type="submit" class="btn btn-primary auth-submit">Sign In</button>
                     </form>
 
-                    <form id="signUpForm" class="hidden signup-form">
+                    <form id="signUpForm" class="hidden signup-form auth-form">
                         <div class="form-group">
-                            <label for="regName">NAMA PANGGILAN</label>
-                            <input type="text" id="regName" autocomplete="name" required>
+                            <label for="regName">Nama Panggilan</label>
+                            <div class="input-shell">
+                                <input type="text" id="regName" placeholder="Contoh: Nadya" autocomplete="name"
+                                    required>
+                            </div>
                         </div>
                         <div class="form-group">
-                            <label for="regEmail">USERNAME OR EMAIL</label>
-                            <input type="text" id="regEmail" autocomplete="username" required>
+                            <label for="regEmail">Username atau Email</label>
+                            <div class="input-shell">
+                                <input type="text" id="regEmail" placeholder="nama@mail.ugm.ac.id"
+                                    autocomplete="username" required>
+                            </div>
                         </div>
                         <div class="form-group">
-                            <label for="regPassword">PASSWORD</label>
-                            <input type="password" id="regPassword" minlength="4" autocomplete="new-password" required>
+                            <label for="regPassword">Password</label>
+                            <div class="input-shell password-shell has-trailing-icon">
+                                <input type="password" id="regPassword" minlength="4" placeholder="Minimal 4 karakter"
+                                    autocomplete="new-password" required>
+                                <button type="button" class="field-icon icon-button eye-icon"
+                                    aria-label="Tampilkan password"
+                                    onclick="togglePassword('regPassword', this)"></button>
+                            </div>
                         </div>
+
+                        <div class="form-divider" aria-hidden="true">
+                            <span>Alokasi Dana Awal</span>
+                        </div>
+
                         <div class="form-row">
                             <div class="form-group flex-1">
-                                <label for="regAllowance">UANG SAKU (RP)</label>
-                                <input type="text" id="regAllowance" inputmode="numeric" placeholder="2.500.000"
-                                    oninput="formatRupiah(this)" required>
+                                <label for="regAllowance">Uang Saku (Rp)</label>
+                                <div class="input-shell has-prefix">
+                                    <span class="input-affix input-prefix" aria-hidden="true">Rp</span>
+                                    <input type="text" id="regAllowance" inputmode="numeric" placeholder="2.500.000"
+                                        oninput="formatRupiah(this)" required>
+                                </div>
                             </div>
                             <div class="form-group flex-1">
-                                <label for="regSavings">TARGET NABUNG (RP)</label>
-                                <input type="text" id="regSavings" inputmode="numeric" placeholder="300.000"
-                                    oninput="formatRupiah(this)" required>
+                                <label for="regSavings">Target Nabung (Rp)</label>
+                                <div class="input-shell has-prefix">
+                                    <span class="input-affix input-prefix" aria-hidden="true">Rp</span>
+                                    <input type="text" id="regSavings" inputmode="numeric" placeholder="300.000"
+                                        oninput="formatRupiah(this)" required>
+                                </div>
                             </div>
                         </div>
                         <div class="form-group">
-                            <label for="regDays">SIKLUS DANA (HARI)</label>
-                            <input type="number" id="regDays" value="30" min="1" max="60" required>
+                            <label for="regDays">Siklus Dana (Hari)</label>
+                            <div class="input-shell has-suffix">
+                                <input type="number" id="regDays" value="30" min="1" max="60" required>
+                                <span class="input-affix input-suffix" aria-hidden="true">hari</span>
+                            </div>
                         </div>
-                        <button type="submit" class="btn btn-primary auth-submit">CREATE ACCOUNT</button>
+                        <button type="submit" class="btn btn-primary auth-submit">Create Account</button>
                     </form>
                 </div>
             </section>

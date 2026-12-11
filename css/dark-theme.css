@@ -672,3 +672,166 @@ html[data-theme="dark"] .decor {
   filter: grayscale(100%) brightness(2);
   opacity: 0.05;
 }
+
+
+/* =========================================================
+   NEUMORPHIC SOFT UI LAYER (Dark Mode)
+   Shadows + surface tokens only: no layout, size or spacing changes.
+   Auth page is unaffected: css/sign-in_sign-up.css scopes it with #authView.
+   ========================================================= */
+html[data-theme="dark"] {
+  --bg-canvas: #121318;
+  --bg-sidebar: #121318;
+  --bg-surface: #14161C;
+  --bg-subtle: #0F1015;
+  --bg-input: #0F1015;
+  --neu-raised: 8px 8px 18px #07080B, -6px -6px 16px #1E212B;
+  --neu-raised-sm: 4px 4px 9px #07080B, -3px -3px 8px #1E212B;
+  --neu-inset: inset 4px 4px 10px #08090D, inset -4px -4px 10px #1E212B;
+  --neu-inset-sm: inset 3px 3px 7px #08090D, inset -3px -3px 7px #1E212B;
+}
+
+html[data-theme="dark"] .sidebar {
+  background: var(--bg-sidebar);
+}
+
+html[data-theme="dark"] .topbar {
+  background: rgba(18, 19, 24, 0.86);
+}
+
+/* Raised cards & panels */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .card:hover,
+html[data-theme="dark"] .buy-form,
+html[data-theme="dark"] .wishlist,
+html[data-theme="dark"] .day-transactions,
+html[data-theme="dark"] .daily-savings-group,
+html[data-theme="dark"] .history-panel,
+html[data-theme="dark"] .history-toolbar,
+html[data-theme="dark"] .history-stat,
+html[data-theme="dark"] .food-list > *,
+html[data-theme="dark"] .food-list > *:hover,
+html[data-theme="dark"] .map-panel,
+html[data-theme="dark"] .settings-panel,
+html[data-theme="dark"] .logout-dialog {
+  background-color: var(--bg-surface);
+  box-shadow: var(--neu-raised);
+}
+
+html[data-theme="dark"] .card.spendable,
+html[data-theme="dark"] .card-teal,
+html[data-theme="dark"] .history-stat:nth-child(1) {
+  background:
+    radial-gradient(circle at 90% 10%, rgba(240, 204, 136, 0.22), rgba(217, 170, 91, 0.07) 46%, transparent 74%),
+    var(--bg-surface);
+  box-shadow: var(--neu-raised);
+}
+
+html[data-theme="dark"] .food-card.selected {
+  background:
+    radial-gradient(circle at 90% 10%, rgba(240, 204, 136, 0.14), transparent 65%),
+    var(--bg-surface);
+  box-shadow: var(--neu-raised);
+}
+
+/* Inset (pressed-in) wells & form fields */
+html[data-theme="dark"] .search,
+html[data-theme="dark"] .history-toolbar .search,
+html[data-theme="dark"] .field input,
+html[data-theme="dark"] .wishlist-form input,
+html[data-theme="dark"] .add-funds-row input,
+html[data-theme="dark"] .settings-field input,
+html[data-theme="dark"] .transaction-edit input,
+html[data-theme="dark"] .transaction-edit select,
+html[data-theme="dark"] .history-period,
+html[data-theme="dark"] .price-filter select,
+html[data-theme="dark"] .day-tx-item,
+html[data-theme="dark"] .budget-summary-card,
+html[data-theme="dark"] .budget-progress-track,
+html[data-theme="dark"] .category-track,
+html[data-theme="dark"] .map-panel iframe {
+  background-color: var(--bg-subtle);
+  box-shadow: var(--neu-inset);
+}
+
+/* Keep a visible focus ring on top of the inset well */
+html[data-theme="dark"] .search:focus-within,
+html[data-theme="dark"] .field input:focus,
+html[data-theme="dark"] .wishlist-form input:focus,
+html[data-theme="dark"] .add-funds-row input:focus,
+html[data-theme="dark"] .settings-field input:focus,
+html[data-theme="dark"] .history-period:focus-within,
+html[data-theme="dark"] .price-filter select:focus {
+  background-color: var(--bg-subtle);
+  border-color: #D9AA5B;
+  box-shadow: var(--neu-inset), 0 0 0 3px rgba(240, 204, 136, 0.25);
+}
+
+/* Small raised buttons, chips & actions */
+html[data-theme="dark"] .nav-item,
+html[data-theme="dark"] .theme-toggle-btn,
+html[data-theme="dark"] .cat,
+html[data-theme="dark"] .quick-chip,
+html[data-theme="dark"] .history-filter,
+html[data-theme="dark"] .filter-chip,
+html[data-theme="dark"] .icon-pill-btn,
+html[data-theme="dark"] .date-btn,
+html[data-theme="dark"] .date-today-btn,
+html[data-theme="dark"] .toolbar-pill-link,
+html[data-theme="dark"] .group-action-link,
+html[data-theme="dark"] .submit,
+html[data-theme="dark"] .wishlist-submit,
+html[data-theme="dark"] .add-funds-submit,
+html[data-theme="dark"] .settings-save,
+html[data-theme="dark"] .open-map-link,
+html[data-theme="dark"] .logout-confirm,
+html[data-theme="dark"] .logout-cancel,
+html[data-theme="dark"] .overlimit-confirm,
+html[data-theme="dark"] .cancel-edit-btn,
+html[data-theme="dark"] .day-tx-edit-btn,
+html[data-theme="dark"] .day-tx-delete-btn,
+html[data-theme="dark"] .settings-nav-btn,
+html[data-theme="dark"] .settings-back-btn,
+html[data-theme="dark"] .transactions .ledger-action,
+html[data-theme="dark"] .food-list button,
+html[data-theme="dark"] #wishlist li button {
+  box-shadow: var(--neu-raised-sm);
+}
+
+html[data-theme="dark"] .food-list button {
+  background-color: var(--bg-surface);
+  color: #D1D4DC;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .food-list button:hover {
+  color: #F0CC88;
+  border-color: rgba(240, 204, 136, 0.38);
+}
+
+/* Active / pressed state sinks into the surface */
+html[data-theme="dark"] .nav-item.active,
+html[data-theme="dark"] .cat.active,
+html[data-theme="dark"] .cat[aria-pressed='true'],
+html[data-theme="dark"] .history-filter.active,
+html[data-theme="dark"] .history-filter[aria-pressed='true'],
+html[data-theme="dark"] .filter-chip.active,
+html[data-theme="dark"] .filter-chip[aria-pressed='true'],
+html[data-theme="dark"] .nav-item:active,
+html[data-theme="dark"] .cat:active,
+html[data-theme="dark"] .quick-chip:active,
+html[data-theme="dark"] .history-filter:active,
+html[data-theme="dark"] .filter-chip:active,
+html[data-theme="dark"] .submit:active,
+html[data-theme="dark"] .wishlist-submit:active,
+html[data-theme="dark"] .add-funds-submit:active,
+html[data-theme="dark"] .settings-save:active,
+html[data-theme="dark"] .open-map-link:active,
+html[data-theme="dark"] .logout-confirm:active,
+html[data-theme="dark"] .logout-cancel:active,
+html[data-theme="dark"] .overlimit-confirm:active,
+html[data-theme="dark"] .transactions .ledger-action:active,
+html[data-theme="dark"] .food-list button:active,
+html[data-theme="dark"] #wishlist li button:active {
+  box-shadow: var(--neu-inset-sm);
+}

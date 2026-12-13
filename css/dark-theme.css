@@ -835,3 +835,61 @@ html[data-theme="dark"] .food-list button:active,
 html[data-theme="dark"] #wishlist li button:active {
   box-shadow: var(--neu-inset-sm);
 }
+
+/* =========================================================
+   MOBILE FLOATING PILL DOCK — DARK MODE (max-width: 880px)
+   Metrics matched to Figcraft "Floating Pill Dock" Dark variant
+   ========================================================= */
+@media (max-width: 880px) {
+  html[data-theme="dark"] {
+    --neu-dark-raised: 8px 8px 18px rgba(7, 8, 11, 0.9), -6px -6px 16px #1E212B;
+    --neu-dark-inset-sm: inset 3px 3px 7px #08090D, inset -3px -3px 7px #1E212B;
+  }
+
+  html[data-theme="dark"] .sidebar,
+  html[data-theme="dark"] body.sidebar-open .sidebar {
+    background: #14161C;
+    border: 1px solid rgba(240, 204, 136, 0.14);
+    box-shadow: var(--neu-dark-raised);
+  }
+
+  html[data-theme="dark"] .sidebar .navigation .nav-item,
+  html[data-theme="dark"] .sidebar .navigation .theme-toggle-btn {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  html[data-theme="dark"] .sidebar .navigation .nav-item.active {
+    background: linear-gradient(135deg, rgba(240, 204, 136, 0.2) 0%, rgba(217, 170, 91, 0.08) 100%);
+    border-color: rgba(240, 204, 136, 0.42);
+    color: #F0CC88;
+    box-shadow: var(--neu-dark-inset-sm);
+  }
+}
+
+/* =========================================================
+   NAVBAR PAGE-TRANSITION EFFECT — DARK MODE
+   ========================================================= */
+html[data-theme="dark"] .sidebar .navigation .nav-item.active.has-nav-pill,
+html[data-theme="dark"] .sidebar .navigation .nav-item.active.is-nav-gliding {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .nav-active-bg,
+html[data-theme="dark"] .nav-glide-pill {
+  background: var(--accent-gold-pill);
+  border-color: rgba(240, 204, 136, 0.3);
+  box-shadow: var(--neu-inset-sm);
+}
+
+@media (max-width: 880px) {
+  html[data-theme="dark"] .nav-active-bg,
+  html[data-theme="dark"] .nav-glide-pill {
+    background: linear-gradient(135deg, rgba(240, 204, 136, 0.2) 0%, rgba(217, 170, 91, 0.08) 100%);
+    border-color: rgba(240, 204, 136, 0.42);
+    box-shadow: var(--neu-dark-inset-sm);
+  }
+}

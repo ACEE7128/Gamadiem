@@ -122,8 +122,8 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 28px;
   align-items: end;
-  min-height: 220px;
-  padding: 26px 20px 14px;
+  min-height: 228px;
+  padding: 34px 20px 14px;
   border-radius: var(--radius-md);
   background: var(--bg-input);
   border: 1px solid var(--border-soft);
@@ -226,12 +226,12 @@
 
 .spending-trend.trend-up {
   background: var(--expense-soft);
-  color: var(--expense);
+  color: #A8362F;
 }
 
 .spending-trend.trend-down {
   background: var(--forest-100);
-  color: var(--forest-700);
+  color: var(--forest-800);
 }
 
 /* ---------- Overview Rail ---------- */
@@ -381,8 +381,16 @@
 
 .history-filter.active,
 .history-filter[aria-pressed="true"] {
-  background: var(--forest-700);
-  border-color: var(--forest-800);
+  background: linear-gradient(180deg, #DFB068 0%, #C9984A 100%);
+  border-color: rgba(125, 85, 27, 0.35);
+  color: var(--forest-ink);
+  box-shadow: 0 1px 2px rgba(18, 19, 24, 0.06);
+}
+
+.history-filter.active:hover,
+.history-filter[aria-pressed="true"]:hover {
+  background: linear-gradient(180deg, #E5BA6F 0%, #D4A455 100%);
+  border-color: rgba(125, 85, 27, 0.45);
   color: var(--forest-ink);
 }
 
@@ -462,7 +470,7 @@
 .date-group-heading {
   margin: 0 0 2px;
   padding-left: 2px;
-  color: var(--ochre-700);
+  color: var(--forest-800);
 }
 
 .transaction-row {
@@ -480,16 +488,18 @@
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--border-soft);
-  background: var(--bg-subtle);
+  background: var(--ochre-100);
+  color: var(--forest-800);
+  border: 1px solid var(--ochre-200);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
-.transaction-icon img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.transaction-icon svg {
+  width: 21px;
+  height: 21px;
 }
 
 .transaction-info h3 {
@@ -505,7 +515,7 @@
 .transaction-info p {
   margin: 2px 0 0;
   font-size: 0.8rem;
-  color: var(--ink-500);
+  color: #585D68;
 }
 
 .transaction-category {
@@ -523,7 +533,7 @@
 .transaction-amount {
   font-weight: 700;
   font-size: 0.95rem;
-  color: var(--expense);
+  color: #A8362F;
   white-space: nowrap;
 }
 
@@ -546,18 +556,24 @@
 
 .ledger-action:hover {
   border-color: var(--forest-600);
-  color: var(--forest-700);
+  color: var(--forest-800);
   background: var(--forest-100);
 }
 
 .ledger-action.is-primary {
-  background: var(--forest-700);
-  border-color: var(--forest-800);
+  background: linear-gradient(180deg, #DFB068 0%, #C9984A 100%);
+  border-color: rgba(125, 85, 27, 0.35);
+  color: var(--forest-ink);
+}
+
+.ledger-action.is-primary:hover {
+  background: linear-gradient(180deg, #E5BA6F 0%, #D4A455 100%);
+  border-color: rgba(125, 85, 27, 0.45);
   color: var(--forest-ink);
 }
 
 .ledger-action.is-danger {
-  color: var(--expense);
+  color: #A8362F;
 }
 
 .ledger-action.is-danger:hover {
@@ -592,13 +608,40 @@
   color: var(--ink-500);
 }
 
-html[data-theme="dark"] .spending-trend.trend-down,
-html[data-theme="dark"] .date-group-heading {
+html[data-theme="dark"] .date-group-heading,
+html[data-theme="dark"] .transaction-icon,
+html[data-theme="dark"] .ledger-action:hover {
   color: var(--ochre-400);
+}
+
+html[data-theme="dark"] .spending-trend.trend-up,
+html[data-theme="dark"] .transaction-amount,
+html[data-theme="dark"] .ledger-action.is-danger {
+  color: var(--expense);
 }
 
 html[data-theme="dark"] .spending-trend.trend-down {
   color: #34D399;
+}
+
+html[data-theme="dark"] .transaction-info p {
+  color: var(--ink-500);
+}
+
+html[data-theme="dark"] .history-filter.active,
+html[data-theme="dark"] .history-filter[aria-pressed="true"],
+html[data-theme="dark"] .ledger-action.is-primary {
+  background: #D9AA5B;
+  border-color: var(--forest-800);
+  color: #090A0D;
+}
+
+html[data-theme="dark"] .history-filter.active:hover,
+html[data-theme="dark"] .history-filter[aria-pressed="true"]:hover,
+html[data-theme="dark"] .ledger-action.is-primary:hover {
+  background: #E5BA6F;
+  border-color: var(--forest-600);
+  color: #090A0D;
 }
 
 @media (max-width: 1024px) {

@@ -10,6 +10,7 @@ if (!authenticated) {
 } else {
   const finance = window.GamadiemFinance;
   const feedback = document.getElementById("feedback");
+  const searchInput = document.getElementById("searchInput");
   const settingsPanel = document.getElementById("settingsPanel");
   const budgetPanel = document.getElementById("budgetPanel");
   const openBudgetPanelBtn = document.getElementById("openBudgetPanelBtn");
@@ -148,13 +149,18 @@ if (!authenticated) {
     document.getElementById(id).addEventListener("input", updateBudgetPreview);
   });
 
+  let panelBeforeAutoSwitch = null;
+
   openBudgetPanelBtn.addEventListener("click", function () {
+    panelBeforeAutoSwitch = null;
     showPanel("budget", true);
   });
   backToSettingsBtn.addEventListener("click", function () {
+    panelBeforeAutoSwitch = null;
     showPanel("settings", true);
   });
   window.addEventListener("hashchange", function () {
+    panelBeforeAutoSwitch = null;
     showPanel(window.location.hash === "#budget" ? "budget" : "settings", false);
   });
 
@@ -176,6 +182,95 @@ if (!authenticated) {
   }
 
   showPanel(window.location.hash === "#budget" ? "budget" : "settings", false);
+
+  const mainSettingFields = Array.from(settingsForm.querySelectorAll(".settings-field"));
+  const budgetSettingFields = Array.from(budgetForm.querySelectorAll(".settings-field"));
+  const appearanceRow = settingsPanel.querySelector(".settings-appearance-row");
+
+  function ensureSearchEmptyNotice(panel, form) {
+    let notice = panel.querySelector(".settings-search-empty");
+    if (!notice) {
+      notice = document.createElement("p");
+      notice.className = "settings-search-empty hidden";
+      panel.insertBefore(notice, form);
+    }
+    return notice;
+  }
+
+  function applySettingsSearch() {
+    if (!searchInput) return;
+    const rawQuery = searchInput.value.trim();
+    const query = rawQuery.toLowerCase();
+    const mainNotice = ensureSearchEmptyNotice(settingsPanel, settingsForm);
+    const budgetNotice = ensureSearchEmptyNotice(budgetPanel, budgetForm);
+
+    if (!query) {
+      mainSettingFields.concat(budgetSettingFields).forEach(function (field) {
+        field.classList.remove("hidden", "is-search-match");
+      });
+      if (appearanceRow) {
+        appearanceRow.classList.remove("hidden", "is-search-match");
+      }
+      saveButton.classList.remove("hidden");
+      saveBudgetsBtn.classList.remove("hidden");
+      mainNotice.classList.add("hidden");
+      budgetNotice.classList.add("hidden");
+      if (panelBeforeAutoSwitch) {
+        showPanel(panelBeforeAutoSwitch, false);
+        panelBeforeAutoSwitch = null;
+      }
+      return;
+    }
+
+    let mainMatches = 0;
+    mainSettingFields.forEach(function (field) {
+      const labelText = (field.querySelector("label") ? field.querySelector("label").textContent : field.textContent).toLowerCase();
+      const matched = labelText.includes(query) || field.textContent.toLowerCase().includes(query);
+      field.classList.toggle("hidden", !matched);
+      field.classList.toggle("is-search-match", matched);
+      if (matched) mainMatches += 1;
+    });
+
+    let appearanceMatched = false;
+    if (appearanceRow) {
+      appearanceMatched = appearanceRow.textContent.toLowerCase().includes(query);
+      appearanceRow.classList.toggle("hidden", !appearanceMatched);
+      appearanceRow.classList.toggle("is-search-match", appearanceMatched);
+    }
+
+    let budgetMatches = 0;
+    budgetSettingFields.forEach(function (field) {
+      const labelText = (field.querySelector("label") ? field.querySelector("label").textContent : field.textContent).toLowerCase();
+      const matched = labelText.includes(query) || field.textContent.toLowerCase().includes(query);
+      field.classList.toggle("hidden", !matched);
+      field.classList.toggle("is-search-match", matched);
+      if (matched) budgetMatches += 1;
+    });
+
+    saveButton.classList.toggle("hidden", mainMatches === 0);
+    saveBudgetsBtn.classList.toggle("hidden", budgetMatches === 0);
+
+    const onBudgetPanel = !budgetPanel.classList.contains("hidden");
+    const totalMainMatches = mainMatches + (appearanceMatched ? 1 : 0);
+
+    if (!onBudgetPanel && totalMainMatches === 0 && budgetMatches > 0) {
+      if (!panelBeforeAutoSwitch) panelBeforeAutoSwitch = "settings";
+      showPanel("budget", false);
+    } else if (onBudgetPanel && budgetMatches === 0 && totalMainMatches > 0) {
+      if (!panelBeforeAutoSwitch) panelBeforeAutoSwitch = "budget";
+      showPanel("settings", false);
+    }
+
+    const noMatchesAnywhere = totalMainMatches === 0 && budgetMatches === 0;
+    mainNotice.textContent = "No settings match \"" + rawQuery + "\".";
+    budgetNotice.textContent = "No category budgets match \"" + rawQuery + "\".";
+    mainNotice.classList.toggle("hidden", !noMatchesAnywhere);
+    budgetNotice.classList.toggle("hidden", !noMatchesAnywhere);
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener("input", applySettingsSearch);
+  }
 
   settingsForm.addEventListener("submit", function (event) {
     event.preventDefault();

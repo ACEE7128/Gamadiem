@@ -72,7 +72,7 @@
 .settings-back-btn:hover {
   border-color: var(--ochre-500);
   background: var(--ochre-100);
-  color: var(--ochre-700);
+  color: var(--forest-800);
 }
 
 .settings-db-status {
@@ -96,13 +96,13 @@
 .settings-db-status.status-warning {
   border-color: var(--ochre-200);
   background: var(--ochre-100);
-  color: var(--ochre-700);
+  color: var(--forest-800);
 }
 
 .settings-db-status.status-error {
   border-color: var(--expense-border);
   background: var(--expense-soft);
-  color: var(--expense);
+  color: #9E312A;
 }
 
 .settings-form {
@@ -140,6 +140,32 @@
   outline: none;
   border-color: var(--forest-600);
   box-shadow: 0 0 0 3px var(--forest-100);
+}
+
+.settings-field.is-search-match label {
+  color: var(--ink-900);
+}
+
+.settings-field.is-search-match input {
+  border-color: var(--ochre-500);
+  box-shadow: 0 0 0 3px var(--ochre-100);
+}
+
+.settings-appearance-row.is-search-match {
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--ochre-200);
+  background: var(--ochre-100);
+}
+
+.settings-search-empty {
+  margin: 0 0 12px;
+  padding: 18px 16px;
+  text-align: center;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-strong);
+  color: var(--ink-500);
+  font-size: 0.88rem;
 }
 
 .field-daily-hint,
@@ -201,18 +227,20 @@
   padding: 12px 24px;
   margin-top: 6px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--forest-800);
-  background: var(--forest-700);
+  border: 1px solid rgba(125, 85, 27, 0.35);
+  background: linear-gradient(180deg, #DFB068 0%, #C9984A 100%);
   color: var(--forest-ink);
   font-size: 0.9rem;
   font-weight: 700;
   letter-spacing: 0.03em;
+  box-shadow: 0 1px 2px rgba(18, 19, 24, 0.06);
   cursor: pointer;
-  transition: background-color 0.16s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 
 .settings-save:hover {
-  background: var(--forest-600);
+  background: linear-gradient(180deg, #E5BA6F 0%, #D4A455 100%);
+  border-color: rgba(125, 85, 27, 0.45);
 }
 
 .settings-save:disabled {
@@ -257,7 +285,11 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  color: var(--ink-500);
+  color: #585D68;
+}
+
+.budget-summary-card .budget-metric-sub {
+  color: #585D68;
 }
 
 .budget-metric-value {
@@ -269,7 +301,7 @@
 
 .budget-summary-card.over-budget .budget-metric-value#remainingVariableDisplay,
 .budget-summary-card.over-budget .budget-progress-caption {
-  color: var(--expense);
+  color: #9E312A;
 }
 
 .budget-progress-track {
@@ -296,12 +328,40 @@
   margin: 8px 0 0;
   font-size: 0.82rem;
   font-weight: 700;
-  color: var(--forest-700);
+  color: var(--forest-800);
+}
+
+html[data-theme="dark"] .settings-nav-btn:hover,
+html[data-theme="dark"] .settings-back-btn:hover {
+  color: var(--ochre-400);
+}
+
+html[data-theme="dark"] .settings-save {
+  background: #D9AA5B;
+  border-color: var(--forest-800);
+  color: #090A0D;
+}
+
+html[data-theme="dark"] .settings-save:hover {
+  background: #E5BA6F;
+  border-color: var(--forest-600);
+  color: #090A0D;
+}
+
+html[data-theme="dark"] .budget-metric-label,
+html[data-theme="dark"] .budget-summary-card .budget-metric-sub {
+  color: var(--ink-500);
 }
 
 html[data-theme="dark"] .settings-db-status.status-connected,
 html[data-theme="dark"] .budget-progress-caption {
   color: #34D399;
+}
+
+html[data-theme="dark"] .settings-db-status.status-error,
+html[data-theme="dark"] .budget-summary-card.over-budget .budget-metric-value#remainingVariableDisplay,
+html[data-theme="dark"] .budget-summary-card.over-budget .budget-progress-caption {
+  color: var(--expense);
 }
 
 html[data-theme="dark"] .settings-db-status.status-warning {

@@ -246,7 +246,7 @@ select:focus-visible,
   font-size: 1.32rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--forest-700);
+  color: var(--forest-800);
 }
 
 .brand-tag {
@@ -367,7 +367,7 @@ select:focus-visible,
 
   /* Active circular glow ring + left capsule edge indicator bar */
   .nav-item.active {
-    color: var(--forest-700);
+    color: var(--forest-800);
     background: radial-gradient(circle at 30% 25%, rgba(223, 176, 104, 0.28), rgba(154, 107, 37, 0.1));
     border-color: rgba(201, 152, 74, 0.55);
     box-shadow: 0 4px 16px rgba(201, 152, 74, 0.22), inset 0 0 10px rgba(223, 176, 104, 0.2);
@@ -462,7 +462,7 @@ select:focus-visible,
   background: var(--bg-surface);
   border: 1px solid var(--border-soft);
   text-decoration: none;
-  color: var(--forest-700);
+  color: var(--forest-800);
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 1.05rem;
@@ -488,7 +488,7 @@ select:focus-visible,
 .topbar-subtitle {
   margin: 2px 0 0;
   font-size: 0.86rem;
-  color: var(--ink-500);
+  color: #585D68;
 }
 
 .topbar-right {
@@ -538,7 +538,8 @@ select:focus-visible,
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--forest-700);
+  background: linear-gradient(180deg, #DFB068 0%, #C9984A 100%);
+  border: 1px solid rgba(125, 85, 27, 0.35);
   color: var(--forest-ink);
   font-family: var(--font-display);
   font-weight: 700;
@@ -547,6 +548,7 @@ select:focus-visible,
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
 }
 
 .topbar-user-meta {
@@ -728,13 +730,13 @@ select:focus-visible,
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--forest-700);
+  color: var(--forest-800);
 }
 
 .doodle-inline {
   display: inline-flex;
   align-items: center;
-  color: var(--ochre-600);
+  color: var(--forest-800);
   flex-shrink: 0;
 }
 
@@ -781,7 +783,7 @@ select:focus-visible,
 .date-btn svg {
   width: 16px;
   height: 16px;
-  color: var(--forest-700);
+  color: var(--forest-800);
 }
 
 .date-btn:hover {
@@ -792,7 +794,7 @@ select:focus-visible,
 .date-btn.is-past-date {
   background: var(--ochre-100);
   border-color: var(--ochre-400);
-  color: var(--ochre-700);
+  color: var(--forest-800);
 }
 
 .date-picker-native {
@@ -825,13 +827,13 @@ select:focus-visible,
 .date-today-btn {
   background: var(--forest-100);
   border-color: var(--forest-200);
-  color: var(--forest-700);
+  color: var(--forest-800);
 }
 
 .toolbar-pill-link:hover,
 .date-today-btn:hover {
   border-color: var(--forest-600);
-  color: var(--forest-700);
+  color: var(--forest-800);
   background: var(--forest-100);
 }
 
@@ -859,9 +861,9 @@ select:focus-visible,
   justify-content: space-between;
   gap: 16px;
   padding: 28px 30px;
-  background: var(--forest-700);
-  color: var(--forest-ink);
-  border-color: var(--forest-800);
+  background: linear-gradient(135deg, #8A5E1E 0%, #724C16 100%);
+  color: #FFFFFF;
+  border-color: #634112;
   box-shadow: var(--shadow-md);
   overflow: hidden;
 }
@@ -1047,12 +1049,12 @@ select:focus-visible,
   font-size: 0.73rem;
   font-weight: 700;
   background: var(--forest-100);
-  color: var(--forest-700);
+  color: var(--forest-800);
 }
 
 .card.piggy .stat-badge {
   background: var(--ochre-100);
-  color: var(--ochre-700);
+  color: var(--forest-800);
 }
 
 .card.spendable .amount,
@@ -1087,7 +1089,7 @@ select:focus-visible,
 
 .group-action-link:hover {
   background: var(--ochre-100);
-  color: var(--ochre-700);
+  color: var(--forest-800);
 }
 
 /* =========================================================
@@ -1221,8 +1223,16 @@ select:focus-visible,
 
 .cat.active,
 .cat[aria-pressed="true"] {
-  background: var(--forest-700);
-  border-color: var(--forest-800);
+  background: linear-gradient(180deg, #DFB068 0%, #C9984A 100%);
+  border-color: rgba(125, 85, 27, 0.35);
+  color: var(--forest-ink);
+  box-shadow: 0 2px 8px rgba(154, 107, 37, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.cat.active:hover,
+.cat[aria-pressed="true"]:hover {
+  background: linear-gradient(180deg, #E5BA6F 0%, #D4A455 100%);
+  border-color: rgba(125, 85, 27, 0.48);
   color: var(--forest-ink);
 }
 
@@ -1249,7 +1259,7 @@ select:focus-visible,
 .quick-chip:hover {
   background: var(--ochre-100);
   border-color: var(--ochre-400);
-  color: var(--ochre-700);
+  color: var(--forest-800);
 }
 
 /* Safe Check Banner */
@@ -1267,7 +1277,7 @@ select:focus-visible,
 .safe-check-banner.status-warn {
   border-color: var(--ochre-200);
   background: var(--ochre-100);
-  color: var(--ochre-700);
+  color: var(--forest-800);
 }
 
 .safe-check-banner.status-danger {
@@ -1310,17 +1320,20 @@ select:focus-visible,
   min-height: 46px;
   padding: 12px 20px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--forest-800);
-  background: var(--forest-700);
+  border: 1px solid rgba(125, 85, 27, 0.35);
+  background: linear-gradient(180deg, #DFB068 0%, #C9984A 100%);
   color: var(--forest-ink);
   font-weight: 700;
   font-size: 0.95rem;
   cursor: pointer;
-  transition: background-color 0.16s ease, transform 0.12s ease;
+  box-shadow: 0 2px 8px rgba(154, 107, 37, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
 }
 
 .submit:hover {
-  background: var(--forest-600);
+  background: linear-gradient(180deg, #E5BA6F 0%, #D4A455 100%);
+  border-color: rgba(125, 85, 27, 0.48);
+  box-shadow: 0 4px 12px rgba(154, 107, 37, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .submit:active {
@@ -1359,7 +1372,7 @@ select:focus-visible,
   padding: 3px 10px;
   border-radius: var(--radius-pill);
   background: var(--ochre-100);
-  color: var(--ochre-700);
+  color: var(--forest-800);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -1376,18 +1389,20 @@ select:focus-visible,
   min-height: 44px;
   padding: 0 18px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--forest-800);
-  background: var(--forest-700);
+  border: 1px solid rgba(125, 85, 27, 0.35);
+  background: linear-gradient(180deg, #DFB068 0%, #C9984A 100%);
   color: var(--forest-ink);
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.16s ease;
+  box-shadow: 0 2px 6px rgba(154, 107, 37, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .add-funds-submit:hover,
 .wishlist-submit:hover {
-  background: var(--forest-600);
+  background: linear-gradient(180deg, #E5BA6F 0%, #D4A455 100%);
+  border-color: rgba(125, 85, 27, 0.48);
 }
 
 .add-funds-chips {
@@ -1459,14 +1474,14 @@ select:focus-visible,
 .wishlist-item .price {
   font-weight: 700;
   font-size: 0.88rem;
-  color: var(--forest-700);
+  color: var(--forest-800);
   white-space: nowrap;
 }
 
 .wishlist-progress-track {
   height: 7px;
   border-radius: var(--radius-pill);
-  background: var(--bg-subtle);
+  background: rgba(18, 19, 24, 0.09);
   overflow: hidden;
 }
 
@@ -1483,7 +1498,7 @@ select:focus-visible,
 
 .wishlist-progress-label {
   font-size: 0.76rem;
-  color: var(--ink-500);
+  color: #585D68;
 }
 
 /* =========================================================
@@ -1562,7 +1577,7 @@ select:focus-visible,
 
 .day-tx-meta {
   font-size: 0.8rem;
-  color: var(--ink-500);
+  color: #585D68;
 }
 
 .day-tx-right {
@@ -1574,7 +1589,7 @@ select:focus-visible,
 
 .day-tx-amount {
   font-weight: 700;
-  color: var(--expense);
+  color: #A8362F;
   margin-right: 4px;
   white-space: nowrap;
 }
@@ -1595,7 +1610,7 @@ select:focus-visible,
 
 .day-tx-edit-btn:hover {
   border-color: var(--forest-600);
-  color: var(--forest-700);
+  color: var(--forest-800);
   background: var(--forest-100);
 }
 
@@ -1630,7 +1645,7 @@ select:focus-visible,
 .lunch-section-head p {
   margin: 3px 0 0;
   font-size: 0.88rem;
-  color: var(--ink-500);
+  color: #585D68;
 }
 
 .lunch-more-link {
@@ -1642,7 +1657,7 @@ select:focus-visible,
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
-  color: var(--forest-700);
+  color: var(--forest-800);
   font-size: 0.84rem;
   font-weight: 700;
   text-decoration: none;
@@ -1691,7 +1706,7 @@ select:focus-visible,
   height: 40px;
   border-radius: 12px;
   background: var(--ochre-100);
-  color: var(--forest-700);
+  color: var(--forest-800);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1704,7 +1719,7 @@ select:focus-visible,
   padding: 3px 8px;
   border-radius: var(--radius-pill);
   background: var(--forest-100);
-  color: var(--forest-700);
+  color: var(--forest-800);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -1721,7 +1736,7 @@ select:focus-visible,
   margin: 0;
   font-size: 0.88rem;
   font-weight: 700;
-  color: var(--forest-700);
+  color: var(--forest-800);
 }
 
 .mini-food-meta {
@@ -1805,7 +1820,7 @@ select:focus-visible,
   margin: 0 auto 12px;
   border-radius: 50%;
   background: var(--ochre-100);
-  color: var(--ochre-700);
+  color: var(--forest-800);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1918,10 +1933,10 @@ select:focus-visible,
   }
 
   .nav-item.active {
-    background: var(--forest-700);
+    background: linear-gradient(180deg, #DFB068 0%, #C9984A 100%);
     color: var(--forest-ink);
-    border-color: var(--forest-800);
-    box-shadow: 0 4px 12px rgba(154, 107, 37, 0.24);
+    border-color: rgba(125, 85, 27, 0.35);
+    box-shadow: 0 4px 12px rgba(154, 107, 37, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.36);
   }
 
   .nav-item.active::after {
@@ -2015,6 +2030,6 @@ select:focus-visible,
   }
 
   .content {
-    padding-top: 16px;
+    padding: 16px 34px 48px;
   }
 }

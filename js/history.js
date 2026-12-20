@@ -11,12 +11,40 @@ if (!authenticated) {
   const HISTORY_KEY = "history";
   const categories = ["Food", "Transport", "Groceries", "Social"];
   const ICONS = {
-    coffee: "assets/Coffe-history.jpeg",
-    transport: "assets/transportation-history.jpeg",
-    food: "assets/food-history.jpeg"
+    coffee:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M17 8h1.5a3.5 3.5 0 0 1 0 7H17"/>' +
+      '<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/>' +
+      '<path d="M8 4.5c0-1 .9-1.3.9-2.2M12 4.5c0-1 .9-1.3.9-2.2"/>' +
+      '</svg>',
+    transport:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M5 17h14v-4.5L16.8 7a2 2 0 0 0-1.85-1.25H9.05A2 2 0 0 0 7.2 7L5 12.5V17Z"/>' +
+      '<path d="M3.5 17h17M6.5 17v2M17.5 17v2"/>' +
+      '<circle cx="7.75" cy="14.25" r="1"/>' +
+      '<circle cx="16.25" cy="14.25" r="1"/>' +
+      '</svg>',
+    groceries:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M4.5 10h15l-1.4 8.3a2 2 0 0 1-2 1.7H7.9a2 2 0 0 1-2-1.7L4.5 10Z"/>' +
+      '<path d="M8.5 10 10.5 5M15.5 10 13.5 5"/>' +
+      '<path d="M9.5 14v2.5M14.5 14v2.5"/>' +
+      '</svg>',
+    social:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M18 13.5a5.5 5.5 0 0 1-5.5 5.5H7.5L4 20.8v-3.8A5.5 5.5 0 0 1 9.5 6.5h3A5.5 5.5 0 0 1 18 12v1.5Z"/>' +
+      '<path d="M19 3.5v3M17.5 5h3"/>' +
+      '<path d="M9 12.8h.01M12.5 12.8h.01"/>' +
+      '</svg>',
+    food:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M4 11.5h16V13a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-1.5Z"/>' +
+      '<path d="M8.5 7.5c0-1 .9-1.3.9-2.3M12 7.5c0-1 .9-1.3.9-2.3M15.5 7.5c0-1 .9-1.3.9-2.3"/>' +
+      '<path d="M9 21h6"/>' +
+      '</svg>'
   };
   // Word boundaries keep "steak" from matching "tea" and "business" from matching "bus".
-  const COFFEE_PATTERN = /\b(kopi|coffee?|latte|tea|matcha)\b/i;
+  const COFFEE_PATTERN = /\b(kopi|coffee?|latte|tea|teh|matcha|boba|drinks?|juice|jus)\b/i;
   const TRANSPORT_PATTERN = /\b(grab|gojek|ojek|bensin|parkir|bus|kereta)\b/i;
   const categoryFilter = document.getElementById("historyFilters");
   const searchInput = document.getElementById("searchInput");
@@ -142,7 +170,9 @@ if (!authenticated) {
   function getTransactionIcon(transaction) {
     const category = getCategory(transaction);
     if (category === "Transport") return ICONS.transport;
-    if (category === "Social" || COFFEE_PATTERN.test(transaction.name)) return ICONS.coffee;
+    if (category === "Groceries") return ICONS.groceries;
+    if (COFFEE_PATTERN.test(transaction.name)) return ICONS.coffee;
+    if (category === "Social") return ICONS.social;
     if (TRANSPORT_PATTERN.test(transaction.name)) return ICONS.transport;
     return ICONS.food;
   }
@@ -293,14 +323,7 @@ if (!authenticated) {
 
     const icon = createElement("span", "transaction-icon");
     icon.setAttribute("aria-hidden", "true");
-    const image = document.createElement("img");
-    image.src = getTransactionIcon(transaction);
-    image.alt = "";
-    image.width = 36;
-    image.height = 36;
-    image.loading = "lazy";
-    image.decoding = "async";
-    icon.appendChild(image);
+    icon.innerHTML = getTransactionIcon(transaction);
 
     const info = createElement("div", "transaction-info");
     const purchasedAt = getTransactionDateTime(transaction);

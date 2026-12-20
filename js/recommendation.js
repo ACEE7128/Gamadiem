@@ -129,6 +129,7 @@ if (!authenticated) {
   ];
 
   const foodList = document.getElementById("foodList");
+  const searchInput = document.getElementById("searchInput");
   const priceFilter = document.getElementById("priceFilter");
   const mapFrame = document.getElementById("mapFrame");
   const mapPlaceLabel = document.getElementById("mapPlaceLabel");
@@ -237,9 +238,17 @@ if (!authenticated) {
 
   function renderRestaurants() {
     const maxPrice = Number(priceFilter.value);
+    const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
     const filteredRestaurants = restaurants.filter(function (restaurant) {
       const matchesCategory = activeCategory === "All" || restaurant.category === activeCategory;
-      return matchesCategory && restaurant.maxPrice <= maxPrice;
+      if (!matchesCategory || restaurant.maxPrice > maxPrice) return false;
+      if (!query) return true;
+      return [
+        restaurant.name,
+        restaurant.category,
+        restaurant.description,
+        restaurant.location
+      ].join(" ").toLowerCase().includes(query);
     });
 
     if (selectedRestaurantId && !filteredRestaurants.some(function (restaurant) {
@@ -281,6 +290,9 @@ if (!authenticated) {
   });
 
   priceFilter.addEventListener("change", renderRestaurants);
+  if (searchInput) {
+    searchInput.addEventListener("input", renderRestaurants);
+  }
 
   foodList.addEventListener("click", function (event) {
     const card = event.target.closest(".food-card");

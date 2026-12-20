@@ -69,8 +69,31 @@ html[data-theme="dark"] .brand-icon {
   border-color: var(--border-soft);
 }
 
-html[data-theme="dark"] .eyebrow {
+html[data-theme="dark"] .eyebrow,
+html[data-theme="dark"] .doodle-inline {
   color: #F0CC88;
+}
+
+html[data-theme="dark"] .topbar-avatar {
+  background: var(--forest-700);
+  border-color: rgba(240, 204, 136, 0.45);
+  color: var(--forest-ink);
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .topbar-subtitle,
+html[data-theme="dark"] .lunch-section-head p,
+html[data-theme="dark"] .day-tx-meta,
+html[data-theme="dark"] .wishlist-progress-label {
+  color: var(--ink-500);
+}
+
+html[data-theme="dark"] .day-tx-amount {
+  color: var(--expense);
+}
+
+html[data-theme="dark"] .wishlist-progress-track {
+  background: rgba(255, 255, 255, 0.1);
 }
 
 @media (min-width: 861px) {
@@ -187,7 +210,11 @@ html[data-theme="dark"] .safe-check-banner.status-danger {
   color: #FCA5A5;
 }
 
-html[data-theme="dark"] .card.spendable .stat-badge {
+html[data-theme="dark"] .stat-badge,
+html[data-theme="dark"] .card.spendable .stat-badge,
+html[data-theme="dark"] .card.piggy .stat-badge,
+html[data-theme="dark"] .bento-panel-tag,
+html[data-theme="dark"] .overlimit-icon-wrap {
   color: #F0CC88;
 }
 
@@ -196,7 +223,11 @@ html[data-theme="dark"] .mini-food-price,
 html[data-theme="dark"] .mini-food-fit,
 html[data-theme="dark"] .lunch-more-link,
 html[data-theme="dark"] .date-btn svg,
-html[data-theme="dark"] .date-today-btn {
+html[data-theme="dark"] .date-today-btn,
+html[data-theme="dark"] .toolbar-pill-link:hover,
+html[data-theme="dark"] .group-action-link:hover,
+html[data-theme="dark"] .quick-chip:hover,
+html[data-theme="dark"] .day-tx-edit-btn:hover {
   color: #F0CC88;
 }
 
@@ -208,20 +239,27 @@ html[data-theme="dark"] .date-btn.is-past-date {
   color: var(--ochre-400);
 }
 
+html[data-theme="dark"] .cat.active,
+html[data-theme="dark"] .cat[aria-pressed="true"],
 html[data-theme="dark"] .submit,
 html[data-theme="dark"] .add-funds-submit,
 html[data-theme="dark"] .wishlist-submit,
 html[data-theme="dark"] .settings-save {
   background: var(--forest-700);
-  border-color: var(--forest-800);
+  border-color: rgba(240, 204, 136, 0.45);
   color: var(--forest-ink);
+  box-shadow: none;
 }
 
+html[data-theme="dark"] .cat.active:hover,
+html[data-theme="dark"] .cat[aria-pressed="true"]:hover,
 html[data-theme="dark"] .submit:hover,
 html[data-theme="dark"] .add-funds-submit:hover,
 html[data-theme="dark"] .wishlist-submit:hover,
 html[data-theme="dark"] .settings-save:hover {
   background: var(--forest-600);
+  border-color: var(--ochre-400);
+  color: var(--forest-ink);
 }
 
 html[data-theme="dark"] .sidebar-note {
@@ -234,7 +272,7 @@ html[data-theme="dark"] .food-card {
 
 html[data-theme="dark"] .food-card.selected {
   background: #1E1A12;
-  border-color: var(--ochre-400);
+  border-color: rgba(240, 204, 136, 0.32);
 }
 
 html[data-theme="dark"] .map-panel iframe {
@@ -263,6 +301,9 @@ html[data-theme="dark"] .auth-card {
 @media (min-width: 861px) {
   html[data-theme="dark"] .topbar {
     background: transparent;
+    border-bottom: none;
     border-bottom-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

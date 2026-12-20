@@ -153,7 +153,7 @@ if (!isLoggedIn) {
   }
 
   function formatRupiah(amount) {
-    return "Rp. " + amount.toLocaleString("id-ID");
+    return "Rp " + amount.toLocaleString("id-ID");
   }
 
   function formatThousands(value) {
@@ -253,20 +253,51 @@ if (!isLoggedIn) {
     const sub = document.getElementById("dashboardLunchSub");
     if (!grid) return;
 
-    const fitting = safeToSpendToday > 0
-      ? DASHBOARD_LUNCH_SPOTS.filter(function (spot) { return spot.minPrice <= safeToSpendToday; })
-      : [];
-    const chosen = (fitting.length >= 3 ? fitting : DASHBOARD_LUNCH_SPOTS.slice().sort(function (a, b) {
-      return a.minPrice - b.minPrice;
-    })).slice(0, 3);
+    const searchInputEl = document.getElementById("searchInput");
+    const rawQuery = searchInputEl ? searchInputEl.value.trim() : "";
+    const query = rawQuery.toLowerCase();
 
-    if (sub) {
-      sub.textContent = fitting.length > 0
-        ? "Spots near UGM that fit inside today's " + formatRupiah(safeToSpendToday) + " limit."
-        : "Pocket-friendly eats within walking distance of campus.";
+    let chosen;
+    if (query) {
+      chosen = DASHBOARD_LUNCH_SPOTS.filter(function (spot) {
+        const haystack = (
+          (spot.name || "") + " " +
+          (spot.category || "") + " " +
+          (spot.area || "")
+        ).toLowerCase();
+        return haystack.includes(query);
+      });
+      if (sub) {
+        sub.textContent = chosen.length > 0
+          ? chosen.length + (chosen.length === 1 ? " campus spot" : " campus spots") + " matching \"" + rawQuery + "\"."
+          : "No nearby campus food spots matched \"" + rawQuery + "\".";
+      }
+    } else {
+      const fitting = safeToSpendToday > 0
+        ? DASHBOARD_LUNCH_SPOTS.filter(function (spot) { return spot.minPrice <= safeToSpendToday; })
+        : [];
+      chosen = (fitting.length >= 3 ? fitting : DASHBOARD_LUNCH_SPOTS.slice().sort(function (a, b) {
+        return a.minPrice - b.minPrice;
+      })).slice(0, 3);
+
+      if (sub) {
+        sub.textContent = fitting.length > 0
+          ? "Spots near UGM that fit inside today's " + formatRupiah(safeToSpendToday) + " limit."
+          : "Pocket-friendly eats within walking distance of campus.";
+      }
     }
 
     grid.replaceChildren();
+    if (chosen.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "day-tx-empty";
+      empty.style.gridColumn = "1 / -1";
+      empty.style.margin = "0";
+      empty.textContent = "No campus food spots match \"" + rawQuery + "\". Try another keyword or clear search.";
+      grid.appendChild(empty);
+      return;
+    }
+
     chosen.forEach(function (spot) {
       const card = document.createElement("a");
       card.className = "mini-food-card";
@@ -448,7 +479,7 @@ if (!isLoggedIn) {
       if (enteredAmount > balances.safeToSpendToday) {
         const projectedDaily = formatFutureBudgetNote(balances, enteredAmount);
         const detail = balances.safeToSpendToday === 0
-          ? "You have Rp. 0 Safe-to-Spend Today left."
+          ? "You have Rp 0 Safe-to-Spend Today left."
           : "Exceeds today's Safe-to-Spend by " + formatRupiah(enteredAmount - balances.safeToSpendToday) + ".";
         setSafeBanner(
           "warn",
@@ -653,17 +684,38 @@ if (!isLoggedIn) {
         dayTotal += tx.amount;
       }
     });
-    dayTxTotalEl.textContent = formatRupiah(dayTotal);
 
-    if (matching.length === 0) {
+    const searchInputEl = document.getElementById("searchInput");
+    const rawQuery = searchInputEl ? searchInputEl.value.trim() : "";
+    const query = rawQuery.toLowerCase();
+    const visibleEntries = query
+      ? matching.filter(function (entry) {
+          const tx = entry.tx;
+          const haystack = (
+            (tx.name || "") + " " +
+            (tx.category || "Other") + " " +
+            (tx.notes || "")
+          ).toLowerCase();
+          return haystack.includes(query);
+        })
+      : matching;
+
+    const visibleTotal = query
+      ? visibleEntries.reduce(function (sum, entry) { return sum + entry.tx.amount; }, 0)
+      : dayTotal;
+    dayTxTotalEl.textContent = formatRupiah(visibleTotal);
+
+    if (visibleEntries.length === 0) {
       const empty = document.createElement("li");
       empty.className = "day-tx-empty";
-      empty.textContent = "No purchases logged for this date.";
+      empty.textContent = query
+        ? "No purchases on this date match \"" + rawQuery + "\"."
+        : "No purchases logged for this date.";
       dayTxListEl.appendChild(empty);
       return;
     }
 
-    matching.forEach(function (entry) {
+    visibleEntries.forEach(function (entry) {
       const tx = entry.tx;
       const row = document.createElement("li");
       row.className = "day-tx-item" + (editingIndex === entry.index ? " is-editing" : "");
@@ -1008,6 +1060,17 @@ if (!isLoggedIn) {
       renderSafeSpendCheck();
       showFeedback("Added " + formatRupiah(extraAmount) + " to Spendable Balance.", false);
     });
+  }
+
+  const searchInputEl = document.getElementById("searchInput");
+  if (searchInputEl) {
+    const handleDashboardSearch = function () {
+      const balances = getCurrentBalances();
+      renderDayTransactions();
+      renderDashboardLunch(balances.safeToSpendToday);
+    };
+    searchInputEl.addEventListener("input", handleDashboardSearch);
+    searchInputEl.addEventListener("search", handleDashboardSearch);
   }
 
   renderWishlist();

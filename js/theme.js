@@ -1,6 +1,17 @@
 (function () {
   var THEME_KEY = 'gamadiem_theme';
 
+  var SUN_ICON =
+    '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<circle cx="12" cy="12" r="4.2"></circle>' +
+    '<path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"></path>' +
+    '</svg>';
+
+  var MOON_ICON =
+    '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a7 7 0 1 0 10.7 10.7z"></path>' +
+    '</svg>';
+
   function getStoredTheme() {
     try {
       var saved = localStorage.getItem(THEME_KEY);
@@ -14,7 +25,7 @@
     document.documentElement.setAttribute('data-theme', theme);
     var metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#0D0F14' : '#151E27');
+      metaTheme.setAttribute('content', theme === 'dark' ? '#090A0D' : '#F5F4F0');
     }
     updateToggleButtons(theme);
   }
@@ -22,11 +33,14 @@
   function updateToggleButtons(theme) {
     var isDark = theme === 'dark';
     document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
-      btn.setAttribute('aria-pressed', String(isDark));
+      if (btn.getAttribute('role') !== 'menuitem') {
+        btn.setAttribute('aria-pressed', String(isDark));
+      }
+      btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
       var iconEl = btn.querySelector('.theme-toggle-icon');
       var labelEl = btn.querySelector('.theme-toggle-label');
-      if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
-      if (labelEl) labelEl.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      if (iconEl) iconEl.innerHTML = isDark ? SUN_ICON : MOON_ICON;
+      if (labelEl) labelEl.textContent = isDark ? 'Light mode' : 'Dark mode';
     });
   }
 
@@ -41,59 +55,44 @@
     applyTheme(next);
   }
 
-  function createSidebarToggleButton() {
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'nav-item theme-toggle-btn';
-    btn.setAttribute('data-theme-toggle', 'true');
-    btn.setAttribute('aria-label', 'Toggle Dark or Light Mode');
-    btn.innerHTML =
-      '<span class="theme-toggle-icon" aria-hidden="true">🌙</span>' +
-      '<span class="theme-toggle-label">Dark Mode</span>';
-    btn.addEventListener('click', toggleTheme);
-    return btn;
-  }
-
   function mountToggleButtons() {
-    // 1. Multi-page app sidebar (.sidebar .navigation)
-    var nav = document.querySelector('.sidebar .navigation');
-    if (nav && !nav.querySelector('[data-theme-toggle]')) {
-      var logoutLink = document.getElementById('logoutLink');
-      var btn = createSidebarToggleButton();
-      if (logoutLink && logoutLink.parentNode === nav) {
-        nav.insertBefore(btn, logoutLink);
-      } else {
-        nav.appendChild(btn);
-      }
-    }
-
-    // 2. index.html SPA sidebar (.sidebar-footer)
+    // 1. index.html SPA fallback sidebar (.sidebar-footer)
     var spaFooter = document.querySelector('#appLayout .sidebar-footer');
     if (spaFooter && !spaFooter.querySelector('[data-theme-toggle]')) {
-      var spaBtn = createSidebarToggleButton();
+      var spaBtn = document.createElement('button');
+      spaBtn.type = 'button';
       spaBtn.className = 'nav-btn theme-toggle-btn';
+      spaBtn.setAttribute('data-theme-toggle', 'true');
+      spaBtn.innerHTML =
+        '<span class="theme-toggle-icon" aria-hidden="true">' + MOON_ICON + '</span>' +
+        '<span class="theme-toggle-label">Dark mode</span>';
       spaFooter.insertBefore(spaBtn, spaFooter.firstChild);
     }
 
-    // 3. Auth topbar (.auth-nav)
+    // 2. Auth topbar (.auth-nav)
     var authNav = document.querySelector('.auth-view .auth-nav');
     if (authNav && !authNav.querySelector('[data-theme-toggle]')) {
       var authBtn = document.createElement('button');
       authBtn.type = 'button';
       authBtn.className = 'auth-nav-button theme-toggle-pill';
       authBtn.setAttribute('data-theme-toggle', 'true');
-      authBtn.setAttribute('aria-label', 'Toggle Dark or Light Mode');
       authBtn.innerHTML =
-        '<span class="theme-toggle-icon" aria-hidden="true">🌙</span> ' +
-        '<span class="theme-toggle-label">Dark Mode</span>';
-      authBtn.addEventListener('click', toggleTheme);
+        '<span class="theme-toggle-icon" aria-hidden="true">' + MOON_ICON + '</span>' +
+        '<span class="theme-toggle-label">Dark mode</span>';
       authNav.appendChild(authBtn);
     }
+
+    // 3. Bind all declarative toggles (Profile Menu + Settings + Auth)
+    document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+      if (!btn.dataset.themeBound) {
+        btn.dataset.themeBound = 'true';
+        btn.addEventListener('click', toggleTheme);
+      }
+    });
 
     updateToggleButtons(getStoredTheme());
   }
 
-  // Apply immediately before first paint to prevent flash
   applyTheme(getStoredTheme());
 
   if (document.readyState === 'loading') {

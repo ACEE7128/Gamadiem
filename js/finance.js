@@ -121,12 +121,37 @@
     const users = readUsers();
     const settings = settingsFromAccount(users[email]);
     if (!settings) return null;
-    return saveSettings(settings);
+    // Local-only: a startup read must not force an RTDB write before the first pull.
+    return persistSettingsLocal(settings);
   }
 
-  function saveSettings(value) {
-    const settings = normalizeSettings(value);
-    if (!settings) throw new TypeError("Financial settings are invalid.");
+  function normalizeRtdbList(raw) {
+    if (!raw || typeof raw !== "object") return [];
+    const items = Array.isArray(raw)
+      ? raw
+      : Object.keys(raw)
+        .sort(function (a, b) {
+          const na = Number(a);
+          const nb = Number(b);
+          if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
+          return a.localeCompare(b);
+        })
+        .map(function (key) {
+          return raw[key];
+        });
+    return items
+      .filter(function (item) {
+        return item !== null && item !== undefined;
+      })
+      .map(function (item) {
+        // Legacy entries may store amount as a string; validators would silently drop them.
+        return typeof item.amount === "string"
+          ? Object.assign({}, item, { amount: Number(item.amount) || 0 })
+          : item;
+      });
+  }
+
+  function persistSettingsLocal(settings) {
     const email = localStorage.getItem(ACTIVE_USER_KEY);
     if (!email) throw new Error("No active Gamadiem account was found.");
 
@@ -153,6 +178,12 @@
     return settings;
   }
 
+  function saveSettings(value) {
+    const settings = normalizeSettings(value);
+    if (!settings) throw new TypeError("Financial settings are invalid.");
+    return persistSettingsLocal(settings);
+  }
+
   function readHistory() {
     const serialized = localStorage.getItem(HISTORY_KEY);
     if (serialized === null) return [];
@@ -173,8 +204,7 @@
     return history;
   }
 
-  function saveHistory(history) {
-    if (!Array.isArray(history)) throw new TypeError("Purchase history must be an array.");
+  function persistHistoryLocal(history) {
     const email = localStorage.getItem(ACTIVE_USER_KEY);
     if (!email) throw new Error("No active Gamadiem account was found.");
 
@@ -189,10 +219,18 @@
     localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
   }
 
+  function saveHistory(history) {
+    if (!Array.isArray(history)) throw new TypeError("Purchase history must be an array.");
+    persistHistoryLocal(history);
+  }
+
   function initializeSession(email, settings, history) {
     localStorage.setItem(ACTIVE_USER_KEY, email);
-    saveSettings(settings);
-    saveHistory(history);
+    const normalizedSettings = normalizeSettings(settings);
+    if (!normalizedSettings) throw new TypeError("Financial settings are invalid.");
+    if (!Array.isArray(history)) throw new TypeError("Purchase history must be an array.");
+    persistSettingsLocal(normalizedSettings);
+    persistHistoryLocal(history);
     localStorage.setItem("gamadiem_isLoggedIn", "true");
   }
 
@@ -313,6 +351,7 @@
     initializeSession: initializeSession,
     loadSettings: loadSettings,
     localDateKey: localDateKey,
+    normalizeRtdbList: normalizeRtdbList,
     normalizeSettings: normalizeSettings,
     parseMoneyInput: parseMoneyInput,
     readHistory: readHistory,
@@ -400,7 +439,23 @@
     };
   }
 
-  function syncAccountToRtdb() {
+  let hasPulledInitialRtdb = false;
+
+  function readWishlistLocal() {
+    try {
+      const serialized = localStorage.getItem("wishlist");
+      if (!serialized) return [];
+      return normalizeRtdbList(JSON.parse(serialized));
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function syncAccountToRtdb(forceWrite) {
+    if (!forceWrite && !hasPulledInitialRtdb) {
+      return Promise.resolve(false);
+    }
+
     const fb = global.gamadiemFirebase;
     if (!fb || !fb.isConfigured || !fb.db || !fb.ref || !fb.set) {
       return Promise.resolve(false);
@@ -417,14 +472,47 @@
       users = {};
     }
 
-    const account = users[activeEmail] || {};
     let settings = null;
     let history = [];
+    const wishlist = readWishlistLocal();
     try {
       settings = readSettings();
-      history = readHistory();
+      // RTDB rules validate newData.child('amount').isNumber().
+      history = readHistory().map(function (item) {
+        return Object.assign({}, item, { amount: Number(item.amount) || 0 });
+      });
     } catch (e) {
-      // Ignore incomplete local state during initial load
+      // Writing here would replace remote data with empty history.
+      console.error("Local Gamadiem data is unreadable; skipping RTDB sync.", e);
+      return Promise.resolve(false);
+    }
+
+    const account = Object.assign({}, users[activeEmail] || {}, {
+      history: history,
+      wishlist: wishlist
+    });
+    if (settings) {
+      Object.assign(account, {
+        user: settings.name,
+        allowance: settings.totalAllowance,
+        rentPrice: settings.rentPrice,
+        electricity: settings.electricity,
+        savingsTarget: settings.savingTarget,
+        cycleDurationDays: settings.cycleDurationDays,
+        daysLeft: settings.cycleDurationDays,
+        cycleStartDate: settings.cycleStartDate,
+        budgets: settings.budgets,
+        userSettings: settings
+      });
+    }
+
+    if (users[activeEmail] || settings || history.length > 0) {
+      users[activeEmail] = account;
+      try {
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
     }
 
     const writeMethod = typeof fb.update === "function" ? fb.update : fb.set;
@@ -433,6 +521,7 @@
       account: account,
       settings: settings,
       history: history,
+      wishlist: wishlist,
       updatedAt: Date.now()
     }).then(function () {
       if (fb.status === "permission-denied") {
@@ -474,24 +563,73 @@
 
     const userKey = sanitizeUserKey(activeEmail);
     if (activeRtdbListenerKey === userKey && typeof onSynced !== "function") return;
+    if (activeRtdbListenerKey !== userKey) {
+      hasPulledInitialRtdb = false;
+    }
     activeRtdbListenerKey = userKey;
 
     fb.onValue(fb.ref(fb.db, "gamadiemUsers/" + userKey), function (snapshot) {
+      hasPulledInitialRtdb = true;
       const remote = snapshot.val();
       if (!remote) {
-        syncAccountToRtdb();
+        syncAccountToRtdb(true);
         return;
       }
+
+      let users = {};
+      try {
+        users = readUsers();
+      } catch (e) {
+        users = {};
+      }
+      let updatedAccount = Object.assign({}, users[activeEmail] || {}, remote.account || {});
 
       if (remote.settings) {
         const normalized = normalizeSettings(remote.settings);
         if (normalized) {
           localStorage.setItem(SETTINGS_KEY, JSON.stringify(normalized));
+          Object.assign(updatedAccount, {
+            user: normalized.name,
+            allowance: normalized.totalAllowance,
+            rentPrice: normalized.rentPrice,
+            electricity: normalized.electricity,
+            savingsTarget: normalized.savingTarget,
+            cycleDurationDays: normalized.cycleDurationDays,
+            daysLeft: normalized.cycleDurationDays,
+            cycleStartDate: normalized.cycleStartDate,
+            budgets: normalized.budgets,
+            userSettings: normalized
+          });
         }
       }
-      if (Array.isArray(remote.history)) {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(remote.history));
+
+      const rawHistory = remote.history !== undefined
+        ? remote.history
+        : (remote.account && remote.account.history !== undefined ? remote.account.history : undefined);
+      if (rawHistory !== undefined || remote.updatedAt !== undefined) {
+        const normalizedHistory = normalizeRtdbList(rawHistory);
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(normalizedHistory));
+        updatedAccount.history = normalizedHistory;
       }
+
+      const rawWishlist = remote.wishlist !== undefined
+        ? remote.wishlist
+        : (remote.account && remote.account.wishlist !== undefined ? remote.account.wishlist : undefined);
+      if (rawWishlist !== undefined || remote.updatedAt !== undefined) {
+        const normalizedWishlist = normalizeRtdbList(rawWishlist);
+        localStorage.setItem("wishlist", JSON.stringify(normalizedWishlist));
+        updatedAccount.wishlist = normalizedWishlist;
+      }
+
+      if (Object.keys(updatedAccount).length > 0) {
+        users[activeEmail] = updatedAccount;
+        try {
+          localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        } catch (e) {
+          // Ignore storage quota errors
+        }
+      }
+
       if (typeof onSynced === "function") {
         onSynced(remote);
       }
@@ -505,14 +643,14 @@
   const originalSaveSettings = saveSettings;
   saveSettings = function (value) {
     const result = originalSaveSettings(value);
-    syncAccountToRtdb();
+    syncAccountToRtdb(true);
     return result;
   };
 
   const originalSaveHistory = saveHistory;
   saveHistory = function (history) {
     originalSaveHistory(history);
-    syncAccountToRtdb();
+    syncAccountToRtdb(true);
   };
 
   global.GamadiemFinance.saveSettings = saveSettings;

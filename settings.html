@@ -3,68 +3,147 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#151E27">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F4F0">
   <title>Settings — Gamadiem</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap"
-    rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/settings.css">
   <link rel="stylesheet" href="css/dark-theme.css">
   <script src="js/theme.js"></script>
-  <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" async src="js/firebase-config.js"></script>
 </head>
 
 <body class="settings-page">
-  <aside class="sidebar">
+  <aside class="sidebar" aria-label="Primary sidebar">
     <a class="brand" href="dashboard.html" aria-label="Gamadiem home">
       <span class="brand-icon">
         <img src="assets/gamadiem-logo.svg" alt="">
       </span>
-      <span class="brand-name">Gamadiem</span>
+      <span class="brand-text">
+        <span class="brand-name">Gamadiem</span>
+        <span class="brand-tag">UGM Planner</span>
+      </span>
     </a>
 
-    <nav class="navigation" aria-label="Main navigation">
+    <nav class="navigation" aria-label="Primary navigation">
       <a class="nav-item" href="dashboard.html">
-        <img src="assets/sidebar-dashboard.png" alt="">
-        <span>Dashboard</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="m3 10.5 9-7 9 7" />
+            <path d="M5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V9.5" />
+            <path d="M9.5 20.5v-6h5v6" />
+          </svg>
+        </span>
+        <span class="nav-label">Home</span>
       </a>
       <a class="nav-item" href="history.html">
-        <img src="assets/sidebar-history.png" alt="">
-        <span>History</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M4 19h16M7 15v-4M12 15V7M17 15v-6" />
+          </svg>
+        </span>
+        <span class="nav-label">History</span>
       </a>
       <a class="nav-item recommendation" href="recommendation.html">
-        <img src="assets/sidebar-food.png" alt="">
-        <span>Food Recommendation</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M4 11h16v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-2Z" />
+            <path d="M9 7c0-1 1-1.3 1-2.5M14 7c0-1 1-1.3 1-2.5" />
+          </svg>
+        </span>
+        <span class="nav-label">Food</span>
       </a>
       <a class="nav-item active" href="settings.html" aria-current="page">
-        <img src="assets/sidebar-settings.png" alt="">
-        <span>Settings</span>
-      </a>
-      <a class="nav-item" href="#" id="logoutLink">
-        <img src="assets/sidebar-logout.png" alt="">
-        <span>Logout</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+            stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z" />
+          </svg>
+        </span>
+        <span class="nav-label">Settings</span>
       </a>
     </nav>
+
+    <div class="sidebar-note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22V12M12 12C12 8.2 9.1 5.5 5 5.5c0 4 2.9 6.5 7 6.5Z" />
+        <path d="M12 10.5c0-3.5 2.7-6 6.5-6 0 3.5-2.7 6-6.5 6Z" />
+      </svg>
+      <span>Adjust your cycle anytime without losing history.</span>
+    </div>
   </aside>
 
   <div class="main">
     <header class="topbar">
+      <a class="mobile-brand" href="dashboard.html" aria-label="Gamadiem home">
+        <img src="assets/gamadiem-logo.svg" alt="">
+      </a>
       <label class="search" for="searchInput">
-        <img src="assets/search-icon.png" alt="">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
         <input id="searchInput" type="search" placeholder="Search for anything..." aria-label="Search">
       </label>
-      <div class="topbar-user" aria-label="Signed-in user">
-        <span class="topbar-avatar" data-user-initial aria-hidden="true"></span>
-        <span class="topbar-user-name" data-user-name></span>
+      <div class="topbar-right">
+        <div class="profile-menu">
+          <button type="button" class="topbar-user profile-trigger" aria-haspopup="menu" aria-expanded="false"
+            aria-label="Open profile menu">
+            <span class="topbar-avatar" data-user-initial aria-hidden="true"></span>
+            <span class="topbar-user-meta">
+              <span class="topbar-user-name" data-user-name>Student</span>
+              <span class="topbar-user-role">UGM Student</span>
+            </span>
+            <svg class="profile-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          <div class="profile-dropdown hidden" role="menu" aria-label="Profile menu">
+            <div class="profile-dropdown-header">
+              <strong data-user-name>Student</strong>
+              <span>UGM Student</span>
+            </div>
+            <a class="profile-menu-item" href="settings.html#budget" role="menuitem">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19h16M7 15v-4M12 15V7M17 15v-6" />
+              </svg>
+              <span>Category Budgets</span>
+            </a>
+            <button type="button" class="profile-menu-item" data-theme-toggle="true" role="menuitem">
+              <span class="theme-toggle-icon" aria-hidden="true"></span>
+              <span class="theme-toggle-label">Dark mode</span>
+            </button>
+            <div class="profile-menu-sep" role="separator"></div>
+            <a class="profile-menu-item profile-logout" href="#" id="logoutLink" role="menuitem">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+              </svg>
+              <span>Log out</span>
+            </a>
+          </div>
+        </div>
       </div>
     </header>
 
     <main class="content settings-content">
-      <h1 class="settings-title">Settings</h1>
+      <header class="settings-header">
+        <span class="eyebrow">Preferences</span>
+        <h1 class="settings-title">Settings</h1>
+        <p class="settings-subtitle">Manage your allowance cycle, savings goal, and category allocations.</p>
+      </header>
 
       <section class="settings-panel" id="settingsPanel" aria-labelledby="settingsPanelTitle">
         <div class="settings-panel-header">
@@ -78,29 +157,43 @@
         </div>
         <form class="settings-form" id="settingsForm">
           <div class="settings-field">
-            <label for="settingsName">Name:</label>
+            <label for="settingsName">Name</label>
             <input id="settingsName" type="text" autocomplete="name" maxlength="80" required>
           </div>
           <div class="settings-field">
-            <label for="cycleDurationDays">Cycle Duration (Days):</label>
+            <label for="cycleDurationDays">Cycle Duration (Days)</label>
             <input id="cycleDurationDays" type="number" min="1" max="365" step="1" required>
           </div>
           <div class="settings-field">
-            <label for="totalAllowance">Total Allowance (Rp):</label>
+            <label for="totalAllowance">Total Allowance (Rp)</label>
             <input id="totalAllowance" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
               autocomplete="off" required>
           </div>
           <div class="settings-field">
-            <label for="savingTarget">Savings Target (Rp):</label>
+            <label for="savingTarget">Savings Target (Rp)</label>
             <input id="savingTarget" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
               autocomplete="off" required>
           </div>
           <button type="submit" class="settings-save">
-            <img src="assets/settings-save-button.svg" alt="" aria-hidden="true">
-            <span>SAVE CHANGES</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" />
+              <path d="M17 21v-8H7v8M7 3v5h8" />
+            </svg>
+            <span>Save Changes</span>
           </button>
         </form>
-        <img class="settings-cash" src="assets/settings-cash.svg" alt="" aria-hidden="true">
+
+        <div class="settings-appearance-row">
+          <div>
+            <strong>Appearance</strong>
+            <span>Change from Dark mode to Light mode.</span>
+          </div>
+          <button type="button" class="settings-theme-btn" data-theme-toggle="true" aria-pressed="false">
+            <span class="theme-toggle-icon" aria-hidden="true"></span>
+            <span class="theme-toggle-label">Dark mode</span>
+          </button>
+        </div>
       </section>
 
       <section class="settings-panel hidden" id="budgetPanel" aria-labelledby="budgetPanelTitle">
@@ -132,43 +225,47 @@
 
         <form class="settings-form" id="budgetForm">
           <div class="settings-field">
-            <label for="budgetFood">Food Budget (Rp):</label>
+            <label for="budgetFood">Food Budget (Rp)</label>
             <input id="budgetFood" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
               autocomplete="off" required>
             <small class="field-daily-hint" id="budgetFoodDaily">Est. Rp 0/day</small>
           </div>
           <div class="settings-field">
-            <label for="budgetTransport">Fuel &amp; Transport Budget (Rp):</label>
+            <label for="budgetTransport">Fuel &amp; Transport Budget (Rp)</label>
             <input id="budgetTransport" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
               autocomplete="off" required>
             <small class="field-daily-hint" id="budgetTransportDaily">Est. Rp 0/day</small>
           </div>
           <div class="settings-field">
-            <label for="rentPrice">Rent for A Room (Rp):</label>
+            <label for="rentPrice">Rent for A Room (Rp)</label>
             <input id="rentPrice" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
               autocomplete="off" required>
             <small class="field-daily-hint" id="rentPriceDaily">Fixed cost · Est. Rp 0/day</small>
           </div>
           <div class="settings-field">
-            <label for="budgetElectricity">Electricity Budget (Rp):</label>
+            <label for="budgetElectricity">Electricity Budget (Rp)</label>
             <input id="budgetElectricity" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
               autocomplete="off" required>
             <small class="field-daily-hint" id="budgetElectricityDaily">Fixed cost · Est. Rp 0/day</small>
           </div>
           <div class="settings-field">
-            <label for="budgetLaundry">Laundry Budget (Rp):</label>
+            <label for="budgetLaundry">Laundry Budget (Rp)</label>
             <input id="budgetLaundry" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
               autocomplete="off" required>
             <small class="field-daily-hint" id="budgetLaundryDaily">Est. Rp 0/day</small>
           </div>
           <div class="settings-field">
-            <label for="budgetSocial">Have Fun / Social Budget (Rp):</label>
+            <label for="budgetSocial">Have Fun / Social Budget (Rp)</label>
             <input id="budgetSocial" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
               autocomplete="off" required>
             <small class="field-daily-hint" id="budgetSocialDaily">Est. Rp 0/day</small>
           </div>
           <button type="submit" class="settings-save" id="saveBudgetsBtn">
-            <span>SAVE CATEGORY BUDGETS</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            <span>Save Category Budgets</span>
           </button>
         </form>
       </section>
@@ -180,9 +277,9 @@
     <section class="logout-dialog" role="dialog" aria-modal="true" aria-labelledby="logoutTitle"
       aria-describedby="logoutMessage">
       <h2 id="logoutTitle">Log Out</h2>
-      <p id="logoutMessage">Are you sure you want to log out?</p>
+      <p id="logoutMessage">Are you sure you want to log out? Your data stays saved locally.</p>
       <div class="logout-actions">
-        <button type="button" class="logout-confirm" id="confirmLogout">I'm Sure</button>
+        <button type="button" class="logout-confirm" id="confirmLogout">Log Out</button>
         <button type="button" class="logout-cancel" id="cancelLogout">Cancel</button>
       </div>
     </section>

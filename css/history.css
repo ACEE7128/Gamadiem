@@ -1,28 +1,32 @@
 /* =========================================================
-   Purchase History — analytics grid, filter toolbar, ledger
-   Colours come only from theme variables (light + dark).
+   Purchase History — editorial analytics, filters & statement
+   Meaning-based colors: Forest Green = Income, Terracotta = Expense
    ========================================================= */
-
 .history-page .topbar-user {
   margin-left: auto;
 }
 
 .history-heading {
-  animation: fadeSlideUp 0.5s var(--ease-out) both;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .history-heading h1 {
-  margin: 0 0 6px;
+  margin: 4px 0 4px;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3vw, 2.65rem);
-  font-weight: 700;
-  color: var(--slate-900);
+  font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink-900);
 }
 
 .history-heading p {
   margin: 0;
-  color: var(--slate-500);
-  font-size: 0.96rem;
+  color: var(--ink-500);
+  font-size: 0.94rem;
 }
 
 .history-panel {
@@ -31,31 +35,31 @@
   border-radius: var(--radius-lg);
   padding: 24px;
   box-shadow: var(--shadow-sm);
-  animation: fadeSlideUp 0.5s var(--ease-out) both;
 }
 
 .history-panel h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.35rem;
-  color: var(--slate-900);
+  font-size: 1.32rem;
+  font-weight: 600;
+  color: var(--ink-900);
 }
 
 .history-panel h3,
 .rail-stat h2 {
-  margin: 0 0 10px;
-  font-family: inherit;
-  font-size: 0.74rem;
+  margin: 0 0 8px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--slate-500);
+  letter-spacing: 0.08em;
+  color: var(--ink-500);
 }
 
-/* ---------- Asymmetric analytics grid ---------- */
+/* ---------- Analytics Grid ---------- */
 .history-analytics-grid {
   display: grid;
-  grid-template-columns: 1.45fr 0.55fr;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.78fr);
   gap: 20px;
   align-items: stretch;
 }
@@ -63,7 +67,8 @@
 .cashflow-card {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  justify-content: space-between;
+  gap: 20px;
 }
 
 .cashflow-head {
@@ -77,18 +82,18 @@
 .spending-period {
   margin: 4px 0 0;
   font-size: 0.85rem;
-  color: var(--slate-500);
+  color: var(--ink-500);
 }
 
 .cashflow-legend {
   display: flex;
-  gap: 16px;
+  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--slate-700);
+  color: var(--ink-700);
 }
 
 .cashflow-legend li {
@@ -98,26 +103,36 @@
 }
 
 .legend-swatch {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   border-radius: 3px;
+  display: inline-block;
 }
 
-.legend-swatch.is-income,
-.cashflow-bar.is-income {
-  background: var(--gold-500);
+.legend-swatch.is-income {
+  background: var(--income);
 }
 
-.legend-swatch.is-expense,
-.cashflow-bar.is-expense {
-  background: var(--emerald-600);
+.legend-swatch.is-expense {
+  background: var(--expense);
 }
 
 .cashflow-chart {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  flex: 1;
+  gap: 28px;
+  align-items: end;
+  min-height: 220px;
+  padding: 26px 20px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  border: 1px solid var(--border-soft);
+  background-image: repeating-linear-gradient(
+    to top,
+    transparent 0,
+    transparent 47px,
+    var(--border-soft) 48px
+  );
 }
 
 .cashflow-group {
@@ -125,232 +140,250 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  min-width: 0;
+  height: 185px;
 }
 
 .cashflow-bars {
+  flex: 1;
+  width: 100%;
+  max-width: 180px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   gap: 14px;
-  width: 100%;
-  height: 220px;
-  padding-top: 28px;
-  border-bottom: 1px solid var(--border-soft);
-  background-image: linear-gradient(to bottom, var(--border-soft) 1px, transparent 1px);
-  background-size: 100% 25%;
-  background-origin: content-box;
 }
 
 .cashflow-bar {
   position: relative;
-  width: clamp(28px, 24%, 64px);
-  min-height: 3px;
-  border-radius: 10px 10px 3px 3px;
+  flex: 1;
+  min-width: 34px;
+  min-height: 6px;
+  border-radius: 8px 8px 3px 3px;
+  transition: height 0.35s var(--ease-out);
+}
+
+.cashflow-bar.is-income {
+  background: var(--income);
+}
+
+.cashflow-bar.is-expense {
+  background: var(--expense);
 }
 
 .cashflow-value {
   position: absolute;
-  bottom: calc(100% + 6px);
   left: 50%;
+  bottom: calc(100% + 6px);
   transform: translateX(-50%);
-  white-space: nowrap;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--slate-700);
+  color: var(--ink-700);
+  white-space: nowrap;
 }
 
 .cashflow-label {
-  font-size: 0.76rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--slate-500);
+  color: var(--ink-700);
+  text-align: center;
 }
 
 .cashflow-foot {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
+  gap: 12px;
   padding-top: 14px;
   border-top: 1px solid var(--border-soft);
 }
 
 .cashflow-foot small {
-  font-size: 0.78rem;
-  color: var(--slate-500);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-500);
 }
 
 .spending-total {
   margin: 2px 0 0;
-  font-size: 1.5rem;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--slate-900);
+  color: var(--ink-900);
 }
 
 .spending-trend {
   margin: 0;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--slate-500);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--bg-subtle);
+  color: var(--ink-700);
 }
 
 .spending-trend.trend-up {
-  color: var(--crimson-600);
+  background: var(--expense-soft);
+  color: var(--expense);
 }
 
 .spending-trend.trend-down {
-  color: var(--emerald-600);
+  background: var(--forest-100);
+  color: var(--forest-700);
 }
 
-/* ---------- Vertical overview rail ---------- */
+/* ---------- Overview Rail ---------- */
 .overview-rail {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 22px;
+}
+
+.rail-stat small {
+  font-size: 0.78rem;
+  color: var(--ink-500);
+}
+
+.rail-value {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ink-900);
+  line-height: 1.2;
+}
+
+.rail-value.is-primary {
+  font-size: 1.75rem;
+  color: var(--expense);
 }
 
 .rail-stat-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  padding-top: 16px;
+  padding: 14px 0;
   border-top: 1px solid var(--border-soft);
-}
-
-.rail-stat h2 {
-  margin-bottom: 6px;
-}
-
-.rail-value {
-  margin: 0 0 2px;
-  font-size: 1.2rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--slate-900);
-  overflow-wrap: anywhere;
-}
-
-.rail-value.is-primary {
-  font-size: 1.75rem;
-  color: var(--gold-600);
-}
-
-.rail-stat small {
-  font-size: 0.78rem;
-  color: var(--slate-500);
-}
-
-.rail-section {
-  padding-top: 16px;
-  border-top: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border-soft);
 }
 
 .top-categories {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .top-category {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 6px 10px;
-  font-size: 0.85rem;
+  gap: 4px 10px;
+  font-size: 0.84rem;
+  color: var(--ink-900);
+}
+
+.top-category > span:first-child {
   font-weight: 600;
-  color: var(--slate-700);
 }
 
 .top-category-amount {
-  font-size: 0.78rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--slate-500);
+  font-weight: 700;
+  color: var(--ink-700);
+  font-size: 0.8rem;
 }
 
 .category-track {
   grid-column: 1 / -1;
-  height: 5px;
-  border-radius: 999px;
+  height: 7px;
+  border-radius: var(--radius-pill);
   background: var(--bg-subtle);
   overflow: hidden;
 }
 
-.category-track span {
+.category-track > span {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: var(--gold-500);
+  border-radius: var(--radius-pill);
+  background: var(--ochre-500);
+}
+
+.top-category:nth-child(1) .category-track > span {
+  background: var(--expense);
+}
+
+.top-category:nth-child(2) .category-track > span {
+  background: var(--ochre-500);
+}
+
+.top-category:nth-child(3) .category-track > span {
+  background: var(--info-teal);
+}
+
+.top-category:nth-child(4) .category-track > span {
+  background: var(--forest-500);
 }
 
 .weekly-bars {
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  min-height: 84px;
-  border-bottom: 1px solid var(--border-soft);
+  height: 86px;
+  padding: 10px 12px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-soft);
 }
 
 .weekly-bar {
   flex: 1;
   border-radius: 6px 6px 2px 2px;
-  background: var(--gold-500);
-  opacity: 0.8;
+  background: var(--forest-600);
+  min-height: 6px;
+  transition: height 0.3s var(--ease-out);
 }
 
-/* ---------- Full-width filter toolbar ---------- */
+.weekly-bar:hover {
+  background: var(--ochre-500);
+}
+
+/* ---------- Filter Toolbar ---------- */
 .history-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
-  padding: 12px 14px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-}
-
-.history-toolbar .search {
-  flex: 1 1 220px;
-  max-width: 300px;
-  box-shadow: none;
+  gap: 12px;
 }
 
 .history-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .history-filter {
-  min-height: 36px;
-  padding: 7px 16px;
-  border-radius: 999px;
+  min-height: 40px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--border-soft);
   background: var(--bg-surface);
-  color: var(--slate-700);
+  color: var(--ink-700);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 .history-filter:hover {
-  border-color: var(--gold-500);
-  color: var(--slate-900);
+  border-color: var(--forest-600);
+  color: var(--ink-900);
 }
 
 .history-filter.active,
-.history-filter[aria-pressed='true'] {
-  background: var(--gold-100);
-  color: var(--slate-900);
-  border-color: var(--gold-500);
+.history-filter[aria-pressed="true"] {
+  background: var(--forest-700);
+  border-color: var(--forest-800);
+  color: var(--forest-ink);
 }
 
 .history-period-filters {
@@ -363,235 +396,209 @@
 .history-period {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 10px 0 14px;
-  border: 1px solid var(--border-soft);
-  border-radius: 999px;
+  gap: 7px;
+  min-height: 40px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
   background: var(--bg-surface);
-  font-size: 0.78rem;
+  border: 1px solid var(--border-soft);
+  font-size: 0.8rem;
   font-weight: 700;
-  color: var(--slate-500);
-}
-
-.history-period:focus-within,
-.history-filter:focus-visible,
-.ledger-action:focus-visible {
-  outline: 2px solid var(--gold-500);
-  outline-offset: 2px;
+  color: var(--ink-500);
 }
 
 .history-period input {
   border: 0;
-  outline: none;
   background: transparent;
-  color: var(--slate-900);
-  font: inherit;
+  color: var(--ink-900);
+  font-size: 0.85rem;
   font-weight: 600;
+  cursor: pointer;
 }
 
-html[data-theme="dark"] .history-period input {
-  color-scheme: dark;
+.history-period input:focus {
+  outline: none;
 }
 
-/* ---------- Date-grouped statement ledger ---------- */
-.history-ledger {
-  padding: 8px 24px 12px;
-}
-
+/* ---------- Ledger / Statement ---------- */
 .ledger-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 0 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: 16px;
 }
 
 .ledger-count {
   margin: 0;
-  font-size: 0.82rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--slate-500);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-500);
 }
 
 .transactions {
   display: flex;
   flex-direction: column;
+  gap: 18px;
+}
+
+.history-empty {
+  margin: 0;
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--ink-500);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.date-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .date-group-heading {
-  margin: 0;
-  padding: 18px 0 8px;
-  border-bottom: 1px solid var(--border-soft);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  color: var(--slate-500);
+  margin: 0 0 2px;
+  padding-left: 2px;
+  color: var(--ochre-700);
 }
 
 .transaction-row {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto auto auto;
-  grid-template-areas: "icon info category amount actions";
+  grid-template-columns: 42px minmax(0, 1.6fr) auto auto auto;
   align-items: center;
-  gap: 8px 14px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border-soft);
-}
-
-.date-group:last-child .transaction-row:last-child {
-  border-bottom: 0;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-soft);
 }
 
 .transaction-icon {
-  grid-area: icon;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
   overflow: hidden;
+  border: 1px solid var(--border-soft);
   background: var(--bg-subtle);
+  flex-shrink: 0;
 }
 
 .transaction-icon img {
-  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.transaction-info {
-  grid-area: info;
-  min-width: 0;
-}
-
 .transaction-info h3 {
   margin: 0;
+  font-family: var(--font-sans);
   font-size: 0.94rem;
-  font-weight: 600;
-  color: var(--slate-900);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink-900);
 }
 
 .transaction-info p {
   margin: 2px 0 0;
   font-size: 0.8rem;
-  color: var(--slate-500);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--ink-500);
 }
 
 .transaction-category {
-  grid-area: category;
-  justify-self: start;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border-soft);
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
   background: var(--bg-subtle);
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--slate-700);
+  color: var(--ink-700);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .transaction-amount {
-  grid-area: amount;
-  min-width: 110px;
-  text-align: right;
-  white-space: nowrap;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--slate-900);
+  font-size: 0.95rem;
+  color: var(--expense);
+  white-space: nowrap;
 }
 
 .transaction-actions {
-  grid-area: actions;
   display: flex;
   gap: 6px;
 }
 
-.transactions .ledger-action {
-  min-height: 30px;
-  padding: 4px 12px;
+.ledger-action {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-xs);
   border: 1px solid var(--border-soft);
-  border-radius: 999px;
-  background: var(--bg-subtle);
-  color: var(--slate-700);
-  font-size: 0.76rem;
+  background: var(--bg-surface);
+  color: var(--ink-700);
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
 
-.transactions .ledger-action:hover {
-  border-color: var(--gold-500);
-  background: var(--gold-100);
-  color: var(--slate-900);
+.ledger-action:hover {
+  border-color: var(--forest-600);
+  color: var(--forest-700);
+  background: var(--forest-100);
 }
 
-.transactions .ledger-action.is-danger:hover {
-  border-color: var(--crimson-600);
-  background: var(--crimson-100);
-  color: var(--crimson-600);
+.ledger-action.is-primary {
+  background: var(--forest-700);
+  border-color: var(--forest-800);
+  color: var(--forest-ink);
 }
 
-.transactions .ledger-action.is-primary {
-  border-color: var(--gold-500);
-  background: var(--gold-500);
-  color: var(--slate-950);
+.ledger-action.is-danger {
+  color: var(--expense);
 }
 
-/* Inline edit row */
+.ledger-action.is-danger:hover {
+  background: var(--expense-soft);
+  border-color: var(--expense-border);
+}
+
 .transaction-edit {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  grid-template-columns: 1.3fr 0.9fr 0.9fr 1.2fr auto auto;
+  background: var(--ochre-100);
+  border-color: var(--ochre-400);
 }
 
 .transaction-edit input,
 .transaction-edit select {
-  min-height: 34px;
-  padding: 0 12px;
-  border: 1px solid var(--border-soft);
-  border-radius: 999px;
-  background: var(--bg-subtle);
-  color: var(--slate-900);
-  font: inherit;
-  font-size: 0.85rem;
-}
-
-.transaction-edit input:focus,
-.transaction-edit select:focus {
-  outline: 2px solid var(--gold-500);
-  outline-offset: 1px;
-}
-
-.transaction-edit [name='name'],
-.transaction-edit [name='notes'] {
-  flex: 1 1 160px;
-}
-
-.transaction-edit [name='amount'] {
-  width: 130px;
-  font-variant-numeric: tabular-nums;
-}
-
-.history-empty {
-  margin: 0;
-  padding: 32px 0;
-  text-align: center;
-  color: var(--slate-500);
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-900);
+  font-size: 0.86rem;
 }
 
 .history-note {
-  margin: 0;
+  margin: 4px 0 0;
   text-align: center;
-  font-style: italic;
   font-family: var(--font-display);
-  font-size: 1.05rem;
-  color: var(--slate-500);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink-500);
+}
+
+html[data-theme="dark"] .spending-trend.trend-down,
+html[data-theme="dark"] .date-group-heading {
+  color: var(--ochre-400);
+}
+
+html[data-theme="dark"] .spending-trend.trend-down {
+  color: #34D399;
 }
 
 @media (max-width: 1024px) {
@@ -604,28 +611,26 @@ html[data-theme="dark"] .history-period input {
   }
 }
 
-@media (max-width: 640px) {
-  .history-toolbar .search {
-    max-width: none;
-    flex-basis: 100%;
-  }
-
-  .history-ledger {
-    padding: 4px 16px 8px;
-  }
-
+@media (max-width: 720px) {
   .transaction-row {
-    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
     grid-template-areas:
       "icon info amount"
-      ". category actions";
+      "icon cat actions";
+    gap: 8px 12px;
   }
 
-  .transaction-amount {
-    min-width: 0;
+  .transaction-icon { grid-area: icon; }
+  .transaction-info { grid-area: info; }
+  .transaction-amount { grid-area: amount; }
+  .transaction-category { grid-area: cat; justify-self: start; }
+  .transaction-actions { grid-area: actions; justify-self: end; }
+
+  .transaction-edit {
+    grid-template-columns: 1fr;
   }
 
-  .cashflow-bars {
-    height: 180px;
+  .history-toolbar .search {
+    width: 100%;
   }
 }

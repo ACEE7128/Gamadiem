@@ -3,69 +3,144 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#151E27">
-  <title>Food Recommendation — Gamadiem</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F4F0">
+  <title>A little lunch break — Gamadiem</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap"
-    rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/recommendation.css">
   <link rel="stylesheet" href="css/dark-theme.css">
   <script src="js/theme.js"></script>
-  <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" async src="js/firebase-config.js"></script>
 </head>
 
 <body class="recommendation-page">
-  <aside class="sidebar">
+  <aside class="sidebar" aria-label="Primary sidebar">
     <a class="brand" href="dashboard.html" aria-label="Gamadiem home">
       <span class="brand-icon">
         <img src="assets/gamadiem-logo.svg" alt="">
       </span>
-      <span class="brand-name">Gamadiem</span>
+      <span class="brand-text">
+        <span class="brand-name">Gamadiem</span>
+        <span class="brand-tag">UGM Planner</span>
+      </span>
     </a>
 
-    <nav class="navigation" aria-label="Main navigation">
+    <nav class="navigation" aria-label="Primary navigation">
       <a class="nav-item" href="dashboard.html">
-        <img src="assets/sidebar-dashboard.png" alt="">
-        <span>Dashboard</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3 10.5 9-7 9 7" />
+            <path d="M5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V9.5" />
+            <path d="M9.5 20.5v-6h5v6" />
+          </svg>
+        </span>
+        <span class="nav-label">Home</span>
       </a>
       <a class="nav-item" href="history.html">
-        <img src="assets/sidebar-history.png" alt="">
-        <span>History</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19h16M7 15v-4M12 15V7M17 15v-6" />
+          </svg>
+        </span>
+        <span class="nav-label">History</span>
       </a>
       <a class="nav-item recommendation active" href="recommendation.html" aria-current="page">
-        <img src="assets/sidebar-food.png" alt="">
-        <span>Food Recommendation</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 11h16v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-2Z" />
+            <path d="M9 7c0-1 1-1.3 1-2.5M14 7c0-1 1-1.3 1-2.5" />
+          </svg>
+        </span>
+        <span class="nav-label">Food</span>
       </a>
       <a class="nav-item" href="settings.html">
-        <img src="assets/sidebar-settings.png" alt="">
-        <span>Settings</span>
-      </a>
-      <a class="nav-item" href="#" id="logoutLink">
-        <img src="assets/sidebar-logout.png" alt="">
-        <span>Logout</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z" />
+          </svg>
+        </span>
+        <span class="nav-label">Settings</span>
       </a>
     </nav>
+
+    <div class="sidebar-note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 8h1a4 4 0 0 1 0 8h-1M3 8h15v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8Z" />
+      </svg>
+      <span>Good food doesn't have to blow today's budget.</span>
+    </div>
   </aside>
 
   <div class="main">
     <header class="topbar">
+      <a class="mobile-brand" href="dashboard.html" aria-label="Gamadiem home">
+        <img src="assets/gamadiem-logo.svg" alt="">
+      </a>
       <label class="search" for="searchInput">
-        <img src="assets/search-icon.png" alt="">
-        <input id="searchInput" type="search" placeholder="Search for anything..." aria-label="Search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input id="searchInput" type="search" placeholder="Search campus spots..." aria-label="Search">
       </label>
-      <div class="topbar-user" aria-label="Signed-in user">
-        <span class="topbar-avatar" data-user-initial aria-hidden="true"></span>
-        <span class="topbar-user-name" data-user-name></span>
+      <div class="topbar-right">
+        <div class="profile-menu">
+          <button type="button" class="topbar-user profile-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Open profile menu">
+            <span class="topbar-avatar" data-user-initial aria-hidden="true"></span>
+            <span class="topbar-user-meta">
+              <span class="topbar-user-name" data-user-name>Student</span>
+              <span class="topbar-user-role">UGM Student</span>
+            </span>
+            <svg class="profile-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          <div class="profile-dropdown hidden" role="menu" aria-label="Profile menu">
+            <div class="profile-dropdown-header">
+              <strong data-user-name>Student</strong>
+              <span>UGM Student</span>
+            </div>
+            <a class="profile-menu-item" href="settings.html" role="menuitem">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              </svg>
+              <span>Account &amp; Budgets</span>
+            </a>
+            <button type="button" class="profile-menu-item" data-theme-toggle="true" role="menuitem">
+              <span class="theme-toggle-icon" aria-hidden="true"></span>
+              <span class="theme-toggle-label">Dark mode</span>
+            </button>
+            <div class="profile-menu-sep" role="separator"></div>
+            <a class="profile-menu-item profile-logout" href="#" id="logoutLink" role="menuitem">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+              </svg>
+              <span>Log out</span>
+            </a>
+          </div>
+        </div>
       </div>
     </header>
 
     <main class="content recommendation-content">
       <header class="recommendation-heading">
-        <h1>Food Recommendation around UGM</h1>
-        <p>Affordable, student-friendly food within walking distance of campus</p>
+        <div>
+          <span class="eyebrow">UGM Campus Guide</span>
+          <h1>A little lunch break</h1>
+          <p>Affordable, student-friendly food within walking distance of campus.</p>
+        </div>
+        <span class="heading-doodle-row" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 11h16v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-2Z" />
+            <path d="M8 7c0-1 1-1.3 1-2.5M12 7c0-1 1-1.3 1-2.5M16 7c0-1 1-1.3 1-2.5" />
+          </svg>
+          <span>Tap a card to pin on map</span>
+        </span>
       </header>
 
       <div class="recommendation-filters">
@@ -93,9 +168,16 @@
         </section>
 
         <aside class="map-panel" aria-label="Google Map of UGM area">
-          <h2>MAP • UGM AREA ONLY</h2>
+          <h2>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            MAP · UGM AREA
+          </h2>
           <iframe id="mapFrame" title="Map of Universitas Gadjah Mada, Yogyakarta"
-            src="https://maps.google.com/maps?q=-7.771385,110.3775&t=&z=15&ie=UTF8&iwloc=&output=embed"
+            src="about:blank"
+            data-default-src="https://maps.google.com/maps?q=-7.771385,110.3775&t=&z=15&ie=UTF8&iwloc=&output=embed"
             loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen>
           </iframe>
           <p class="map-campus" id="mapPlaceLabel">UNIVERSITAS GADJAH MADA (UGM)</p>
@@ -116,9 +198,9 @@
     <section class="logout-dialog" role="dialog" aria-modal="true" aria-labelledby="logoutTitle"
       aria-describedby="logoutMessage">
       <h2 id="logoutTitle">Log Out</h2>
-      <p id="logoutMessage">Are you sure you want to log out?</p>
+      <p id="logoutMessage">Are you sure you want to log out? Your data stays saved locally.</p>
       <div class="logout-actions">
-        <button type="button" class="logout-confirm" id="confirmLogout">I'm Sure</button>
+        <button type="button" class="logout-confirm" id="confirmLogout">Log Out</button>
         <button type="button" class="logout-cancel" id="cancelLogout">Cancel</button>
       </div>
     </section>

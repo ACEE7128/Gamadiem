@@ -166,6 +166,19 @@ if (!authenticated) {
     updateMap(restaurant);
   }
 
+  function getFoodIconSvg(category) {
+    if (category === "Noodles") {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-2Z"/><path d="M7 11V7l11-2M10 11V6.4M14 11V5.7"/><path d="M8 21h8"/></svg>';
+    }
+    if (category === "Drinks") {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1.5a3.5 3.5 0 0 1 0 7H17"/><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/><path d="M7 4c0-1 1-1.3 1-2.2M11 4c0-1 1-1.3 1-2.2"/></svg>';
+    }
+    if (category === "Snacks") {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5"/><circle cx="9.5" cy="14.5" r="2.2"/><circle cx="13" cy="11" r="2.2"/><circle cx="16.5" cy="7.5" r="2"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16v1.5a6.5 6.5 0 0 1-6.5 6.5h-3A6.5 6.5 0 0 1 4 13.5V12Z"/><path d="M6.5 12c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M9 21.5h6"/></svg>';
+  }
+
   function createRestaurantCard(restaurant) {
     const card = document.createElement("article");
     card.className = "food-card";
@@ -175,10 +188,10 @@ if (!authenticated) {
     card.setAttribute("aria-pressed", "false");
     card.setAttribute("aria-label", restaurant.name + ", " + restaurant.category + ", " + formatRupiah(restaurant.minPrice) + " to " + formatRupiah(restaurant.maxPrice));
 
-    const emoji = document.createElement("span");
-    emoji.className = "food-emoji";
-    emoji.setAttribute("aria-hidden", "true");
-    emoji.textContent = restaurant.emoji;
+    const iconWrap = document.createElement("span");
+    iconWrap.className = "food-icon-wrap";
+    iconWrap.setAttribute("aria-hidden", "true");
+    iconWrap.innerHTML = getFoodIconSvg(restaurant.category);
 
     const copy = document.createElement("div");
     copy.className = "food-copy";
@@ -195,7 +208,7 @@ if (!authenticated) {
     separator.textContent = "•";
     const rating = document.createElement("span");
     rating.className = "rating";
-    rating.textContent = "★ " + restaurant.rating;
+    rating.textContent = restaurant.rating + " / 5";
     meta.append(category, separator, rating);
 
     const price = document.createElement("p");
@@ -209,22 +222,15 @@ if (!authenticated) {
 
     const distance = document.createElement("span");
     distance.className = "food-distance";
-    distance.textContent = "🚶 " + restaurant.distance;
+    distance.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/>' +
+      '<circle cx="12" cy="10" r="3"/>' +
+      '</svg>' +
+      '<span></span>';
+    distance.querySelector("span").textContent = restaurant.distance;
 
-    const heart = document.createElement("img");
-    heart.className = "food-heart";
-    heart.src = "assets/recommendation-heart.svg";
-    heart.alt = "";
-
-    card.append(emoji, copy, distance, heart);
-
-    if (restaurant.sticker) {
-      const sticker = document.createElement("img");
-      sticker.className = "food-sticker";
-      sticker.src = restaurant.sticker;
-      sticker.alt = "";
-      card.appendChild(sticker);
-    }
+    card.append(iconWrap, copy, distance);
 
     return card;
   }
@@ -342,4 +348,15 @@ if (!authenticated) {
   });
 
   renderRestaurants();
+
+  // Defer initial Google Maps iframe handshake until after first paint so page navigation feels instant.
+  if (mapFrame && mapFrame.dataset.defaultSrc) {
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (!selectedRestaurantId && mapFrame.getAttribute("src") === "about:blank") {
+          mapFrame.src = mapFrame.dataset.defaultSrc;
+        }
+      });
+    });
+  }
 }

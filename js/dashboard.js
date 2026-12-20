@@ -81,7 +81,7 @@ if (!isLoggedIn) {
       item.name.trim().length > 0 &&
       Number.isSafeInteger(item.amount) &&
       item.amount > 0 &&
-      typeof item.date === "string";
+      (typeof item.date === "string" || typeof item.createdAt === "string");
   }
 
   function isValidWishlistItem(item) {
@@ -184,6 +184,124 @@ if (!isLoggedIn) {
     });
   }
 
+  const DASHBOARD_LUNCH_SPOTS = [
+    {
+      name: "Kantin BioGeo FMIPA",
+      category: "Rice Meals",
+      minPrice: 12000,
+      maxPrice: 20000,
+      distance: "300 m walk",
+      area: "Sekip Utara"
+    },
+    {
+      name: "Warung Makan Bu Yati",
+      category: "Rice Meals",
+      minPrice: 15000,
+      maxPrice: 25000,
+      distance: "400 m walk",
+      area: "Kaliurang / Sekip"
+    },
+    {
+      name: "Pogung Student Food Stalls",
+      category: "Rice Meals",
+      minPrice: 10000,
+      maxPrice: 18000,
+      distance: "1 km walk",
+      area: "Pogung Baru"
+    },
+    {
+      name: "Angkringan Karangmalang",
+      category: "Snacks",
+      minPrice: 6000,
+      maxPrice: 15000,
+      distance: "850 m walk",
+      area: "Karangmalang"
+    },
+    {
+      name: "Bakmi Johar",
+      category: "Noodles",
+      minPrice: 16000,
+      maxPrice: 24000,
+      distance: "700 m walk",
+      area: "Sekip Utara"
+    },
+    {
+      name: "Noted Coffee",
+      category: "Drinks",
+      minPrice: 20000,
+      maxPrice: 50000,
+      distance: "550 m walk",
+      area: "Bulaksumur"
+    }
+  ];
+
+  function foodDoodleSvg(category) {
+    if (category === "Noodles") {
+      return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-2Z"/><path d="M7 11V7l11-2M10 11V6.4M14 11V5.7"/><path d="M8 21h8"/></svg>';
+    }
+    if (category === "Drinks") {
+      return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1.5a3.5 3.5 0 0 1 0 7H17"/><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/><path d="M7 4c0-1 1-1.3 1-2.2M11 4c0-1 1-1.3 1-2.2"/></svg>';
+    }
+    if (category === "Snacks") {
+      return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5"/><circle cx="9.5" cy="14.5" r="2.2"/><circle cx="13" cy="11" r="2.2"/><circle cx="16.5" cy="7.5" r="2"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16v1.5a6.5 6.5 0 0 1-6.5 6.5h-3A6.5 6.5 0 0 1 4 13.5V12Z"/><path d="M6.5 12c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M9 21.5h6"/></svg>';
+  }
+
+  function renderDashboardLunch(safeToSpendToday) {
+    const grid = document.getElementById("dashboardLunchGrid");
+    const sub = document.getElementById("dashboardLunchSub");
+    if (!grid) return;
+
+    const fitting = safeToSpendToday > 0
+      ? DASHBOARD_LUNCH_SPOTS.filter(function (spot) { return spot.minPrice <= safeToSpendToday; })
+      : [];
+    const chosen = (fitting.length >= 3 ? fitting : DASHBOARD_LUNCH_SPOTS.slice().sort(function (a, b) {
+      return a.minPrice - b.minPrice;
+    })).slice(0, 3);
+
+    if (sub) {
+      sub.textContent = fitting.length > 0
+        ? "Spots near UGM that fit inside today's " + formatRupiah(safeToSpendToday) + " limit."
+        : "Pocket-friendly eats within walking distance of campus.";
+    }
+
+    grid.replaceChildren();
+    chosen.forEach(function (spot) {
+      const card = document.createElement("a");
+      card.className = "mini-food-card";
+      card.href = "recommendation.html";
+
+      const top = document.createElement("div");
+      top.className = "mini-food-top";
+      const doodle = document.createElement("span");
+      doodle.className = "mini-food-doodle";
+      doodle.innerHTML = foodDoodleSvg(spot.category);
+      top.appendChild(doodle);
+
+      if (safeToSpendToday > 0 && spot.minPrice <= safeToSpendToday) {
+        const fit = document.createElement("span");
+        fit.className = "mini-food-fit";
+        fit.textContent = "Fits today";
+        top.appendChild(fit);
+      }
+
+      const name = document.createElement("h3");
+      name.textContent = spot.name;
+
+      const price = document.createElement("p");
+      price.className = "mini-food-price";
+      price.textContent = formatRupiah(spot.minPrice) + " – " + formatRupiah(spot.maxPrice);
+
+      const meta = document.createElement("p");
+      meta.className = "mini-food-meta";
+      meta.textContent = spot.category + " · " + spot.distance + " · " + spot.area;
+
+      card.append(top, name, price, meta);
+      grid.appendChild(card);
+    });
+  }
+
   function renderWishlist() {
     const wishlistEl = document.getElementById("wishlist");
     wishlistEl.replaceChildren();
@@ -191,19 +309,42 @@ if (!isLoggedIn) {
     if (state.wishlist.length === 0) {
       const emptyState = document.createElement("li");
       emptyState.className = "wishlist-empty";
-      emptyState.textContent = "No wishlist items yet.";
+      emptyState.textContent = "No wishlist goals yet. Add something you're saving for.";
       wishlistEl.appendChild(emptyState);
       return;
     }
 
+    const savedTarget = financialSettings ? Number(financialSettings.savingTarget) || 0 : 0;
     state.wishlist.forEach(function (item) {
       const row = document.createElement("li");
+      row.className = "wishlist-item";
+
+      const top = document.createElement("div");
+      top.className = "wishlist-item-top";
       const name = document.createElement("span");
+      name.className = "wishlist-item-name";
       name.textContent = item.name;
       const price = document.createElement("span");
       price.className = "price";
       price.textContent = formatRupiah(item.amount);
-      row.append(name, price);
+      top.append(name, price);
+
+      const pct = Math.min(100, Math.max(0, Math.round((savedTarget / item.amount) * 100)));
+      const track = document.createElement("div");
+      track.className = "wishlist-progress-track";
+      track.setAttribute("aria-hidden", "true");
+      const fill = document.createElement("div");
+      fill.className = "wishlist-progress-fill" + (pct >= 100 ? " is-funded" : "");
+      fill.style.width = pct + "%";
+      track.appendChild(fill);
+
+      const label = document.createElement("span");
+      label.className = "wishlist-progress-label";
+      label.textContent = pct >= 100
+        ? "Savings target covers 100% of this goal"
+        : pct + "% covered by your current savings target";
+
+      row.append(top, track, label);
       wishlistEl.appendChild(row);
     });
   }
@@ -379,6 +520,27 @@ if (!isLoggedIn) {
         " · Spent today: " + formatRupiah(balances.spentToday);
     }
 
+    const remainingDaysEl = document.getElementById("remainingDaysDisplay");
+    if (remainingDaysEl) {
+      remainingDaysEl.textContent = balances.remainingDays + (balances.remainingDays === 1 ? " day left in cycle" : " days left in cycle");
+    }
+
+    const safeMeterFillEl = document.getElementById("safeMeterFill");
+    const safeMeterCaptionEl = document.getElementById("safeMeterCaption");
+    if (safeMeterFillEl) {
+      const pctRemaining = balances.dailyBudget > 0
+        ? Math.min(100, Math.max(0, Math.round((balances.safeToSpendToday / balances.dailyBudget) * 100)))
+        : 0;
+      safeMeterFillEl.style.width = (balances.isOverDailyLimit ? 100 : pctRemaining) + "%";
+      if (safeMeterCaptionEl) {
+        safeMeterCaptionEl.textContent = balances.isOverDailyLimit
+          ? "Over today's daily allowance"
+          : (balances.dailyBudget > 0 ? pctRemaining + "% of today's allowance left" : "Set your allowance in Settings");
+      }
+    }
+
+    renderWishlist();
+    renderDashboardLunch(balances.safeToSpendToday);
     renderSafeSpendCheck();
   }
 
@@ -784,45 +946,122 @@ if (!isLoggedIn) {
     showFeedback("Item berhasil ditambahkan ke Wishlist.", false);
   });
 
+  const addFundsFormEl = document.getElementById("addFundsForm");
+  const extraFundsInputEl = document.getElementById("extraFundsAmount");
+  const addFundChipButtons = document.querySelectorAll("[data-add-fund]");
+
+  if (extraFundsInputEl) {
+    attachThousandsFormatter(extraFundsInputEl);
+  }
+
+  addFundChipButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      if (!extraFundsInputEl) return;
+      const increment = Number(button.dataset.addFund);
+      if (!Number.isSafeInteger(increment) || increment <= 0) return;
+      const current = parseRupiahInput(extraFundsInputEl);
+      const nextTotal = (Number.isSafeInteger(current) && current > 0 ? current : 0) + increment;
+      extraFundsInputEl.value = nextTotal.toLocaleString("id-ID");
+      extraFundsInputEl.focus();
+    });
+  });
+
+  if (addFundsFormEl) {
+    addFundsFormEl.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const extraAmount = parseRupiahInput(extraFundsInputEl);
+      if (!Number.isSafeInteger(extraAmount) || extraAmount <= 0) {
+        showFeedback("Masukkan nominal tambahan dana yang valid.", true);
+        return;
+      }
+
+      const finance = window.GamadiemFinance;
+      if (!finance || typeof finance.loadSettings !== "function" || typeof finance.saveSettings !== "function") {
+        showFeedback("Layanan pengaturan keuangan tidak tersedia.", true);
+        return;
+      }
+
+      const currentSettings = finance.loadSettings();
+      if (!currentSettings) {
+        showFeedback("Pengaturan keuangan tidak ditemukan. Perbarui Settings terlebih dahulu.", true);
+        return;
+      }
+
+      const budgetKeys = ["totalAllowance", "monthlyBudget", "allowance", "totalBudget", "budget"];
+      const activeKey = budgetKeys.find(function (key) {
+        return Number.isSafeInteger(currentSettings[key]) && currentSettings[key] >= 0;
+      }) || "totalAllowance";
+
+      const nextSettings = Object.assign({}, currentSettings);
+      nextSettings[activeKey] = (Number(currentSettings[activeKey]) || 0) + extraAmount;
+
+      try {
+        financialSettings = finance.saveSettings(nextSettings);
+      } catch (err) {
+        console.error("Could not save extra funds to settings.", err);
+        showFeedback("Tambahan dana tidak berhasil disimpan.", true);
+        return;
+      }
+
+      addFundsFormEl.reset();
+      renderBalances();
+      renderSafeSpendCheck();
+      showFeedback("Added " + formatRupiah(extraAmount) + " to Spendable Balance.", false);
+    });
+  }
+
   renderWishlist();
   updateDateUI();
   renderBalances();
   renderDayTransactions();
-  function syncDashboardWishlistToRtdb() {
-    const fb = window.gamadiemFirebase;
-    if (!fb || !fb.db || !fb.ref || !fb.set) return;
-
-    const activeEmail = localStorage.getItem("gamadiem_active_user");
-    if (!activeEmail) return;
-
-    const userKey = String(activeEmail).replace(/[.#$[\]/]/g, "_");
-    fb.set(fb.ref(fb.db, "gamadiemUsers/" + userKey + "/wishlist"), state.wishlist)
-      .catch(function (err) {
-        console.error("Gagal sync wishlist ke RTDB:", err);
-      });
-  }
-
   function refreshDashboardFromRtdb(remote) {
+    const finance = window.GamadiemFinance;
+    const normalizeList = finance && typeof finance.normalizeRtdbList === "function"
+      ? finance.normalizeRtdbList
+      : function (raw) { return Array.isArray(raw) ? raw : []; };
+
     try {
-      financialSettings = window.GamadiemFinance.loadSettings();
-      if (financialSettings) {
-        window.GamadiemFinance.renderUserIdentity(financialSettings);
+      if (remote && remote.settings && finance && typeof finance.normalizeSettings === "function") {
+        const normalizedSettings = finance.normalizeSettings(remote.settings);
+        if (normalizedSettings) {
+          localStorage.setItem("gamadiem_userSettings", JSON.stringify(normalizedSettings));
+          financialSettings = normalizedSettings;
+        }
+      } else if (finance) {
+        financialSettings = finance.loadSettings();
+      }
+      if (financialSettings && finance) {
+        finance.renderUserIdentity(financialSettings);
       }
     } catch (err) {
       console.error("Gagal memuat ulang settings setelah sync RTDB:", err);
     }
 
     try {
-      state.history = window.GamadiemFinance.readHistory();
+      const rawHistory = remote
+        ? (remote.history !== undefined ? remote.history : (remote.account ? remote.account.history : undefined))
+        : undefined;
+      if (remote && (rawHistory !== undefined || remote.updatedAt !== undefined)) {
+        const validHistory = normalizeList(rawHistory).filter(isValidTransaction);
+        state.history = validHistory;
+        localStorage.setItem("history", JSON.stringify(validHistory));
+      } else if (finance) {
+        state.history = finance.readHistory();
+      }
     } catch (err) {
       console.error("Gagal memuat ulang history setelah sync RTDB:", err);
     }
 
-    if (remote && Array.isArray(remote.wishlist)) {
-      const validWishlist = remote.wishlist.filter(isValidWishlistItem);
-      state.wishlist = validWishlist;
-      localStorage.setItem("wishlist", JSON.stringify(validWishlist));
-      renderWishlist();
+    if (remote) {
+      const rawWishlist = remote.wishlist !== undefined
+        ? remote.wishlist
+        : (remote.account ? remote.account.wishlist : undefined);
+      if (rawWishlist !== undefined || remote.updatedAt !== undefined) {
+        const validWishlist = normalizeList(rawWishlist).filter(isValidWishlistItem);
+        state.wishlist = validWishlist;
+        localStorage.setItem("wishlist", JSON.stringify(validWishlist));
+        renderWishlist();
+      }
     }
 
     if (editingIndex !== null && !state.history[editingIndex]) {
@@ -839,14 +1078,14 @@ if (!isLoggedIn) {
   saveArray = function (key, items) {
     const ok = originalSaveArray(key, items);
     if (ok && key === "wishlist") {
-      syncDashboardWishlistToRtdb();
+      // Explicit user save: bypass the startup guard.
+      window.GamadiemFinance.syncAccountToRtdb(true);
     }
     return ok;
   };
 
   if (window.GamadiemFinance && typeof window.GamadiemFinance.onFirebaseReady === "function") {
     window.GamadiemFinance.onFirebaseReady(function () {
-      syncDashboardWishlistToRtdb();
       if (typeof window.GamadiemFinance.listenUserFromRtdb === "function") {
         window.GamadiemFinance.listenUserFromRtdb(function (remote) {
           refreshDashboardFromRtdb(remote);

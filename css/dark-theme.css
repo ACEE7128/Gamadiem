@@ -1,674 +1,268 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
-
 /* =========================================================
-   THEME TOGGLE PILL IN AUTH BAR
-   ========================================================= */
-.auth-nav-button.theme-toggle-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-/* =========================================================
-   DARK MODE OVERRIDES (html[data-theme="dark"])
-   Obsidian & Champagne-Gold Bento System
+   Dark Mode: Obsidian & Champagne Gold
+   Carefully tuned dark version of the Warm Porcelain palette.
    ========================================================= */
 html[data-theme="dark"] {
+  color-scheme: dark;
   --bg-canvas: #090A0D;
   --bg-sidebar: #0D0E12;
   --bg-surface: #131418;
   --bg-subtle: #171920;
   --bg-input: #171920;
-  --bg-elevated: #1E212B;
   --border-soft: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
 
-  --slate-950: #060709;
-  --slate-900: #F4F4F6;
-  --slate-800: #171920;
-  --slate-700: #D1D4DC;
-  --slate-500: #8E939E;
-  --slate-400: #636875;
+  /* Obsidian & porcelain ink */
+  --ink-950: #060709;
+  --ink-900: #F4F4F6;
+  --ink-700: #D1D4DC;
+  --ink-500: #8E939E;
+  --ink-400: #636875;
 
-  --gold-600: #D9AA5B;
-  --gold-500: #E5BA6F;
-  --gold-400: #F0CC88;
-  --gold-100: rgba(240, 204, 136, 0.14);
-  --gold-glow: rgba(240, 204, 136, 0.24);
+  /* Champagne gold primary */
+  --forest-800: #C9984A;
+  --forest-700: #D9AA5B;
+  --forest-600: #E5BA6F;
+  --forest-500: #F0CC88;
+  --forest-200: rgba(240, 204, 136, 0.34);
+  --forest-100: rgba(240, 204, 136, 0.14);
+  --forest-ink: #090A0D;
 
-  --emerald-600: #34D399;
-  --emerald-100: rgba(52, 211, 153, 0.12);
-  --crimson-600: #F87171;
-  --crimson-100: rgba(248, 113, 113, 0.14);
+  /* Champagne gold accent */
+  --ochre-700: #F0CC88;
+  --ochre-600: #E5BA6F;
+  --ochre-500: #D9AA5B;
+  --ochre-400: #F0CC88;
+  --ochre-200: rgba(240, 204, 136, 0.32);
+  --ochre-100: rgba(240, 204, 136, 0.14);
 
-  --accent-gold-gradient: linear-gradient(135deg, #F0CC88 0%, #D9AA5B 100%);
-  --accent-gold-pill: linear-gradient(90deg, rgba(240, 204, 136, 0.22) 0%, rgba(217, 170, 91, 0.06) 100%);
-  --accent-green: #34D399;
-  --accent-amber: #F0CC88;
-  --accent-red: #F87171;
+  /* Meaning-based chart / semantic colors */
+  --income: #34D399;
+  --expense: #F87171;
+  --expense-soft: rgba(248, 113, 113, 0.14);
+  --expense-border: rgba(248, 113, 113, 0.35);
+  --info-teal: #E5BA6F;
+  --info-soft: rgba(240, 204, 136, 0.14);
 
-  --font-display: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-
-  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.32);
-  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.65);
-  --shadow-gold: 0 8px 24px rgba(217, 170, 91, 0.22);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.34);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.46);
+  --shadow-lg: 0 24px 54px rgba(0, 0, 0, 0.65);
 }
 
 html[data-theme="dark"] body {
-  background: var(--bg-canvas);
-  color: #F4F4F6;
-  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(rgba(240, 204, 136, 0.055) 1px, transparent 1px);
+  color: var(--ink-900);
 }
 
-/* Sidebar */
-html[data-theme="dark"] .sidebar {
-  background: #0D0E12;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  color: #F4F4F6;
-}
-
-html[data-theme="dark"] .brand {
-  color: #F4F4F6;
+html[data-theme="dark"] .topbar {
+  background: rgba(9, 10, 13, 0.9);
+  border-bottom-color: var(--border-soft);
 }
 
 html[data-theme="dark"] .brand-name {
-  color: #F4F4F6;
-}
-
-html[data-theme="dark"] .brand-icon,
-html[data-theme="dark"] .brand-mark {
-  background: radial-gradient(circle at 30% 25%, rgba(240, 204, 136, 0.26), rgba(217, 170, 91, 0.08));
-  border-color: rgba(240, 204, 136, 0.32);
-  box-shadow: 0 4px 16px rgba(217, 170, 91, 0.14);
-}
-
-html[data-theme="dark"] .nav-item {
-  color: #8E939E;
-}
-
-html[data-theme="dark"] .nav-item img {
-  filter: brightness(0) invert(1) opacity(0.56);
-}
-
-html[data-theme="dark"] .nav-item:hover {
-  color: #F4F4F6;
-  background: rgba(255, 255, 255, 0.05);
-}
-
-html[data-theme="dark"] .nav-item:hover img {
-  filter: brightness(0) invert(1) opacity(0.95);
-}
-
-html[data-theme="dark"] .nav-item.active {
-  background: var(--accent-gold-pill);
-  border-color: rgba(240, 204, 136, 0.3);
-  color: #F0CC88;
-  box-shadow: 0 4px 18px rgba(217, 170, 91, 0.14);
-}
-
-html[data-theme="dark"] .nav-item.active img {
-  filter: brightness(0) saturate(100%) invert(84%) sepia(32%) saturate(650%) hue-rotate(356deg) brightness(98%) contrast(92%);
-}
-
-html[data-theme="dark"] .theme-toggle-btn {
-  background: #171920;
-  border-color: rgba(255, 255, 255, 0.08);
-  color: #D1D4DC;
-}
-
-html[data-theme="dark"] .theme-toggle-btn:hover {
-  background: rgba(240, 204, 136, 0.14);
-  border-color: rgba(240, 204, 136, 0.35);
   color: #F0CC88;
 }
 
-html[data-theme="dark"] #logoutLink {
-  color: #8E939E;
+html[data-theme="dark"] .brand-icon {
+  background: var(--bg-subtle);
+  border-color: var(--border-soft);
 }
 
-html[data-theme="dark"] #logoutLink:hover {
-  color: #F87171;
-  background: rgba(248, 113, 113, 0.12);
-}
-
-/* Topbar & Toolbar */
-html[data-theme="dark"] .topbar {
-  background: rgba(9, 10, 13, 0.86);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-html[data-theme="dark"] .mobile-nav-toggle {
-  background: #131418;
-  border-color: rgba(255, 255, 255, 0.08);
-  color: #F4F4F6;
-}
-
-html[data-theme="dark"] .icon-pill-btn {
-  background: #131418;
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-html[data-theme="dark"] .icon-pill-btn img {
-  filter: brightness(0) invert(1) opacity(0.68);
-}
-
-html[data-theme="dark"] .icon-pill-btn:hover {
-  background: rgba(240, 204, 136, 0.14);
-  border-color: rgba(240, 204, 136, 0.36);
-}
-
-html[data-theme="dark"] .icon-pill-btn:hover img {
-  filter: brightness(0) saturate(100%) invert(84%) sepia(32%) saturate(650%) hue-rotate(356deg) brightness(98%) contrast(92%);
-}
-
-html[data-theme="dark"] .topbar-user {
-  background: #131418;
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-html[data-theme="dark"] .topbar-avatar {
-  background: var(--accent-gold-gradient);
-  border-color: rgba(240, 204, 136, 0.35);
-  color: #090A0D;
-}
-
-html[data-theme="dark"] .search {
-  background: #131418;
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-html[data-theme="dark"] .search:focus-within {
-  border-color: #D9AA5B;
-  box-shadow: 0 0 0 4px rgba(240, 204, 136, 0.14);
-}
-
-html[data-theme="dark"] .search img {
-  filter: brightness(0) invert(1) opacity(0.45);
-}
-
-html[data-theme="dark"] .search input {
-  color: #F4F4F6;
-}
-
-html[data-theme="dark"] .search input::placeholder {
-  color: #636875;
-}
-
-html[data-theme="dark"] .date-btn,
-html[data-theme="dark"] .date-today-btn,
-html[data-theme="dark"] .toolbar-pill-link {
-  background: #131418;
-  border-color: rgba(255, 255, 255, 0.08);
-  color: #D1D4DC;
-}
-
-html[data-theme="dark"] .date-btn:hover,
-html[data-theme="dark"] .date-picker-wrap:hover .date-btn,
-html[data-theme="dark"] .date-today-btn:hover,
-html[data-theme="dark"] .toolbar-pill-link:hover {
-  border-color: rgba(240, 204, 136, 0.42);
-  background: rgba(240, 204, 136, 0.12);
+html[data-theme="dark"] .eyebrow {
   color: #F0CC88;
 }
 
-html[data-theme="dark"] .date-btn.is-past-date {
-  background: rgba(240, 204, 136, 0.14);
-  border-color: #D9AA5B;
+@media (min-width: 861px) {
+  html[data-theme="dark"] .sidebar {
+    background: linear-gradient(180deg, #171920 0%, #0D0E12 100%);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 24px 52px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  html[data-theme="dark"] .navigation,
+  html[data-theme="dark"] .nav-item:last-child::after {
+    border-top-color: rgba(255, 255, 255, 0.1);
+    background-color: transparent;
+  }
+
+  html[data-theme="dark"] .nav-item:last-child::after {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  html[data-theme="dark"] .nav-item {
+    color: #8E939E;
+    background: transparent;
+    border-color: transparent;
+  }
+
+  html[data-theme="dark"] .nav-item:hover {
+    color: #F4F4F6;
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  html[data-theme="dark"] .nav-item.active {
+    color: #F0CC88;
+    background: radial-gradient(circle at 30% 25%, rgba(240, 204, 136, 0.24), rgba(217, 170, 91, 0.08));
+    border-color: rgba(240, 204, 136, 0.45);
+    box-shadow: 0 0 20px rgba(217, 170, 91, 0.24), inset 0 0 12px rgba(240, 204, 136, 0.14);
+  }
+
+  html[data-theme="dark"] .nav-item.active::before {
+    background: #F0CC88;
+    box-shadow: 0 0 14px rgba(240, 204, 136, 0.85);
+  }
+
+  html[data-theme="dark"] .nav-item .nav-label {
+    background: #171920;
+    color: #F4F4F6;
+    border: 1px solid rgba(240, 204, 136, 0.28);
+  }
+}
+
+html[data-theme="dark"] .mobile-brand {
   color: #F0CC88;
 }
 
-/* Bento Cards & Hero Spendable Card */
-html[data-theme="dark"] .card,
-html[data-theme="dark"] .buy-form,
-html[data-theme="dark"] .wishlist,
-html[data-theme="dark"] .daily-savings-group,
-html[data-theme="dark"] .day-transactions,
-html[data-theme="dark"] .history-stat,
-html[data-theme="dark"] .history-panel,
-html[data-theme="dark"] .transactions > *,
-html[data-theme="dark"] .food-list > *,
-html[data-theme="dark"] .map-panel,
-html[data-theme="dark"] .settings-panel {
-  background: #131418;
-  border-color: rgba(255, 255, 255, 0.08);
-}
+@media (max-width: 860px) {
+  html[data-theme="dark"] .sidebar {
+    background: rgba(19, 20, 24, 0.96);
+    border-color: var(--border-strong);
+  }
 
-html[data-theme="dark"] .daily-savings-cards .card,
-html[data-theme="dark"] .day-tx-item,
-html[data-theme="dark"] .budget-summary-card {
-  background: #171920;
-  border-color: rgba(255, 255, 255, 0.08);
-}
+  html[data-theme="dark"] .nav-item {
+    background: transparent;
+    border-color: transparent;
+  }
 
-html[data-theme="dark"] .card.spendable,
-html[data-theme="dark"] .card-teal,
-html[data-theme="dark"] .history-stat:nth-child(1) {
-  background:
-    radial-gradient(circle at 90% 10%, rgba(240, 204, 136, 0.24), rgba(217, 170, 91, 0.08) 46%, transparent 74%),
-    #131418;
-  border-color: rgba(240, 204, 136, 0.3);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), 0 0 32px rgba(217, 170, 91, 0.08);
-  color: #F4F4F6;
-}
-
-html[data-theme="dark"] .card.spendable h2,
-html[data-theme="dark"] .history-stat:nth-child(1) h2 {
-  color: #8E939E;
-}
-
-html[data-theme="dark"] .card.spendable .amount,
-html[data-theme="dark"] .card-teal .metric-value,
-html[data-theme="dark"] .history-stat:nth-child(1) p {
-  color: #F0CC88;
-}
-
-html[data-theme="dark"] .history-stat:nth-child(1) small {
-  color: #8E939E;
-}
-
-html[data-theme="dark"] .card.spendable .money-icon {
-  color: #F0CC88;
-  background: rgba(240, 204, 136, 0.14);
-  border-color: rgba(240, 204, 136, 0.3);
-}
-
-html[data-theme="dark"] .budget-health-bar {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-html[data-theme="dark"] .budget-health-fill {
-  background: var(--accent-gold-gradient);
-}
-
-html[data-theme="dark"] .group-action-link,
-html[data-theme="dark"] .bento-panel-tag,
-html[data-theme="dark"] .day-tx-total {
-  background: #171920;
-  border-color: rgba(255, 255, 255, 0.08);
-  color: #D1D4DC;
-}
-
-html[data-theme="dark"] .group-action-link:hover {
-  background: rgba(240, 204, 136, 0.16);
-  border-color: rgba(240, 204, 136, 0.4);
-  color: #F0CC88;
-}
-
-html[data-theme="dark"] .card.piggy {
-  border-top: 3px solid #D9AA5B;
-}
-
-html[data-theme="dark"] .card.piggy .amount {
-  color: #F0CC88;
+  html[data-theme="dark"] .nav-item.active {
+    background: var(--forest-700);
+    border-color: rgba(240, 204, 136, 0.45);
+    color: var(--forest-ink);
+    box-shadow: 0 4px 12px rgba(217, 170, 91, 0.24);
+  }
 }
 
 html[data-theme="dark"] .card.safe {
-  border-top: 3px solid var(--accent-green);
-}
-
-html[data-theme="dark"] .card.safe .amount {
-  color: var(--accent-green);
+  background: #1E1A12;
+  border-color: rgba(240, 204, 136, 0.32);
 }
 
 html[data-theme="dark"] .card.safe.at-limit {
-  border-top-color: #F0CC88;
-}
-
-html[data-theme="dark"] .card.safe.at-limit .amount {
-  color: #F0CC88;
+  background: #2B2111;
+  border-color: rgba(240, 204, 136, 0.42);
 }
 
 html[data-theme="dark"] .card.safe.over-limit {
-  border-top-color: var(--accent-red);
-  background: linear-gradient(180deg, rgba(248, 113, 113, 0.1) 0%, #131418 100%);
+  background: #331716;
+  border-color: rgba(248, 113, 113, 0.42);
 }
 
-html[data-theme="dark"] .card.safe.over-limit .amount,
-html[data-theme="dark"] .card.safe.over-limit .safe-meta {
-  color: var(--accent-red);
+html[data-theme="dark"] .live-preview-card {
+  background: #1E1A12;
+  border: 1px solid rgba(240, 204, 136, 0.32);
 }
 
-/* Forms & Inputs */
-html[data-theme="dark"] .field input,
-html[data-theme="dark"] .wishlist-form input,
-html[data-theme="dark"] .add-funds-row input,
-html[data-theme="dark"] .form-group input,
-html[data-theme="dark"] .settings-field input {
-  background: #171920;
-  border-color: rgba(255, 255, 255, 0.08);
-  color: #F4F4F6;
+html[data-theme="dark"] .live-preview-card.is-over-target {
+  background: #331716;
+  border-color: rgba(248, 113, 113, 0.42);
 }
 
-html[data-theme="dark"] .field input::placeholder,
-html[data-theme="dark"] .wishlist-form input::placeholder,
-html[data-theme="dark"] .add-funds-row input::placeholder,
-html[data-theme="dark"] .form-group input::placeholder,
-html[data-theme="dark"] .settings-field input::placeholder {
-  color: #636875;
-}
-
-html[data-theme="dark"] .field input:focus,
-html[data-theme="dark"] .wishlist-form input:focus,
-html[data-theme="dark"] .add-funds-row input:focus,
-html[data-theme="dark"] .form-group input:focus,
-html[data-theme="dark"] .settings-field input:focus {
-  background: #1C1F28;
-  border-color: #D9AA5B;
-  box-shadow: 0 0 0 3px rgba(240, 204, 136, 0.15);
-}
-
-/* Buttons & Chips */
-html[data-theme="dark"] .cat,
-html[data-theme="dark"] .history-filter,
-html[data-theme="dark"] .filter-chip,
-html[data-theme="dark"] .quick-chip {
-  background: #171920;
-  border-color: rgba(255, 255, 255, 0.08);
-  color: #8E939E;
-}
-
-html[data-theme="dark"] .cat:hover,
-html[data-theme="dark"] .history-filter:hover,
-html[data-theme="dark"] .filter-chip:hover,
-html[data-theme="dark"] .quick-chip:hover {
-  border-color: rgba(240, 204, 136, 0.38);
-  color: #F4F4F6;
-}
-
-html[data-theme="dark"] .cat.active,
-html[data-theme="dark"] .cat[aria-pressed='true'],
-html[data-theme="dark"] .history-filter.active,
-html[data-theme="dark"] .history-filter[aria-pressed='true'],
-html[data-theme="dark"] .filter-chip.active,
-html[data-theme="dark"] .filter-chip[aria-pressed='true'] {
-  background: linear-gradient(135deg, rgba(240, 204, 136, 0.2), rgba(217, 170, 91, 0.08));
-  color: #F0CC88;
-  border-color: rgba(240, 204, 136, 0.45);
-  box-shadow: none;
-}
-
-html[data-theme="dark"] .submit,
-html[data-theme="dark"] .wishlist-submit,
-html[data-theme="dark"] .add-funds-submit,
-html[data-theme="dark"] .settings-save,
-html[data-theme="dark"] .open-map-link,
-html[data-theme="dark"] .btn-primary,
-html[data-theme="dark"] .btn-teal,
-html[data-theme="dark"] .btn-amber,
-html[data-theme="dark"] .overlimit-confirm,
-html[data-theme="dark"] .auth-nav-button.active {
-  background: var(--accent-gold-gradient);
-  color: #090A0D;
-  box-shadow: var(--shadow-gold);
-}
-
-html[data-theme="dark"] .logout-cancel {
-  background: #171920;
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #F4F4F6;
-}
-
-html[data-theme="dark"] .cancel-edit-btn {
-  background: #171920;
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #D1D4DC;
-}
-
-html[data-theme="dark"] .cancel-edit-btn:hover {
-  border-color: #F87171;
-  background: rgba(248, 113, 113, 0.14);
-  color: #F87171;
-}
-
-/* Wishlist & Day Transactions */
-html[data-theme="dark"] #wishlist li:not(.wishlist-empty):hover {
-  background: #171920;
-}
-
-html[data-theme="dark"] #wishlist li button {
-  background: #171920;
-  border-color: rgba(255, 255, 255, 0.1);
-  color: #D1D4DC;
-}
-
-html[data-theme="dark"] #wishlist li button:hover {
-  border-color: #F87171;
-  background: rgba(248, 113, 113, 0.14);
-  color: #F87171;
-}
-
-html[data-theme="dark"] .day-tx-item.is-editing {
-  background: rgba(240, 204, 136, 0.12);
-  border-color: #D9AA5B;
-}
-
-html[data-theme="dark"] .day-tx-edit-btn,
-html[data-theme="dark"] .day-tx-delete-btn {
-  background: #131418;
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #D1D4DC;
-}
-
-html[data-theme="dark"] .day-tx-edit-btn:hover {
-  border-color: #D9AA5B;
-  background: rgba(240, 204, 136, 0.14);
-  color: #F0CC88;
-}
-
-html[data-theme="dark"] .day-tx-delete-btn:hover {
-  border-color: #F87171;
-  background: rgba(248, 113, 113, 0.16);
-  color: #F87171;
-}
-
-html[data-theme="dark"] .day-tx-empty {
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-/* Feedback & Safe Banner */
-html[data-theme="dark"] .safe-check-banner.status-safe {
+html[data-theme="dark"] .safe-check-banner {
   background: rgba(52, 211, 153, 0.12);
-  border-color: rgba(52, 211, 153, 0.3);
+  border-color: rgba(52, 211, 153, 0.32);
   color: #6EE7B7;
 }
 
 html[data-theme="dark"] .safe-check-banner.status-warn {
-  background: rgba(240, 204, 136, 0.14);
-  border-color: rgba(240, 204, 136, 0.36);
+  background: var(--ochre-100);
+  border-color: var(--ochre-200);
   color: #F0CC88;
 }
 
 html[data-theme="dark"] .safe-check-banner.status-danger {
-  background: rgba(248, 113, 113, 0.14);
-  border-color: rgba(248, 113, 113, 0.35);
+  background: var(--expense-soft);
+  border-color: var(--expense-border);
   color: #FCA5A5;
+}
+
+html[data-theme="dark"] .card.spendable .stat-badge {
+  color: #F0CC88;
+}
+
+html[data-theme="dark"] .wishlist-item .price,
+html[data-theme="dark"] .mini-food-price,
+html[data-theme="dark"] .mini-food-fit,
+html[data-theme="dark"] .lunch-more-link,
+html[data-theme="dark"] .date-btn svg,
+html[data-theme="dark"] .date-today-btn {
+  color: #F0CC88;
+}
+
+html[data-theme="dark"] .mini-food-doodle {
+  color: var(--ochre-400);
+}
+
+html[data-theme="dark"] .date-btn.is-past-date {
+  color: var(--ochre-400);
+}
+
+html[data-theme="dark"] .submit,
+html[data-theme="dark"] .add-funds-submit,
+html[data-theme="dark"] .wishlist-submit,
+html[data-theme="dark"] .settings-save {
+  background: var(--forest-700);
+  border-color: var(--forest-800);
+  color: var(--forest-ink);
+}
+
+html[data-theme="dark"] .submit:hover,
+html[data-theme="dark"] .add-funds-submit:hover,
+html[data-theme="dark"] .wishlist-submit:hover,
+html[data-theme="dark"] .settings-save:hover {
+  background: var(--forest-600);
+}
+
+html[data-theme="dark"] .sidebar-note {
+  color: #F0CC88;
+}
+
+html[data-theme="dark"] .food-card {
+  background: var(--bg-surface);
+}
+
+html[data-theme="dark"] .food-card.selected {
+  background: #1E1A12;
+  border-color: var(--ochre-400);
+}
+
+html[data-theme="dark"] .map-panel iframe {
+  filter: brightness(0.92) contrast(1.03);
 }
 
 html[data-theme="dark"] .feedback {
   background: #1E212B;
   color: #F4F4F6;
-  border-left-color: #F0CC88;
 }
 
 html[data-theme="dark"] .feedback.error {
-  background: #27151B;
-  border-left-color: #F87171;
+  background: #992F29;
 }
 
-/* History Specifics */
-html[data-theme="dark"] .weekly-bars {
-  height: 100px;
-  padding-top: 14px;
-  padding-bottom: 2px;
-}
-
-html[data-theme="dark"] .weekly-bar {
-  background: var(--accent-gold-gradient);
-  opacity: 0.78;
-}
-
-html[data-theme="dark"] .weekly-bar:hover {
-  opacity: 1;
-  background: var(--accent-green);
-}
-
-html[data-theme="dark"] .category-track {
-  background: #171920;
-}
-
-html[data-theme="dark"] .category-track span {
-  background: var(--accent-gold-gradient);
-}
-
-html[data-theme="dark"] .spending-trend.trend-up {
-  color: #F87171;
-}
-
-html[data-theme="dark"] .spending-trend.trend-down {
-  color: #34D399;
-}
-
-html[data-theme="dark"] .transactions button {
-  background: #171920;
-  border-color: rgba(255, 255, 255, 0.08);
-  color: #D1D4DC;
-}
-
-/* Recommendation Specifics */
-html[data-theme="dark"] .food-card.selected {
-  border-color: #D9AA5B;
-  background:
-    radial-gradient(circle at 90% 10%, rgba(240, 204, 136, 0.14), transparent 65%),
-    #131418;
-}
-
-html[data-theme="dark"] .food-price {
-  color: #34D399;
-}
-
-html[data-theme="dark"] .food-heart {
-  filter: brightness(0) invert(1) opacity(0.55);
-}
-
-html[data-theme="dark"] .food-card.selected .food-heart,
-html[data-theme="dark"] .food-card:hover .food-heart {
-  filter: brightness(0) saturate(100%) invert(84%) sepia(32%) saturate(650%) hue-rotate(356deg) brightness(98%) contrast(92%);
-}
-
-html[data-theme="dark"] .price-filter select {
-  background: #131418;
-  border-color: rgba(255, 255, 255, 0.08);
-  color: #F4F4F6;
-}
-
-html[data-theme="dark"] .map-panel h2 {
-  color: #F0CC88;
-}
-
-/* Settings Specifics */
-html[data-theme="dark"] .settings-db-status {
-  background: #171920;
-  border-color: rgba(255, 255, 255, 0.08);
-  color: #D1D4DC;
-}
-
-html[data-theme="dark"] .settings-db-status.status-connected {
-  background: rgba(52, 211, 153, 0.12);
-  border-color: rgba(52, 211, 153, 0.35);
-  color: #34D399;
-}
-
-html[data-theme="dark"] .settings-db-status.status-warning {
-  background: rgba(240, 204, 136, 0.12);
-  border-color: rgba(240, 204, 136, 0.35);
-  color: #F0CC88;
-}
-
-html[data-theme="dark"] .settings-db-status.status-error {
-  background: rgba(248, 113, 113, 0.12);
-  border-color: rgba(248, 113, 113, 0.35);
-  color: #F87171;
-}
-
-html[data-theme="dark"] .settings-panel-header {
-  border-bottom-color: rgba(255, 255, 255, 0.08);
-}
-
-html[data-theme="dark"] .settings-nav-btn,
-html[data-theme="dark"] .settings-back-btn {
-  background: #171920;
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #F4F4F6;
-}
-
-html[data-theme="dark"] .settings-nav-btn:hover,
-html[data-theme="dark"] .settings-back-btn:hover {
-  background: rgba(240, 204, 136, 0.14);
-  border-color: #D9AA5B;
-  color: #F0CC88;
-}
-
-html[data-theme="dark"] .budget-progress-track {
-  background: #090A0D;
-}
-
-html[data-theme="dark"] .budget-progress-fill {
-  background: linear-gradient(135deg, #34D399, #F0CC88);
-}
-
-html[data-theme="dark"] .budget-summary-card.over-budget .budget-progress-fill {
-  background: #F87171;
-}
-
-html[data-theme="dark"] .budget-summary-card.over-budget .budget-metric-value#remainingVariableDisplay,
-html[data-theme="dark"] .budget-summary-card.over-budget .budget-progress-caption {
-  color: #F87171;
-}
-
-/* Auth Page Dark Overrides */
-html[data-theme="dark"] .auth-view {
-  background:
-    radial-gradient(circle at 14% 16%, rgba(240, 204, 136, 0.12), transparent 44%),
-    radial-gradient(circle at 86% 84%, rgba(217, 170, 91, 0.08), transparent 46%),
-    #090A0D;
-}
-
-html[data-theme="dark"] .auth-view .topbar {
-  background: rgba(9, 10, 13, 0.86);
-  border-bottom-color: rgba(255, 255, 255, 0.08);
-}
-
-html[data-theme="dark"] .auth-nav {
-  background: #131418;
-  border-color: rgba(255, 255, 255, 0.08);
+html[data-theme="dark"] .logout-confirm,
+html[data-theme="dark"] .overlimit-confirm {
+  background: #992F29;
+  border-color: #C0433B;
 }
 
 html[data-theme="dark"] .auth-card {
-  background: #131418;
-  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--bg-surface);
 }
 
-html[data-theme="dark"] .auth-heading {
-  background:
-    radial-gradient(circle at 88% 14%, rgba(240, 204, 136, 0.22), transparent 64%),
-    #171920;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  color: #F4F4F6;
-}
-
-html[data-theme="dark"] .welcome-copy {
-  color: #F0CC88;
-}
-
-html[data-theme="dark"] .retro-alert {
-  background: rgba(240, 204, 136, 0.12);
-  border-left-color: #D9AA5B;
-  color: #F4F4F6;
-}
-
-html[data-theme="dark"] .decor {
-  filter: grayscale(100%) brightness(2);
-  opacity: 0.05;
+@media (min-width: 861px) {
+  html[data-theme="dark"] .topbar {
+    background: transparent;
+    border-bottom-color: transparent;
+  }
 }

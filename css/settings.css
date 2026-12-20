@@ -1,21 +1,35 @@
+/* =========================================================
+   Settings & Category Budgets — warm editorial planner panels
+   ========================================================= */
+.settings-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .settings-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3vw, 2.6rem);
-  font-weight: 700;
-  color: var(--slate-900);
-  animation: fadeSlideUp 0.5s var(--ease-out) both;
+  font-size: clamp(1.8rem, 3vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink-900);
+}
+
+.settings-subtitle {
+  margin: 0;
+  color: var(--ink-500);
+  font-size: 0.94rem;
 }
 
 .settings-panel {
   position: relative;
-  max-width: 780px;
+  max-width: 800px;
   background: var(--bg-surface);
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-lg);
-  padding: 36px;
-  box-shadow: var(--shadow-md);
-  animation: fadeSlideUp 0.55s var(--ease-out) 0.08s both;
+  padding: 28px 30px;
+  box-shadow: var(--shadow-sm);
 }
 
 .settings-panel-header {
@@ -32,36 +46,197 @@
 .settings-panel h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.75rem;
-  color: var(--slate-900);
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: var(--ink-900);
 }
 
 .settings-nav-btn,
 .settings-back-btn {
-  padding: 10px 16px;
-  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--border-strong);
-  background: var(--bg-canvas);
-  color: var(--slate-900);
+  background: var(--bg-subtle);
+  color: var(--ink-900);
   font-size: 0.86rem;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.2s var(--ease-out), border-color 0.2s ease, background 0.2s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 .settings-nav-btn:hover,
 .settings-back-btn:hover {
-  transform: translateY(-1px);
-  border-color: var(--gold-500);
-  background: var(--gold-100);
+  border-color: var(--ochre-500);
+  background: var(--ochre-100);
+  color: var(--ochre-700);
 }
 
+.settings-db-status {
+  margin-bottom: 20px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-soft);
+  background: var(--bg-input);
+  color: var(--ink-700);
+  font-size: 0.84rem;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.settings-db-status.status-connected {
+  border-color: var(--forest-200);
+  background: var(--forest-100);
+  color: var(--forest-800);
+}
+
+.settings-db-status.status-warning {
+  border-color: var(--ochre-200);
+  background: var(--ochre-100);
+  color: var(--ochre-700);
+}
+
+.settings-db-status.status-error {
+  border-color: var(--expense-border);
+  background: var(--expense-soft);
+  color: var(--expense);
+}
+
+.settings-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 18px;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-field label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-700);
+}
+
+.settings-field input {
+  width: 100%;
+  min-height: 45px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--ink-900);
+  font-size: 0.94rem;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.settings-field input:focus {
+  outline: none;
+  border-color: var(--forest-600);
+  box-shadow: 0 0 0 3px var(--forest-100);
+}
+
+.field-daily-hint,
+.budget-metric-sub {
+  font-size: 0.78rem;
+  color: var(--ink-500);
+}
+
+.settings-appearance-row {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-appearance-row strong {
+  display: block;
+  font-size: 0.92rem;
+  color: var(--ink-900);
+}
+
+.settings-appearance-row span {
+  font-size: 0.82rem;
+  color: var(--ink-500);
+}
+
+.settings-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--ink-900);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.settings-theme-btn:hover {
+  border-color: var(--forest-600);
+  background: var(--forest-100);
+}
+
+.settings-save {
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 12px 24px;
+  margin-top: 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--forest-800);
+  background: var(--forest-700);
+  color: var(--forest-ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.settings-save:hover {
+  background: var(--forest-600);
+}
+
+.settings-save:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.settings-save svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- Budget Summary Card ---------- */
 .budget-summary-card {
   margin-bottom: 22px;
-  padding: 18px 20px;
+  padding: 20px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-soft);
-  background: var(--bg-canvas);
+  border: 1px solid var(--forest-200);
+  background: var(--forest-100);
+}
+
+.budget-summary-card.over-budget {
+  border-color: var(--expense-border);
+  background: var(--expense-soft);
 }
 
 .budget-summary-grid {
@@ -74,182 +249,80 @@
 .budget-metric {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .budget-metric-label {
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--slate-500);
+  letter-spacing: 0.07em;
+  color: var(--ink-500);
 }
 
 .budget-metric-value {
-  font-size: 1.32rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--slate-900);
+  color: var(--ink-900);
 }
 
 .budget-summary-card.over-budget .budget-metric-value#remainingVariableDisplay,
 .budget-summary-card.over-budget .budget-progress-caption {
-  color: var(--crimson-600);
-}
-
-.budget-metric-sub,
-.field-daily-hint {
-  font-size: 0.8rem;
-  color: var(--slate-500);
-  font-variant-numeric: tabular-nums;
+  color: var(--expense);
 }
 
 .budget-progress-track {
-  width: 100%;
   height: 10px;
-  border-radius: 999px;
-  background: var(--bg-subtle);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 253, 248, 0.75);
+  border: 1px solid var(--border-soft);
   overflow: hidden;
 }
 
 .budget-progress-fill {
   height: 100%;
-  width: 0%;
-  border-radius: inherit;
-  background: linear-gradient(135deg, var(--emerald-600), var(--gold-500));
-  transition: width 0.25s var(--ease-out), background 0.25s ease;
+  width: 0;
+  border-radius: var(--radius-pill);
+  background: var(--forest-600);
+  transition: width 0.35s var(--ease-out), background-color 0.2s ease;
 }
 
 .budget-summary-card.over-budget .budget-progress-fill {
-  background: var(--crimson-600);
+  background: var(--expense);
 }
 
 .budget-progress-caption {
   margin: 8px 0 0;
   font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--slate-700);
-}
-
-.settings-db-status {
-  margin-bottom: 22px;
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-soft);
-  background: var(--bg-canvas);
-  color: var(--slate-700);
-  font-size: 0.84rem;
-  font-weight: 600;
-}
-
-.settings-db-status.status-connected {
-  background: var(--emerald-100);
-  border-color: rgba(29, 111, 87, 0.35);
-  color: #145240;
-}
-
-.settings-db-status.status-warning {
-  background: var(--gold-100);
-  border-color: rgba(184, 139, 68, 0.45);
-  color: #6b4c1b;
-}
-
-.settings-db-status.status-error {
-  background: var(--crimson-100);
-  border-color: rgba(181, 68, 60, 0.4);
-  color: #842b24;
-}
-
-.settings-star,
-.settings-cash {
-  position: absolute;
-  width: 34px;
-  opacity: 0.2;
-  pointer-events: none;
-}
-
-.settings-star {
-  top: 28px;
-  right: 28px;
-  animation: subtleFloat 4.5s ease-in-out infinite;
-}
-
-.settings-cash {
-  display: none;
-}
-
-.settings-form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.settings-field {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.settings-field label {
-  font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--slate-500);
+  color: var(--forest-700);
 }
 
-.settings-field input {
-  padding: 13px 15px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-soft);
-  background: var(--bg-canvas);
-  color: var(--slate-900);
-  font-size: 0.96rem;
-  font-variant-numeric: tabular-nums;
-  transition: all 0.25s ease;
+html[data-theme="dark"] .settings-db-status.status-connected,
+html[data-theme="dark"] .budget-progress-caption {
+  color: #34D399;
 }
 
-.settings-field input:focus {
-  outline: none;
-  background: var(--bg-surface);
-  border-color: var(--gold-500);
-  box-shadow: 0 0 0 4px rgba(184, 139, 68, 0.14);
+html[data-theme="dark"] .settings-db-status.status-warning {
+  color: var(--ochre-400);
 }
 
-.settings-save {
-  grid-column: 1 / -1;
-  margin-top: 10px;
-  padding: 15px 24px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, var(--gold-500), var(--gold-600));
-  color: #ffffff;
-  font-size: 0.94rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  box-shadow: 0 10px 24px rgba(184, 139, 68, 0.28);
-  transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease, filter 0.25s ease;
+html[data-theme="dark"] .budget-progress-track {
+  background: rgba(9, 10, 13, 0.55);
 }
 
-/* Replaces raw pixel SVG button graphic while keeping DOM intact */
-.settings-save img {
-  display: none;
-}
-
-.settings-save:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 30px rgba(184, 139, 68, 0.36);
-  filter: brightness(1.05);
-}
-
-@media (max-width: 700px) {
+@media (max-width: 680px) {
   .settings-panel {
-    padding: 24px;
+    padding: 20px 18px;
   }
 
   .settings-form,
   .budget-summary-grid {
     grid-template-columns: 1fr;
+  }
+
+  .settings-save {
+    width: 100%;
   }
 }

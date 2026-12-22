@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F5F4F0">
+  <link rel="icon" type="image/svg+xml" href="assets/gamadiem-logo.svg">
   <title>Settings — Gamadiem</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -322,6 +323,17 @@
   </div>
 
   <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+  <div class="logout-modal hidden" id="newCycleModal" aria-hidden="true">
+    <section class="logout-dialog" role="dialog" aria-modal="true" aria-labelledby="newCycleTitle"
+      aria-describedby="newCycleMessage">
+      <h2 id="newCycleTitle">Start New Cycle Today</h2>
+      <p id="newCycleMessage">Any unspent Spendable Balance will be moved into your Virtual Piggy Bank, and all past history stays saved.</p>
+      <div class="logout-actions">
+        <button type="button" class="settings-save" id="confirmNewCycle">Start New Cycle</button>
+        <button type="button" class="logout-cancel" id="cancelNewCycle">Cancel</button>
+      </div>
+    </section>
+  </div>
   <div class="logout-modal hidden" id="logoutModal" aria-hidden="true">
     <section class="logout-dialog" role="dialog" aria-modal="true" aria-labelledby="logoutTitle"
       aria-describedby="logoutMessage">

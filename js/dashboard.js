@@ -1024,7 +1024,11 @@ if (!isLoggedIn) {
   });
   confirmLogoutButton.addEventListener("click", function () {
     try {
-      localStorage.removeItem("gamadiem_isLoggedIn");
+      if (window.GamadiemFinance && typeof window.GamadiemFinance.clearSession === "function") {
+        window.GamadiemFinance.clearSession();
+      } else {
+        localStorage.removeItem("gamadiem_isLoggedIn");
+      }
     } catch (error) {
       console.error("Could not clear Gamadiem login status.", error);
       showFeedback("Could not clear login session. Please try again.", true);
@@ -1147,6 +1151,9 @@ if (!isLoggedIn) {
     }
 
     const transaction = {
+      id: existingTx && existingTx.id
+        ? existingTx.id
+        : Date.now() + "-" + Math.random().toString(36).slice(2, 8),
       name: name,
       amount: amount,
       category: document.querySelector(".cat.active").textContent.trim(),
@@ -1154,7 +1161,6 @@ if (!isLoggedIn) {
       date: selectedDateKey,
       createdAt: createdAt
     };
-    if (existingTx && existingTx.id) transaction.id = existingTx.id;
 
     if (amount > balances.safeToSpendToday) {
       openOverLimitModal(transaction, balances);

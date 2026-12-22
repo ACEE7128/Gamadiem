@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F5F4F0">
+  <link rel="icon" type="image/svg+xml" href="assets/gamadiem-logo.svg">
   <title>Purchase History — Gamadiem</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -222,6 +223,17 @@
   </div>
 
   <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+  <div class="logout-modal hidden" id="deleteTxModal" aria-hidden="true">
+    <section class="logout-dialog" role="dialog" aria-modal="true" aria-labelledby="deleteTxTitle"
+      aria-describedby="deleteTxMessage">
+      <h2 id="deleteTxTitle">Delete Transaction</h2>
+      <p id="deleteTxMessage">Are you sure you want to delete this transaction?</p>
+      <div class="logout-actions">
+        <button type="button" class="logout-confirm" id="confirmDeleteTx">Delete</button>
+        <button type="button" class="logout-cancel" id="cancelDeleteTx">Cancel</button>
+      </div>
+    </section>
+  </div>
   <div class="logout-modal hidden" id="logoutModal" aria-hidden="true">
     <section class="logout-dialog" role="dialog" aria-modal="true" aria-labelledby="logoutTitle"
       aria-describedby="logoutMessage">

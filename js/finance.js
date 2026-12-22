@@ -265,6 +265,15 @@
     localStorage.setItem("gamadiem_isLoggedIn", "true");
   }
 
+  function clearSession() {
+    localStorage.removeItem("gamadiem_isLoggedIn");
+    localStorage.removeItem(ACTIVE_USER_KEY);
+    localStorage.removeItem(SETTINGS_KEY);
+    localStorage.removeItem(HISTORY_KEY);
+    localStorage.removeItem("wishlist");
+    localStorage.removeItem("gamadiem_last_cycle_start");
+  }
+
   function addCalendarMonths(year, monthIndex, anchorDay, monthsToAdd) {
     const totalMonths = year * 12 + monthIndex + monthsToAdd;
     const targetYear = Math.floor(totalMonths / 12);
@@ -560,6 +569,7 @@
   global.GamadiemFinance = {
     attachThousandsFormatter: attachThousandsFormatter,
     calculateBalances: calculateBalances,
+    clearSession: clearSession,
     formatCurrency: formatCurrency,
     getCurrentCycleWindow: getCurrentCycleWindow,
     initializeSession: initializeSession,
@@ -915,6 +925,13 @@
   global.GamadiemFinance.getFirebaseConnectionState = getFirebaseConnectionState;
 
   onFirebaseReady(function () {
+    let loggedIn = false;
+    try {
+      loggedIn = localStorage.getItem("gamadiem_isLoggedIn") === "true";
+    } catch (e) {
+      loggedIn = false;
+    }
+    if (!loggedIn) return;
     listenUserFromRtdb(function () {
       try {
         renderUserIdentity(loadSettings());

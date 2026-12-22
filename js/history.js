@@ -301,8 +301,54 @@ if (!authenticated) {
     renderTransactions();
   }
 
-  function deleteTransaction(transaction) {
-    if (!window.confirm("Delete \"" + transaction.name + "\" (" + formatCurrency(transaction.amount) + ")?")) return;
+  const deleteTxModal = document.getElementById("deleteTxModal");
+  const deleteTxMessage = document.getElementById("deleteTxMessage");
+  const confirmDeleteTxBtn = document.getElementById("confirmDeleteTx");
+  const cancelDeleteTxBtn = document.getElementById("cancelDeleteTx");
+  let pendingDeleteTx = null;
+  let lastDeleteTrigger = null;
+
+  function openDeleteTxModal(transaction, triggerEl) {
+    pendingDeleteTx = transaction;
+    lastDeleteTrigger = triggerEl || null;
+    if (deleteTxMessage) {
+      deleteTxMessage.textContent = "Delete \"" + transaction.name + "\" (" + formatCurrency(transaction.amount) + ") from your purchase history?";
+    }
+    deleteTxModal.classList.remove("hidden");
+    deleteTxModal.setAttribute("aria-hidden", "false");
+    confirmDeleteTxBtn.focus();
+  }
+
+  function closeDeleteTxModal() {
+    pendingDeleteTx = null;
+    deleteTxModal.classList.add("hidden");
+    deleteTxModal.setAttribute("aria-hidden", "true");
+    if (lastDeleteTrigger && document.contains(lastDeleteTrigger)) {
+      lastDeleteTrigger.focus();
+    }
+    lastDeleteTrigger = null;
+  }
+
+  if (cancelDeleteTxBtn && deleteTxModal && confirmDeleteTxBtn) {
+    cancelDeleteTxBtn.addEventListener("click", closeDeleteTxModal);
+    deleteTxModal.addEventListener("click", function (event) {
+      if (event.target === deleteTxModal) closeDeleteTxModal();
+    });
+    confirmDeleteTxBtn.addEventListener("click", function () {
+      const target = pendingDeleteTx;
+      closeDeleteTxModal();
+      if (!target) return;
+      if (persistTransactions(transactions.filter(function (item) { return item !== target; }))) {
+        showFeedback("Deleted \"" + target.name + "\".", false);
+      }
+    });
+  }
+
+  function deleteTransaction(transaction, triggerEl) {
+    if (deleteTxModal && confirmDeleteTxBtn) {
+      openDeleteTxModal(transaction, triggerEl);
+      return;
+    }
     if (persistTransactions(transactions.filter(function (item) { return item !== transaction; }))) {
       showFeedback("Deleted \"" + transaction.name + "\".", false);
     }
@@ -313,7 +359,7 @@ if (!authenticated) {
     button.type = "button";
     button.setAttribute("aria-label", label + " " + transaction.name);
     button.addEventListener("click", function () {
-      onClick(transaction);
+      onClick(transaction, button);
     });
     return button;
   }
@@ -655,13 +701,21 @@ if (!authenticated) {
     if (event.target === logoutModal) closeLogoutModal();
   });
   document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && !logoutModal.classList.contains("hidden")) {
-      closeLogoutModal();
+    if (event.key === "Escape") {
+      if (deleteTxModal && !deleteTxModal.classList.contains("hidden")) {
+        closeDeleteTxModal();
+      } else if (!logoutModal.classList.contains("hidden")) {
+        closeLogoutModal();
+      }
     }
   });
   confirmLogoutButton.addEventListener("click", function () {
     try {
-      localStorage.removeItem("gamadiem_isLoggedIn");
+      if (window.GamadiemFinance && typeof window.GamadiemFinance.clearSession === "function") {
+        window.GamadiemFinance.clearSession();
+      } else {
+        localStorage.removeItem("gamadiem_isLoggedIn");
+      }
     } catch (error) {
       console.error("Could not clear Gamadiem login status.", error);
       showFeedback("Could not clear login session. Please try again.", true);

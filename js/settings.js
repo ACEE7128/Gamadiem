@@ -435,35 +435,68 @@ if (!authenticated) {
     }
   });
 
+  const newCycleModal = document.getElementById("newCycleModal");
+  const confirmNewCycleBtn = document.getElementById("confirmNewCycle");
+  const cancelNewCycleBtn = document.getElementById("cancelNewCycle");
+
+  function closeNewCycleModal() {
+    if (!newCycleModal) return;
+    newCycleModal.classList.add("hidden");
+    newCycleModal.setAttribute("aria-hidden", "true");
+    if (startNewCycleBtn) startNewCycleBtn.focus();
+  }
+
+  function executeStartNewCycleToday() {
+    if (!settings || typeof finance.startNewCycleToday !== "function") {
+      showFeedback("Account settings are not available yet.", true);
+      return;
+    }
+    try {
+      const history = finance.readHistory();
+      const result = finance.startNewCycleToday(settings, history, new Date());
+      settings = result.settings;
+      try {
+        localStorage.setItem("gamadiem_last_cycle_start", settings.cycleStartDate);
+      } catch (e) {
+        // Ignore storage errors
+      }
+      populateForm(settings);
+      showFeedback(
+        result.sweptAmount > 0
+          ? "New cycle started today. Moved " + finance.formatCurrency(result.sweptAmount) + " leftover to your Virtual Piggy Bank."
+          : "New cycle started today. Past history stays saved.",
+        false
+      );
+    } catch (error) {
+      console.error("Could not start a new cycle today.", error);
+      showFeedback("Could not start a new cycle. Please try again.", true);
+    }
+  }
+
   if (startNewCycleBtn) {
     startNewCycleBtn.addEventListener("click", function () {
       if (!settings || typeof finance.startNewCycleToday !== "function") {
         showFeedback("Account settings are not available yet.", true);
         return;
       }
-      if (!window.confirm("Start a new budget cycle today? Any unspent Spendable Balance will be moved into your Virtual Piggy Bank, and all past history stays saved.")) {
+      if (newCycleModal && confirmNewCycleBtn) {
+        newCycleModal.classList.remove("hidden");
+        newCycleModal.setAttribute("aria-hidden", "false");
+        confirmNewCycleBtn.focus();
         return;
       }
-      try {
-        const history = finance.readHistory();
-        const result = finance.startNewCycleToday(settings, history, new Date());
-        settings = result.settings;
-        try {
-          localStorage.setItem("gamadiem_last_cycle_start", settings.cycleStartDate);
-        } catch (e) {
-          // Ignore storage errors
-        }
-        populateForm(settings);
-        showFeedback(
-          result.sweptAmount > 0
-            ? "New cycle started today. Moved " + finance.formatCurrency(result.sweptAmount) + " leftover to your Virtual Piggy Bank."
-            : "New cycle started today. Past history stays saved.",
-          false
-        );
-      } catch (error) {
-        console.error("Could not start a new cycle today.", error);
-        showFeedback("Could not start a new cycle. Please try again.", true);
-      }
+      executeStartNewCycleToday();
+    });
+  }
+
+  if (cancelNewCycleBtn && newCycleModal && confirmNewCycleBtn) {
+    cancelNewCycleBtn.addEventListener("click", closeNewCycleModal);
+    newCycleModal.addEventListener("click", function (event) {
+      if (event.target === newCycleModal) closeNewCycleModal();
+    });
+    confirmNewCycleBtn.addEventListener("click", function () {
+      closeNewCycleModal();
+      executeStartNewCycleToday();
     });
   }
 
@@ -546,13 +579,21 @@ if (!authenticated) {
     if (event.target === logoutModal) closeLogoutModal();
   });
   document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && !logoutModal.classList.contains("hidden")) {
-      closeLogoutModal();
+    if (event.key === "Escape") {
+      if (newCycleModal && !newCycleModal.classList.contains("hidden")) {
+        closeNewCycleModal();
+      } else if (!logoutModal.classList.contains("hidden")) {
+        closeLogoutModal();
+      }
     }
   });
   confirmLogoutButton.addEventListener("click", function () {
     try {
-      localStorage.removeItem("gamadiem_isLoggedIn");
+      if (window.GamadiemFinance && typeof window.GamadiemFinance.clearSession === "function") {
+        window.GamadiemFinance.clearSession();
+      } else {
+        localStorage.removeItem("gamadiem_isLoggedIn");
+      }
     } catch (error) {
       console.error("Could not clear Gamadiem login status.", error);
       showFeedback("Could not clear login session. Please try again.", true);

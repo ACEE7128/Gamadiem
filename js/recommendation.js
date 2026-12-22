@@ -23,8 +23,7 @@ if (!authenticated) {
       location: "Jl. Kaliurang / Sekip, near Universitas Gadjah Mada, Yogyakarta",
       lat: -7.7646,
       lng: 110.3788,
-      emoji: "🍛",
-      sticker: "assets/recommendation-meal.png"
+      emoji: "🍛"
     },
     {
       id: "soto-pak-marto",
@@ -38,8 +37,7 @@ if (!authenticated) {
       location: "Jl. Agro, Universitas Gadjah Mada, Yogyakarta",
       lat: -7.7686,
       lng: 110.3812,
-      emoji: "🍲",
-      sticker: "assets/recommendation-soup.png"
+      emoji: "🍲"
     },
     {
       id: "Noted-Coffee",
@@ -53,8 +51,7 @@ if (!authenticated) {
       location: "Fisipol UGM, Jl. Sosio Yustisia, Bulaksumur, Yogyakarta",
       lat: -7.7693,
       lng: 110.3795,
-      emoji: "☕",
-      sticker: "assets/recommendation-coffee.png"
+      emoji: "☕"
     },
     {
       id: "bakmi-johar",
@@ -346,7 +343,11 @@ if (!authenticated) {
   });
   confirmLogoutButton.addEventListener("click", function () {
     try {
-      localStorage.removeItem("gamadiem_isLoggedIn");
+      if (window.GamadiemFinance && typeof window.GamadiemFinance.clearSession === "function") {
+        window.GamadiemFinance.clearSession();
+      } else {
+        localStorage.removeItem("gamadiem_isLoggedIn");
+      }
     } catch (error) {
       console.error("Could not clear Gamadiem login status.", error);
       feedback.textContent = "Could not clear login session. Please try again.";

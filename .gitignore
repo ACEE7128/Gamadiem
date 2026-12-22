@@ -1,0 +1,10 @@
+# Local Firebase credentials (never commit)
+js/firebase-secrets.js
+
+# Environment files
+.env
+.env.*
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db

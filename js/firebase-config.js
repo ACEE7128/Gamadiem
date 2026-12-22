@@ -10,15 +10,27 @@ import {
     onValue
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
-const firebaseConfig = {
-    apiKey: "AIzaSyCv1vx4mSgatAt64IIPHBq7SLtGNvCZeTA",
+const defaultFirebaseConfig = {
+    apiKey: "YOUR_API_KEY",
     authDomain: "gamadiem.firebaseapp.com",
     databaseURL: "https://gamadiem-default-rtdb.asia-southeast1.firebasedatabase.app",
     projectId: "gamadiem",
     storageBucket: "gamadiem.firebasestorage.app",
-    messagingSenderId: "968197373916",
-    appId: "1:968197373916:web:685c03087e96b451be5919"
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
 };
+
+let localOverrides = {};
+try {
+    const mod = await import("./firebase-secrets.js");
+    if (mod && mod.localFirebaseConfig && typeof mod.localFirebaseConfig === "object") {
+        localOverrides = mod.localFirebaseConfig;
+    }
+} catch {
+    // Optional gitignored file not present; fall back to default config.
+}
+
+const firebaseConfig = Object.assign({}, defaultFirebaseConfig, localOverrides);
 
 function isPlaceholderValue(value) {
     return !value || typeof value !== "string" || value.indexOf("YOUR_") === 0;

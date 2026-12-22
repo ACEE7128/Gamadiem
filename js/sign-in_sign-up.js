@@ -2,6 +2,8 @@ const STORAGE_USERS_KEY = 'gamadiem_users';
 const STORAGE_ACTIVE_USER_KEY = 'gamadiem_active_user';
 
 let state = createEmptyState();
+let verifiedRecoveryAccount = null;
+let verifiedRecoveryEmail = null;
 
 const ugmAlternatives = [
     { name: 'Kantin FMIPA UGM', desc: 'Area Sekip UGM', minPrice: 10000, maxPrice: 16000, mapQuery: '-7.7688,110.3802' },
@@ -17,8 +19,8 @@ window.addEventListener('DOMContentLoaded', () => {
             return;
         }
     } catch (error) {
-        showAuthAlert('Sesi tidak dapat dibaca dari browser ini.');
-        console.error('Gagal membaca status login Gamadiem:', error);
+        showAuthAlert('Could not read your session from this browser.');
+        console.error('Could not read Gamadiem login status:', error);
     }
 
     document.getElementById('signInForm').addEventListener('submit', event => {
@@ -29,6 +31,13 @@ window.addEventListener('DOMContentLoaded', () => {
         event.preventDefault();
         handleSignUp();
     });
+    const forgotForm = document.getElementById('forgotPasswordForm');
+    if (forgotForm) {
+        forgotForm.addEventListener('submit', event => {
+            event.preventDefault();
+            handleForgotPassword();
+        });
+    }
     document.getElementById('expenseForm').addEventListener('submit', event => {
         event.preventDefault();
         handleAddExpense();
@@ -101,8 +110,8 @@ function readUsers() {
     try {
         storedUsers = localStorage.getItem(STORAGE_USERS_KEY);
     } catch (error) {
-        showAuthAlert('Penyimpanan browser tidak dapat diakses.');
-        console.error('Gagal mengakses penyimpanan Gamadiem:', error);
+        showAuthAlert('Browser storage cannot be accessed.');
+        console.error('Could not access Gamadiem storage:', error);
         return null;
     }
     if (!storedUsers) return {};
@@ -110,25 +119,66 @@ function readUsers() {
     try {
         const users = JSON.parse(storedUsers);
         if (!users || typeof users !== 'object' || Array.isArray(users)) {
-            throw new TypeError('Format data akun tidak valid.');
+            throw new TypeError('Stored account data format is invalid.');
         }
         return users;
     } catch (error) {
-        showAuthAlert('Data akun tersimpan rusak dan tidak dapat dibaca. Data tidak dihapus.');
-        console.error('Gagal membaca data akun Gamadiem:', error);
+        showAuthAlert('Stored account data is corrupted and could not be read. No data was deleted.');
+        console.error('Could not parse Gamadiem account data:', error);
         return null;
     }
 }
 
+function resetRecoveryFormState() {
+    verifiedRecoveryAccount = null;
+    verifiedRecoveryEmail = null;
+    const forgotForm = document.getElementById('forgotPasswordForm');
+    if (!forgotForm) return;
+    forgotForm.reset();
+    const emailInput = document.getElementById('recoveryEmail');
+    const nickInput = document.getElementById('recoveryNickname');
+    const resetStep = document.getElementById('recoveryResetStep');
+    const newPassInput = document.getElementById('recoveryNewPassword');
+    const confirmPassInput = document.getElementById('recoveryConfirmPassword');
+    const submitBtn = document.getElementById('recoverySubmitBtn');
+
+    if (emailInput) emailInput.readOnly = false;
+    if (nickInput) nickInput.readOnly = false;
+    if (resetStep) resetStep.classList.add('hidden');
+    if (newPassInput) {
+        newPassInput.required = false;
+        newPassInput.type = 'password';
+    }
+    if (confirmPassInput) {
+        confirmPassInput.required = false;
+        confirmPassInput.type = 'password';
+    }
+    forgotForm.querySelectorAll('.eye-icon').forEach(btn => {
+        btn.classList.remove('is-visible');
+        btn.setAttribute('aria-label', 'Show password');
+    });
+    if (submitBtn) submitBtn.textContent = 'Verify Account';
+}
+
 function switchAuthMode(mode) {
     const isSignUp = mode === 'signup';
+    const isForgot = mode === 'forgot';
+    const forgotForm = document.getElementById('forgotPasswordForm');
+
+    resetRecoveryFormState();
     document.querySelector('.auth-stage').classList.toggle('signup-mode', isSignUp);
-    document.getElementById('signInForm').classList.toggle('hidden', isSignUp);
+    document.getElementById('signInForm').classList.toggle('hidden', isSignUp || isForgot);
     document.getElementById('signUpForm').classList.toggle('hidden', !isSignUp);
+    if (forgotForm) forgotForm.classList.toggle('hidden', !isForgot);
+
     document.getElementById('tabBtnSignIn').classList.toggle('active', !isSignUp);
     document.getElementById('tabBtnSignUp').classList.toggle('active', isSignUp);
-    document.getElementById('authTitleText').textContent = isSignUp ? 'Sign Up' : 'Login';
-    document.querySelector('.welcome-copy').textContent = isSignUp ? 'Start Saving!' : 'Welcome Back!';
+    document.getElementById('authTitleText').textContent = isSignUp
+        ? 'Sign Up'
+        : (isForgot ? 'Reset Password' : 'Login');
+    document.querySelector('.welcome-copy').textContent = isSignUp
+        ? 'Start Saving!'
+        : (isForgot ? 'Account Recovery' : 'Welcome Back!');
     document.getElementById('authAlertBox').classList.add('hidden');
 }
 
@@ -137,7 +187,7 @@ function togglePassword(inputId, button) {
     const showing = input.type === 'password';
     input.type = showing ? 'text' : 'password';
     button.classList.toggle('is-visible', showing);
-    button.setAttribute('aria-label', showing ? 'Sembunyikan password' : 'Tampilkan password');
+    button.setAttribute('aria-label', showing ? 'Hide password' : 'Show password');
 }
 
 function showAuthAlert(message, isSuccess) {
@@ -147,6 +197,110 @@ function showAuthAlert(message, isSuccess) {
     if (isSuccess) alertBox.classList.add('alert-success');
 }
 
+// shortcut: client-side email+nickname recovery for local prototype; upgrade to Firebase Auth reset emails for production.
+async function handleForgotPassword() {
+    const emailInput = document.getElementById('recoveryEmail');
+    const nickInput = document.getElementById('recoveryNickname');
+    const resetStep = document.getElementById('recoveryResetStep');
+    const newPassInput = document.getElementById('recoveryNewPassword');
+    const confirmPassInput = document.getElementById('recoveryConfirmPassword');
+    const submitBtn = document.getElementById('recoverySubmitBtn');
+
+    if (!verifiedRecoveryAccount || !verifiedRecoveryEmail) {
+        const email = emailInput.value.trim().toLowerCase();
+        const nickname = nickInput.value.trim();
+        if (!email || !nickname) {
+            showAuthAlert('Please enter your registered username/email and nickname.');
+            return;
+        }
+
+        const users = readUsers();
+        if (!users) return;
+
+        const normalizeList = typeof GamadiemFinance.normalizeRtdbList === 'function'
+            ? GamadiemFinance.normalizeRtdbList
+            : (val => Array.isArray(val) ? val : []);
+
+        let account = users[email];
+        if (!account && typeof GamadiemFinance.fetchUserFromRtdb === 'function') {
+            const remote = await GamadiemFinance.fetchUserFromRtdb(email);
+            if (remote && remote.account && typeof remote.account === 'object') {
+                const remoteHistory = remote.history !== undefined ? remote.history : remote.account.history;
+                const remoteWishlist = remote.wishlist !== undefined ? remote.wishlist : remote.account.wishlist;
+                account = Object.assign({}, remote.account, {
+                    userSettings: remote.settings || remote.account.userSettings,
+                    history: normalizeList(remoteHistory),
+                    wishlist: normalizeList(remoteWishlist)
+                });
+            }
+        }
+
+        const storedNickname = account
+            ? String(account.user || (account.userSettings && account.userSettings.name) || '').trim()
+            : '';
+
+        if (!account || !storedNickname || storedNickname.toLowerCase() !== nickname.toLowerCase()) {
+            showAuthAlert('No account matched that username/email and nickname.');
+            return;
+        }
+
+        verifiedRecoveryAccount = account;
+        verifiedRecoveryEmail = email;
+        emailInput.readOnly = true;
+        nickInput.readOnly = true;
+        resetStep.classList.remove('hidden');
+        newPassInput.required = true;
+        confirmPassInput.required = true;
+        submitBtn.textContent = 'Set New Password';
+        showAuthAlert('Account verified. Enter your new password below.', true);
+        newPassInput.focus();
+        return;
+    }
+
+    const newPassword = newPassInput.value;
+    const confirmPassword = confirmPassInput.value;
+    if (newPassword.length < 4) {
+        showAuthAlert('New password must be at least 4 characters.');
+        newPassInput.focus();
+        return;
+    }
+    if (newPassword !== confirmPassword) {
+        showAuthAlert('New password and confirmation do not match.');
+        confirmPassInput.focus();
+        return;
+    }
+
+    const users = readUsers();
+    if (!users) return;
+
+    const targetEmail = verifiedRecoveryEmail;
+    const updatedAccount = Object.assign({}, users[targetEmail] || verifiedRecoveryAccount, {
+        password: newPassword
+    });
+
+    try {
+        users[targetEmail] = updatedAccount;
+        localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+    } catch (error) {
+        showAuthAlert('Could not save your new password in this browser.');
+        console.error('Could not save recovered password:', error);
+        return;
+    }
+
+    if (typeof GamadiemFinance.syncRecoveredAccountToRtdb === 'function') {
+        await Promise.race([
+            GamadiemFinance.syncRecoveredAccountToRtdb(targetEmail, updatedAccount),
+            new Promise(resolve => setTimeout(resolve, 1500))
+        ]);
+    }
+
+    switchAuthMode('signin');
+    document.getElementById('loginEmail').value = targetEmail;
+    document.getElementById('loginPassword').value = '';
+    showAuthAlert('Password updated successfully. Please sign in with your new password.', true);
+    document.getElementById('loginPassword').focus();
+}
+
 async function handleSignUp() {
     const name = document.getElementById('regName').value.trim();
     const email = document.getElementById('regEmail').value.trim().toLowerCase();
@@ -154,16 +308,22 @@ async function handleSignUp() {
     const allowance = cleanNumber(document.getElementById('regAllowance').value);
     const savings = cleanNumber(document.getElementById('regSavings').value);
     const days = Number(document.getElementById('regDays').value);
+    const cycleStartEl = document.getElementById('regCycleStart');
+    const cycleModeEl = document.getElementById('regCycleMode');
+    const cycleStartDate = cycleStartEl && cycleStartEl.value
+        ? cycleStartEl.value
+        : GamadiemFinance.localDateKey(new Date());
+    const cycleMode = cycleModeEl && cycleModeEl.value === 'monthly' ? 'monthly' : 'fixed';
 
     if (!name || !email || password.length < 4 || allowance <= 0 || savings < 0 || days < 1 || days > 60) {
-        showAuthAlert('Periksa kembali nama, akun, password, dan pengaturan anggaran.');
+        showAuthAlert('Please check your nickname, username/email, password (min. 4 characters), and budget settings.');
         return;
     }
 
     const users = readUsers();
     if (!users) return;
     if (users[email]) {
-        showAuthAlert('Email/username sudah terdaftar. Silakan sign in.');
+        showAuthAlert('That username or email is already registered. Please sign in.');
         return;
     }
 
@@ -173,11 +333,14 @@ async function handleSignUp() {
         rentPrice: 0,
         electricity: 0,
         cycleDurationDays: days,
+        cycleMode,
         savingTarget: savings,
-        cycleStartDate: GamadiemFinance.localDateKey(new Date())
+        cycleStartDate,
+        rolloverSavings: 0,
+        lastSettledCycleStart: cycleStartDate
     });
     if (!userSettings) {
-        showAuthAlert('Pengaturan keuangan awal tidak valid.');
+        showAuthAlert('Initial budget settings are invalid.');
         return;
     }
 
@@ -201,8 +364,8 @@ async function handleSignUp() {
         localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
         GamadiemFinance.initializeSession(email, userSettings, []);
     } catch (error) {
-        showAuthAlert('Data akun tidak dapat disimpan di browser ini.');
-        console.error('Gagal menyimpan akun Gamadiem:', error);
+        showAuthAlert('Could not save account data in this browser.');
+        console.error('Could not save Gamadiem account:', error);
         return;
     }
 
@@ -241,17 +404,17 @@ async function handleSignIn() {
     }
 
     if (!account) {
-        showAuthAlert('Akun tidak ditemukan. Silakan sign up terlebih dahulu.');
+        showAuthAlert('Account not found. Please sign up first.');
         return;
     }
     if (account.password !== password) {
-        showAuthAlert('Password salah. Coba periksa kembali.');
+        showAuthAlert('Incorrect password. Please try again.');
         return;
     }
 
     const userSettings = GamadiemFinance.settingsFromAccount(account);
     if (!userSettings) {
-        showAuthAlert('Pengaturan keuangan akun tidak valid. Periksa data allowance dan target tabungan.');
+        showAuthAlert('Account budget settings are invalid. Please check your allowance and savings target.');
         return;
     }
     const history = account.history !== undefined
@@ -267,8 +430,8 @@ async function handleSignIn() {
         localStorage.setItem('wishlist', JSON.stringify(wishlist));
         GamadiemFinance.initializeSession(email, userSettings, history);
     } catch (error) {
-        showAuthAlert('Sesi tidak dapat disimpan di browser ini.');
-        console.error('Gagal menyimpan sesi Gamadiem:', error);
+        showAuthAlert('Could not save your session in this browser.');
+        console.error('Could not save Gamadiem session:', error);
         return;
     }
     window.location.assign('dashboard.html');
@@ -308,13 +471,13 @@ function handleAddExpense() {
     const note = document.getElementById('expenseNote').value.trim();
 
     if (!title || amount <= 0 || !categoryInput) {
-        alert('Mohon isi nama pengeluaran, kategori, dan nominal biaya dengan benar.');
+        alert('Please enter a valid item name, category, and expense amount.');
         return;
     }
 
     state.expenses.unshift({
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        date: new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }),
+        date: new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }),
         title,
         amount,
         category: categoryInput.value,
@@ -326,15 +489,15 @@ function handleAddExpense() {
     renderDashboardUI();
     renderHistoryTable();
     document.getElementById('expenseForm').reset();
-    alert(`Pengeluaran "${title}" sebesar ${formatCurrency(amount)} dicatat.`);
+    alert(`Logged expense "${title}" (${formatCurrency(amount)}).`);
 }
 
 function renderApp() {
     document.getElementById('authView').classList.add('hidden');
     document.getElementById('appLayout').classList.remove('hidden');
-    document.getElementById('displayUserName').textContent = state.user || 'Pengguna';
-    document.getElementById('userAvatar').textContent = (state.user || 'P').charAt(0).toUpperCase();
-    document.getElementById('displayDaysLeft').textContent = `${state.daysLeft} Hari`;
+    document.getElementById('displayUserName').textContent = state.user || 'Student';
+    document.getElementById('userAvatar').textContent = (state.user || 'S').charAt(0).toUpperCase();
+    document.getElementById('displayDaysLeft').textContent = `${state.daysLeft} Days`;
     renderDashboardUI();
     renderHistoryTable();
     renderRecommendations(ugmAlternatives);
@@ -343,7 +506,7 @@ function renderApp() {
 function renderDashboardUI() {
     document.getElementById('netBalanceDisplay').textContent = formatCurrency(state.netBalance);
     document.getElementById('piggyBankDisplay').textContent = formatCurrency(state.piggyBank);
-    document.getElementById('dailyLimitDisplay').textContent = `${formatCurrency(state.dailyLimit)} / hari`;
+    document.getElementById('dailyLimitDisplay').textContent = `${formatCurrency(state.dailyLimit)} / day`;
 }
 
 function escapeHTML(value) {
@@ -359,7 +522,7 @@ function escapeHTML(value) {
 function renderHistoryTable() {
     const tbody = document.getElementById('historyTableBody');
     if (state.expenses.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Belum ada riwayat pengeluaran.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No expenses recorded yet.</td></tr>';
         return;
     }
 
@@ -369,7 +532,7 @@ function renderHistoryTable() {
             <td><strong>${escapeHTML(item.title)}</strong><br><small>${escapeHTML(item.note || '-')}</small></td>
             <td><span class="category-tag">${escapeHTML(item.category)}</span></td>
             <td class="expense-amount">${formatCurrency(item.amount)}</td>
-            <td><button class="delete-expense" type="button" data-expense-id="${escapeHTML(item.id)}" aria-label="Hapus ${escapeHTML(item.title)}">Hapus</button></td>
+            <td><button class="delete-expense" type="button" data-expense-id="${escapeHTML(item.id)}" aria-label="Delete ${escapeHTML(item.title)}">Delete</button></td>
         </tr>
     `).join('');
 }
@@ -408,7 +571,7 @@ function handleFoodSearch() {
 function renderRecommendations(list) {
     const container = document.getElementById('recommendationsList');
     if (list.length === 0) {
-        container.innerHTML = '<p class="empty-state">Tidak ada tempat makan yang sesuai kriteria pencarian.</p>';
+        container.innerHTML = '<p class="empty-state">No food spots match your search criteria.</p>';
         return;
     }
 
@@ -431,7 +594,7 @@ function focusMap(mapQuery) {
 
 function saveData() {
     if (!state.email) {
-        showAuthAlert('Tidak ada akun aktif untuk menyimpan perubahan.');
+        showAuthAlert('No active account found to save changes.');
         return false;
     }
 
@@ -448,19 +611,19 @@ function saveData() {
         GamadiemFinance.saveHistory(history);
         return true;
     } catch (error) {
-        alert('Data tidak dapat disimpan. Periksa ruang penyimpanan browser.');
-        console.error('Gagal menyimpan data Gamadiem:', error);
+        alert('Could not save data. Please check your browser storage space.');
+        console.error('Could not save Gamadiem data:', error);
         return false;
     }
 }
 
 function handleLogout() {
-    if (!confirm('Keluar dari sesi akun saat ini? Data akun tetap tersimpan di perangkat ini.')) return;
+    if (!confirm('Log out of the current session? Your account data will remain saved on this device.')) return;
     try {
         localStorage.removeItem(STORAGE_ACTIVE_USER_KEY);
     } catch (error) {
-        alert('Sesi tidak dapat dihapus dari browser ini.');
-        console.error('Gagal menghapus sesi Gamadiem:', error);
+        alert('Could not clear session from this browser.');
+        console.error('Could not clear Gamadiem session:', error);
         return;
     }
     state = createEmptyState();

@@ -155,6 +155,17 @@
         </label>
       </section>
 
+      <section class="cycle-rollover-banner hidden" id="cycleRolloverBanner" role="status" aria-live="polite">
+        <div class="cycle-rollover-copy">
+          <strong>New budget cycle started</strong>
+          <p id="cycleRolloverText">Your spendable balance has reset while past history stays saved.</p>
+        </div>
+        <div class="cycle-rollover-actions">
+          <a class="cycle-rollover-link" href="settings.html">Review Allowance &amp; Budgets</a>
+          <button type="button" class="cycle-rollover-dismiss" id="dismissRolloverBannerBtn" aria-label="Dismiss new cycle notice">Dismiss</button>
+        </div>
+      </section>
+
       <!-- HERO: Safe-to-Spend Today primary focus + Spendable & Savings beside it -->
       <section class="balance-bento-row" aria-label="Daily budget summary">
         <article class="card safe" id="safeCard">
@@ -258,6 +269,7 @@
               <button type="button" class="cat" aria-pressed="false">Groceries</button>
               <button type="button" class="cat" aria-pressed="false">Social</button>
             </div>
+            <p class="category-budget-note hidden" id="categoryBudgetNote" role="status" aria-live="polite"></p>
           </fieldset>
 
           <div class="field notes-field">

@@ -18,6 +18,10 @@ if (!authenticated) {
   const settingsForm = document.getElementById("settingsForm");
   const budgetForm = document.getElementById("budgetForm");
   const saveButton = settingsForm.querySelector('button[type="submit"]');
+  const startNewCycleBtn = document.getElementById("startNewCycleBtn");
+  const cycleStartDateInput = document.getElementById("cycleStartDate");
+  const cycleModeSelect = document.getElementById("cycleMode");
+  const cycleDurationInput = document.getElementById("cycleDurationDays");
   const saveBudgetsBtn = document.getElementById("saveBudgetsBtn");
   const rentPriceInput = document.getElementById("rentPrice");
   const budgetElectricityInput = document.getElementById("budgetElectricity");
@@ -28,7 +32,7 @@ if (!authenticated) {
   const budgetFields = [
     { key: "food", input: document.getElementById("budgetFood"), hint: document.getElementById("budgetFoodDaily") },
     { key: "transport", input: document.getElementById("budgetTransport"), hint: document.getElementById("budgetTransportDaily") },
-    { key: "laundry", input: document.getElementById("budgetLaundry"), hint: document.getElementById("budgetLaundryDaily") },
+    { key: "groceries", input: document.getElementById("budgetGroceries"), hint: document.getElementById("budgetGroceriesDaily") },
     { key: "social", input: document.getElementById("budgetSocial"), hint: document.getElementById("budgetSocialDaily") }
   ];
 
@@ -65,7 +69,7 @@ if (!authenticated) {
       electricity: 0,
       savingTarget: 0,
       cycleDurationDays: 30,
-      budgets: { food: 0, transport: 0, laundry: 0, social: 0 }
+      budgets: { food: 0, transport: 0, groceries: 0, social: 0 }
     };
 
     const totalAllowance = readInputOrDefault(document.getElementById("totalAllowance"), fallback.totalAllowance);
@@ -121,20 +125,43 @@ if (!authenticated) {
       }
     }
     if (showBudget) updateBudgetPreview();
+    if (typeof applySettingsSearch === "function") applySettingsSearch();
+  }
+
+  function syncCycleModeUI() {
+    if (!cycleModeSelect || !cycleDurationInput) return;
+    const isMonthly = cycleModeSelect.value === "monthly";
+    cycleDurationInput.disabled = isMonthly;
+    if (isMonthly && (!cycleDurationInput.value || Number(cycleDurationInput.value) < 1)) {
+      cycleDurationInput.value = "30";
+    }
   }
 
   function populateForm(savedSettings) {
     document.getElementById("settingsName").value = savedSettings.name;
+    if (cycleStartDateInput) cycleStartDateInput.value = savedSettings.cycleStartDate;
+    if (cycleModeSelect) cycleModeSelect.value = savedSettings.cycleMode === "monthly" ? "monthly" : "fixed";
     document.getElementById("totalAllowance").value = savedSettings.totalAllowance.toLocaleString("id-ID");
     rentPriceInput.value = savedSettings.rentPrice.toLocaleString("id-ID");
     budgetElectricityInput.value = savedSettings.electricity.toLocaleString("id-ID");
-    document.getElementById("cycleDurationDays").value = String(savedSettings.cycleDurationDays);
+    cycleDurationInput.value = String(savedSettings.cycleDurationDays);
     document.getElementById("savingTarget").value = savedSettings.savingTarget.toLocaleString("id-ID");
-    const budgets = savedSettings.budgets || { food: 0, transport: 0, laundry: 0, social: 0 };
+    syncCycleModeUI();
+    const budgets = savedSettings.budgets || { food: 0, transport: 0, groceries: 0, social: 0 };
     budgetFields.forEach(function (field) {
-      field.input.value = (budgets[field.key] || 0).toLocaleString("id-ID");
+      const val = budgets[field.key] !== undefined
+        ? budgets[field.key]
+        : (field.key === "groceries" && budgets.laundry !== undefined ? budgets.laundry : 0);
+      field.input.value = (val || 0).toLocaleString("id-ID");
     });
     updateBudgetPreview();
+  }
+
+  if (cycleModeSelect) {
+    cycleModeSelect.addEventListener("change", function () {
+      syncCycleModeUI();
+      updateBudgetPreview();
+    });
   }
 
   document.querySelectorAll(".money-input").forEach(finance.attachThousandsFormatter);
@@ -149,18 +176,13 @@ if (!authenticated) {
     document.getElementById(id).addEventListener("input", updateBudgetPreview);
   });
 
-  let panelBeforeAutoSwitch = null;
-
   openBudgetPanelBtn.addEventListener("click", function () {
-    panelBeforeAutoSwitch = null;
     showPanel("budget", true);
   });
   backToSettingsBtn.addEventListener("click", function () {
-    panelBeforeAutoSwitch = null;
     showPanel("settings", true);
   });
   window.addEventListener("hashchange", function () {
-    panelBeforeAutoSwitch = null;
     showPanel(window.location.hash === "#budget" ? "budget" : "settings", false);
   });
 
@@ -172,27 +194,31 @@ if (!authenticated) {
     } else {
       saveButton.disabled = true;
       saveBudgetsBtn.disabled = true;
-      showFeedback("Pengaturan akun tidak ditemukan. Silakan buat akun terlebih dahulu.", true);
+      showFeedback("Account settings not found. Please create an account first.", true);
     }
   } catch (error) {
     console.error("Could not load Gamadiem financial settings.", error);
     saveButton.disabled = true;
     saveBudgetsBtn.disabled = true;
-    showFeedback("Pengaturan tidak dapat dimuat. Periksa data akun dan coba lagi.", true);
+    showFeedback("Could not load settings. Please check your account data and try again.", true);
   }
 
-  showPanel(window.location.hash === "#budget" ? "budget" : "settings", false);
-
+  const changePasswordSection = document.getElementById("changePasswordSection");
+  const changePasswordForm = document.getElementById("changePasswordForm");
+  const changePasswordBtn = document.getElementById("changePasswordBtn");
   const mainSettingFields = Array.from(settingsForm.querySelectorAll(".settings-field"));
+  const passwordSettingFields = changePasswordForm
+    ? Array.from(changePasswordForm.querySelectorAll(".settings-field"))
+    : [];
   const budgetSettingFields = Array.from(budgetForm.querySelectorAll(".settings-field"));
   const appearanceRow = settingsPanel.querySelector(".settings-appearance-row");
 
-  function ensureSearchEmptyNotice(panel, form) {
+  function ensureSearchEmptyNotice(panel, anchorEl) {
     let notice = panel.querySelector(".settings-search-empty");
     if (!notice) {
       notice = document.createElement("p");
       notice.className = "settings-search-empty hidden";
-      panel.insertBefore(notice, form);
+      panel.insertBefore(notice, anchorEl);
     }
     return notice;
   }
@@ -205,108 +231,197 @@ if (!authenticated) {
     const budgetNotice = ensureSearchEmptyNotice(budgetPanel, budgetForm);
 
     if (!query) {
-      mainSettingFields.concat(budgetSettingFields).forEach(function (field) {
+      mainSettingFields.concat(passwordSettingFields, budgetSettingFields).forEach(function (field) {
         field.classList.remove("hidden", "is-search-match");
       });
-      if (appearanceRow) {
-        appearanceRow.classList.remove("hidden", "is-search-match");
-      }
+      if (changePasswordSection) changePasswordSection.classList.remove("hidden");
+      if (changePasswordBtn) changePasswordBtn.classList.remove("hidden");
+      if (appearanceRow) appearanceRow.classList.remove("hidden", "is-search-match");
       saveButton.classList.remove("hidden");
       saveBudgetsBtn.classList.remove("hidden");
       mainNotice.classList.add("hidden");
       budgetNotice.classList.add("hidden");
-      if (panelBeforeAutoSwitch) {
-        showPanel(panelBeforeAutoSwitch, false);
-        panelBeforeAutoSwitch = null;
-      }
+      return;
+    }
+
+    const onBudgetPanel = !budgetPanel.classList.contains("hidden");
+    if (onBudgetPanel) {
+      let budgetMatches = 0;
+      budgetSettingFields.forEach(function (field) {
+        const labelEl = field.querySelector("label");
+        const labelText = (labelEl ? labelEl.textContent : field.textContent).toLowerCase();
+        const matched = labelText.includes(query);
+        field.classList.toggle("hidden", !matched);
+        field.classList.toggle("is-search-match", matched);
+        if (matched) budgetMatches += 1;
+      });
+      saveBudgetsBtn.classList.toggle("hidden", budgetMatches === 0);
+      budgetNotice.textContent = "No settings match \"" + rawQuery + "\".";
+      budgetNotice.classList.toggle("hidden", budgetMatches > 0);
+      mainNotice.classList.add("hidden");
       return;
     }
 
     let mainMatches = 0;
     mainSettingFields.forEach(function (field) {
-      const labelText = (field.querySelector("label") ? field.querySelector("label").textContent : field.textContent).toLowerCase();
-      const matched = labelText.includes(query) || field.textContent.toLowerCase().includes(query);
+      const labelEl = field.querySelector("label");
+      const labelText = (labelEl ? labelEl.textContent : field.textContent).toLowerCase();
+      const matched = labelText.includes(query);
       field.classList.toggle("hidden", !matched);
       field.classList.toggle("is-search-match", matched);
       if (matched) mainMatches += 1;
     });
+    saveButton.classList.toggle("hidden", mainMatches === 0);
+
+    let passwordMatches = 0;
+    passwordSettingFields.forEach(function (field) {
+      const labelEl = field.querySelector("label");
+      const labelText = (labelEl ? labelEl.textContent : field.textContent).toLowerCase();
+      const matched = labelText.includes(query);
+      field.classList.toggle("hidden", !matched);
+      field.classList.toggle("is-search-match", matched);
+      if (matched) passwordMatches += 1;
+    });
+    if (changePasswordSection) changePasswordSection.classList.toggle("hidden", passwordMatches === 0);
+    if (changePasswordBtn) changePasswordBtn.classList.toggle("hidden", passwordMatches === 0);
 
     let appearanceMatched = false;
     if (appearanceRow) {
-      appearanceMatched = appearanceRow.textContent.toLowerCase().includes(query);
+      const strongEl = appearanceRow.querySelector("strong");
+      const labelText = (strongEl ? strongEl.textContent : appearanceRow.textContent).toLowerCase();
+      appearanceMatched = labelText.includes(query);
       appearanceRow.classList.toggle("hidden", !appearanceMatched);
       appearanceRow.classList.toggle("is-search-match", appearanceMatched);
     }
 
-    let budgetMatches = 0;
-    budgetSettingFields.forEach(function (field) {
-      const labelText = (field.querySelector("label") ? field.querySelector("label").textContent : field.textContent).toLowerCase();
-      const matched = labelText.includes(query) || field.textContent.toLowerCase().includes(query);
-      field.classList.toggle("hidden", !matched);
-      field.classList.toggle("is-search-match", matched);
-      if (matched) budgetMatches += 1;
-    });
-
-    saveButton.classList.toggle("hidden", mainMatches === 0);
-    saveBudgetsBtn.classList.toggle("hidden", budgetMatches === 0);
-
-    const onBudgetPanel = !budgetPanel.classList.contains("hidden");
-    const totalMainMatches = mainMatches + (appearanceMatched ? 1 : 0);
-
-    if (!onBudgetPanel && totalMainMatches === 0 && budgetMatches > 0) {
-      if (!panelBeforeAutoSwitch) panelBeforeAutoSwitch = "settings";
-      showPanel("budget", false);
-    } else if (onBudgetPanel && budgetMatches === 0 && totalMainMatches > 0) {
-      if (!panelBeforeAutoSwitch) panelBeforeAutoSwitch = "budget";
-      showPanel("settings", false);
-    }
-
-    const noMatchesAnywhere = totalMainMatches === 0 && budgetMatches === 0;
+    const totalMatches = mainMatches + passwordMatches + (appearanceMatched ? 1 : 0);
     mainNotice.textContent = "No settings match \"" + rawQuery + "\".";
-    budgetNotice.textContent = "No category budgets match \"" + rawQuery + "\".";
-    mainNotice.classList.toggle("hidden", !noMatchesAnywhere);
-    budgetNotice.classList.toggle("hidden", !noMatchesAnywhere);
+    mainNotice.classList.toggle("hidden", totalMatches > 0);
+    budgetNotice.classList.add("hidden");
   }
+
+  showPanel(window.location.hash === "#budget" ? "budget" : "settings", false);
 
   if (searchInput) {
     searchInput.addEventListener("input", applySettingsSearch);
+    searchInput.addEventListener("search", applySettingsSearch);
+  }
+
+  if (changePasswordForm) {
+    changePasswordForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const currentPasswordInput = document.getElementById("currentPassword");
+      const newPasswordInput = document.getElementById("newPassword");
+      const confirmNewPasswordInput = document.getElementById("confirmNewPassword");
+
+      const currentPassword = currentPasswordInput.value;
+      const newPassword = newPasswordInput.value;
+      const confirmNewPassword = confirmNewPasswordInput.value;
+
+      if (newPassword.length < 4) {
+        showFeedback("New password must be at least 4 characters.", true);
+        newPasswordInput.focus();
+        return;
+      }
+      if (newPassword !== confirmNewPassword) {
+        showFeedback("New password and confirmation do not match.", true);
+        confirmNewPasswordInput.focus();
+        return;
+      }
+
+      let activeEmail = null;
+      let users = null;
+      try {
+        activeEmail = localStorage.getItem("gamadiem_active_user");
+        const rawUsers = localStorage.getItem("gamadiem_users");
+        users = rawUsers ? JSON.parse(rawUsers) : {};
+      } catch (err) {
+        console.error("Could not read account storage for password change.", err);
+        showFeedback("Could not access browser storage to update your password.", true);
+        return;
+      }
+
+      const account = activeEmail && users && typeof users === "object" ? users[activeEmail] : null;
+      if (!account || typeof account !== "object") {
+        showFeedback("Active account not found. Please sign in again.", true);
+        return;
+      }
+      if (account.password !== currentPassword) {
+        showFeedback("Current password is incorrect.", true);
+        currentPasswordInput.focus();
+        return;
+      }
+
+      try {
+        users[activeEmail] = Object.assign({}, account, { password: newPassword });
+        localStorage.setItem("gamadiem_users", JSON.stringify(users));
+      } catch (err) {
+        console.error("Could not save updated password.", err);
+        showFeedback("Could not save your new password. Please check browser storage.", true);
+        return;
+      }
+
+      if (typeof finance.syncAccountToRtdb === "function") {
+        finance.syncAccountToRtdb(true);
+      }
+      changePasswordForm.reset();
+      showFeedback("Password updated successfully.", false);
+    });
   }
 
   settingsForm.addEventListener("submit", function (event) {
     event.preventDefault();
     if (!settings) {
-      showFeedback("Pengaturan akun belum tersedia untuk disimpan.", true);
+      showFeedback("Account settings are not available to save yet.", true);
       return;
     }
 
     const name = document.getElementById("settingsName").value.trim();
     const totalAllowance = finance.parseMoneyInput(document.getElementById("totalAllowance").value);
     const savingTarget = finance.parseMoneyInput(document.getElementById("savingTarget").value);
-    const cycleDurationDays = Number(document.getElementById("cycleDurationDays").value);
+    const cycleMode = cycleModeSelect && cycleModeSelect.value === "monthly" ? "monthly" : "fixed";
+    const cycleDurationDays = cycleMode === "monthly"
+      ? Math.max(1, Number(cycleDurationInput.value) || settings.cycleDurationDays || 30)
+      : Number(cycleDurationInput.value);
+    const cycleStartDate = cycleStartDateInput && cycleStartDateInput.value
+      ? cycleStartDateInput.value
+      : settings.cycleStartDate;
 
-    const cycleStartDate = cycleDurationDays === settings.cycleDurationDays
-      ? settings.cycleStartDate
-      : finance.localDateKey(new Date());
-    const updatedSettings = finance.normalizeSettings({
+    const draftSettings = finance.normalizeSettings({
       name: name,
       totalAllowance: totalAllowance,
       rentPrice: settings.rentPrice,
       electricity: settings.electricity,
       cycleDurationDays: cycleDurationDays,
+      cycleMode: cycleMode,
       savingTarget: savingTarget,
       cycleStartDate: cycleStartDate,
+      extraFunds: settings.extraFunds,
+      extraFundsCycleStart: settings.extraFundsCycleStart,
+      rolloverSavings: settings.rolloverSavings,
+      lastSettledCycleStart: settings.lastSettledCycleStart,
       budgets: settings.budgets
     });
 
-    if (!updatedSettings) {
-      showFeedback("Periksa nama, allowance, biaya, target tabungan, dan durasi siklus.", true);
+    if (!draftSettings) {
+      showFeedback("Please check your name, cycle date, allowance, expenses, savings target, and cycle duration.", true);
       return;
     }
+
+    const activeWindow = finance.getCurrentCycleWindow(draftSettings, new Date());
+    const updatedSettings = Object.assign({}, draftSettings, {
+      lastSettledCycleStart: activeWindow.cycleStartKey
+    });
 
     try {
       const history = finance.readHistory();
       const balances = finance.calculateBalances(updatedSettings, history, new Date());
       settings = finance.saveSettings(updatedSettings);
+      try {
+        localStorage.setItem("gamadiem_last_cycle_start", activeWindow.cycleStartKey);
+      } catch (e) {
+        // Ignore storage errors
+      }
       populateForm(settings);
       finance.renderUserIdentity(settings);
       showFeedback(
@@ -316,14 +431,46 @@ if (!authenticated) {
       );
     } catch (error) {
       console.error("Could not save Gamadiem financial settings.", error);
-      showFeedback("Pengaturan tidak berhasil disimpan. Periksa penyimpanan browser.", true);
+      showFeedback("Could not save settings. Please check your browser storage.", true);
     }
   });
+
+  if (startNewCycleBtn) {
+    startNewCycleBtn.addEventListener("click", function () {
+      if (!settings || typeof finance.startNewCycleToday !== "function") {
+        showFeedback("Account settings are not available yet.", true);
+        return;
+      }
+      if (!window.confirm("Start a new budget cycle today? Any unspent Spendable Balance will be moved into your Virtual Piggy Bank, and all past history stays saved.")) {
+        return;
+      }
+      try {
+        const history = finance.readHistory();
+        const result = finance.startNewCycleToday(settings, history, new Date());
+        settings = result.settings;
+        try {
+          localStorage.setItem("gamadiem_last_cycle_start", settings.cycleStartDate);
+        } catch (e) {
+          // Ignore storage errors
+        }
+        populateForm(settings);
+        showFeedback(
+          result.sweptAmount > 0
+            ? "New cycle started today. Moved " + finance.formatCurrency(result.sweptAmount) + " leftover to your Virtual Piggy Bank."
+            : "New cycle started today. Past history stays saved.",
+          false
+        );
+      } catch (error) {
+        console.error("Could not start a new cycle today.", error);
+        showFeedback("Could not start a new cycle. Please try again.", true);
+      }
+    });
+  }
 
   budgetForm.addEventListener("submit", function (event) {
     event.preventDefault();
     if (!settings) {
-      showFeedback("Pengaturan akun belum tersedia untuk disimpan.", true);
+      showFeedback("Account settings are not available to save yet.", true);
       return;
     }
 
@@ -341,13 +488,18 @@ if (!authenticated) {
       rentPrice: rentPrice,
       electricity: electricity,
       cycleDurationDays: settings.cycleDurationDays,
+      cycleMode: settings.cycleMode,
       savingTarget: settings.savingTarget,
       cycleStartDate: settings.cycleStartDate,
+      extraFunds: settings.extraFunds,
+      extraFundsCycleStart: settings.extraFundsCycleStart,
+      rolloverSavings: settings.rolloverSavings,
+      lastSettledCycleStart: settings.lastSettledCycleStart,
       budgets: budgets
     });
 
     if (!updatedSettings) {
-      showFeedback("Periksa nominal alokasi budget kategori yang dimasukkan.", true);
+      showFeedback("Please check the category budget amounts you entered.", true);
       return;
     }
 
@@ -355,7 +507,7 @@ if (!authenticated) {
       settings = finance.saveSettings(updatedSettings);
       populateForm(settings);
       const variablePool = settings.totalAllowance - settings.rentPrice - settings.electricity - settings.savingTarget;
-      const totalAllocated = settings.budgets.food + settings.budgets.transport + settings.budgets.laundry + settings.budgets.social;
+      const totalAllocated = settings.budgets.food + settings.budgets.transport + settings.budgets.groceries + settings.budgets.social;
       const remainingVariable = variablePool - totalAllocated;
       showFeedback(
         remainingVariable < 0
@@ -365,7 +517,7 @@ if (!authenticated) {
       );
     } catch (error) {
       console.error("Could not save Gamadiem category budgets.", error);
-      showFeedback("Budget kategori tidak berhasil disimpan. Periksa penyimpanan browser.", true);
+      showFeedback("Could not save category budgets. Please check your browser storage.", true);
     }
   });
 
@@ -403,7 +555,7 @@ if (!authenticated) {
       localStorage.removeItem("gamadiem_isLoggedIn");
     } catch (error) {
       console.error("Could not clear Gamadiem login status.", error);
-      showFeedback("Status login tidak dapat dihapus. Coba lagi.", true);
+      showFeedback("Could not clear login session. Please try again.", true);
       return;
     }
     window.location.assign("index.html");
@@ -447,7 +599,7 @@ if (!authenticated) {
               finance.renderUserIdentity(updated);
             }
           } catch (err) {
-            console.error("Gagal menyegarkan form settings dari RTDB:", err);
+            console.error("Failed to refresh settings form from RTDB:", err);
           }
         });
       }

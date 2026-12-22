@@ -22,11 +22,14 @@
 
   function normalizeBudgets(value) {
     const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
-    const keys = ["food", "transport", "laundry", "social"];
+    const keys = ["food", "transport", "groceries", "social"];
     const budgets = {};
     for (let i = 0; i < keys.length; i += 1) {
       const key = keys[i];
-      const amount = source[key] === undefined ? 0 : Number(source[key]);
+      const rawValue = key === "groceries" && source.groceries === undefined
+        ? source.laundry
+        : source[key];
+      const amount = rawValue === undefined ? 0 : Number(rawValue);
       if (!Number.isSafeInteger(amount) || amount < 0) return null;
       budgets[key] = amount;
     }
@@ -52,6 +55,17 @@
     const cycleStartDate = value.cycleStartDate === undefined
       ? localDateKey(new Date())
       : value.cycleStartDate;
+    const cycleMode = value.cycleMode === "monthly" ? "monthly" : "fixed";
+    const extraFunds = value.extraFunds === undefined ? 0 : Number(value.extraFunds);
+    const extraFundsCycleStart =
+      typeof value.extraFundsCycleStart === "string" && isValidDateKey(value.extraFundsCycleStart)
+        ? value.extraFundsCycleStart
+        : "";
+    const rolloverSavings = value.rolloverSavings === undefined ? 0 : Number(value.rolloverSavings);
+    const lastSettledCycleStart =
+      typeof value.lastSettledCycleStart === "string" && isValidDateKey(value.lastSettledCycleStart)
+        ? value.lastSettledCycleStart
+        : "";
     const budgets = normalizeBudgets(value.budgets);
 
     if (!name ||
@@ -60,6 +74,8 @@
       !Number.isSafeInteger(electricity) || electricity < 0 ||
       !Number.isSafeInteger(cycleDurationDays) || cycleDurationDays < 1 || cycleDurationDays > 365 ||
       !Number.isSafeInteger(savingTarget) || savingTarget < 0 ||
+      !Number.isSafeInteger(extraFunds) || extraFunds < 0 ||
+      !Number.isSafeInteger(rolloverSavings) || rolloverSavings < 0 ||
       !isValidDateKey(cycleStartDate) ||
       !budgets) {
       return null;
@@ -71,8 +87,13 @@
       rentPrice: rentPrice,
       electricity: electricity,
       cycleDurationDays: cycleDurationDays,
+      cycleMode: cycleMode,
       savingTarget: savingTarget,
       cycleStartDate: cycleStartDate,
+      extraFunds: extraFunds,
+      extraFundsCycleStart: extraFundsCycleStart,
+      rolloverSavings: rolloverSavings,
+      lastSettledCycleStart: lastSettledCycleStart,
       budgets: budgets
     };
   }
@@ -105,8 +126,13 @@
         rentPrice: account.rentPrice,
         electricity: account.electricity,
         cycleDurationDays: account.cycleDurationDays === undefined ? account.daysLeft : account.cycleDurationDays,
+        cycleMode: account.cycleMode,
         savingTarget: account.savingsTarget,
         cycleStartDate: account.cycleStartDate,
+        extraFunds: account.extraFunds,
+        extraFundsCycleStart: account.extraFundsCycleStart,
+        rolloverSavings: account.rolloverSavings,
+        lastSettledCycleStart: account.lastSettledCycleStart,
         budgets: account.budgets
       };
     return normalizeSettings(source);
@@ -168,8 +194,13 @@
       electricity: settings.electricity,
       savingsTarget: settings.savingTarget,
       cycleDurationDays: settings.cycleDurationDays,
+      cycleMode: settings.cycleMode,
       daysLeft: settings.cycleDurationDays,
       cycleStartDate: settings.cycleStartDate,
+      extraFunds: settings.extraFunds,
+      extraFundsCycleStart: settings.extraFundsCycleStart,
+      rolloverSavings: settings.rolloverSavings,
+      lastSettledCycleStart: settings.lastSettledCycleStart,
       budgets: settings.budgets,
       userSettings: settings
     });
@@ -234,13 +265,181 @@
     localStorage.setItem("gamadiem_isLoggedIn", "true");
   }
 
-  function remainingCycleDays(settings, now) {
-    const duration = settings.cycleDurationDays;
+  function addCalendarMonths(year, monthIndex, anchorDay, monthsToAdd) {
+    const totalMonths = year * 12 + monthIndex + monthsToAdd;
+    const targetYear = Math.floor(totalMonths / 12);
+    const targetMonth = ((totalMonths % 12) + 12) % 12;
+    const daysInTargetMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+    return new Date(targetYear, targetMonth, Math.min(anchorDay, daysInTargetMonth));
+  }
+
+  function utcDayDiff(fromDate, toDate) {
+    const a = Date.UTC(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+    const b = Date.UTC(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
+    return Math.floor((b - a) / 86400000);
+  }
+
+  function getCurrentCycleWindow(settings, now) {
+    if (!settings || !isValidDateKey(settings.cycleStartDate)) {
+      throw new TypeError("Valid financial settings with cycleStartDate are required.");
+    }
+    const referenceNow = now || new Date();
+    const refDate = new Date(referenceNow.getFullYear(), referenceNow.getMonth(), referenceNow.getDate());
     const startParts = settings.cycleStartDate.split("-").map(Number);
-    const cycleStart = new Date(startParts[0], startParts[1] - 1, startParts[2]);
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const elapsedDays = Math.max(0, Math.floor((today.getTime() - cycleStart.getTime()) / 86400000));
-    return duration - (elapsedDays % duration);
+    const anchorDate = new Date(startParts[0], startParts[1] - 1, startParts[2]);
+    const elapsedDays = utcDayDiff(anchorDate, refDate);
+
+    if (settings.cycleMode === "monthly") {
+      let cycleIndex = 0;
+      if (elapsedDays >= 0) {
+        let approxMonths = (refDate.getFullYear() - startParts[0]) * 12 + (refDate.getMonth() - (startParts[1] - 1));
+        if (approxMonths < 0) approxMonths = 0;
+        let candidate = addCalendarMonths(startParts[0], startParts[1] - 1, startParts[2], approxMonths);
+        while (utcDayDiff(candidate, refDate) < 0 && approxMonths > 0) {
+          approxMonths -= 1;
+          candidate = addCalendarMonths(startParts[0], startParts[1] - 1, startParts[2], approxMonths);
+        }
+        while (utcDayDiff(addCalendarMonths(startParts[0], startParts[1] - 1, startParts[2], approxMonths + 1), refDate) >= 0) {
+          approxMonths += 1;
+        }
+        cycleIndex = approxMonths;
+      }
+
+      const activeStart = addCalendarMonths(startParts[0], startParts[1] - 1, startParts[2], cycleIndex);
+      const nextStart = addCalendarMonths(startParts[0], startParts[1] - 1, startParts[2], cycleIndex + 1);
+      const activeEnd = new Date(nextStart.getFullYear(), nextStart.getMonth(), nextStart.getDate() - 1);
+      const cycleLength = utcDayDiff(activeStart, nextStart);
+      const remainingDays = elapsedDays >= 0 ? Math.max(1, utcDayDiff(refDate, activeEnd) + 1) : cycleLength;
+
+      let prevCycleStartKey = "";
+      let prevCycleEndKey = "";
+      if (cycleIndex > 0) {
+        const prevStart = addCalendarMonths(startParts[0], startParts[1] - 1, startParts[2], cycleIndex - 1);
+        const prevEnd = new Date(activeStart.getFullYear(), activeStart.getMonth(), activeStart.getDate() - 1);
+        prevCycleStartKey = localDateKey(prevStart);
+        prevCycleEndKey = localDateKey(prevEnd);
+      }
+
+      return {
+        cycleStartKey: localDateKey(activeStart),
+        cycleEndKey: localDateKey(activeEnd),
+        remainingDays: remainingDays,
+        cycleIndex: cycleIndex,
+        prevCycleStartKey: prevCycleStartKey,
+        prevCycleEndKey: prevCycleEndKey
+      };
+    }
+
+    const duration = Math.max(1, Number(settings.cycleDurationDays) || 30);
+    const cycleIndex = elapsedDays >= 0 ? Math.floor(elapsedDays / duration) : 0;
+
+    const activeStart = new Date(startParts[0], startParts[1] - 1, startParts[2] + cycleIndex * duration);
+    const activeEnd = new Date(activeStart.getFullYear(), activeStart.getMonth(), activeStart.getDate() + duration - 1);
+    const offsetInCycle = elapsedDays >= 0 ? elapsedDays - cycleIndex * duration : 0;
+    const remainingDays = duration - offsetInCycle;
+
+    let prevCycleStartKey = "";
+    let prevCycleEndKey = "";
+    if (cycleIndex > 0) {
+      const prevStart = new Date(startParts[0], startParts[1] - 1, startParts[2] + (cycleIndex - 1) * duration);
+      const prevEnd = new Date(activeStart.getFullYear(), activeStart.getMonth(), activeStart.getDate() - 1);
+      prevCycleStartKey = localDateKey(prevStart);
+      prevCycleEndKey = localDateKey(prevEnd);
+    }
+
+    return {
+      cycleStartKey: localDateKey(activeStart),
+      cycleEndKey: localDateKey(activeEnd),
+      remainingDays: remainingDays,
+      cycleIndex: cycleIndex,
+      prevCycleStartKey: prevCycleStartKey,
+      prevCycleEndKey: prevCycleEndKey
+    };
+  }
+
+  function sumSpentInRange(history, startKey, endKey) {
+    let total = 0;
+    history.forEach(function (transaction) {
+      if (!transaction || !Number.isSafeInteger(transaction.amount) || transaction.amount <= 0) return;
+      const txKey = getTransactionDateKey(transaction);
+      if (txKey >= startKey && txKey <= endKey) {
+        total += transaction.amount;
+      }
+    });
+    return total;
+  }
+
+  function settleCompletedCycle(settings, history, now) {
+    if (!settings || !Array.isArray(history)) {
+      return { settled: false, sweptAmount: 0, settings: settings };
+    }
+    const referenceNow = now || new Date();
+    const cycleWindow = getCurrentCycleWindow(settings, referenceNow);
+
+    if (!settings.lastSettledCycleStart) {
+      const initialized = saveSettings(Object.assign({}, settings, {
+        lastSettledCycleStart: cycleWindow.cycleStartKey
+      }));
+      return { settled: false, sweptAmount: 0, settings: initialized };
+    }
+
+    if (cycleWindow.cycleStartKey <= settings.lastSettledCycleStart) {
+      return { settled: false, sweptAmount: 0, settings: settings };
+    }
+
+    let sweptAmount = 0;
+    if (cycleWindow.prevCycleStartKey && cycleWindow.prevCycleEndKey) {
+      const prevSpent = sumSpentInRange(history, cycleWindow.prevCycleStartKey, cycleWindow.prevCycleEndKey);
+      const prevExtra =
+        Number.isSafeInteger(settings.extraFunds) &&
+        settings.extraFunds > 0 &&
+        settings.extraFundsCycleStart === cycleWindow.prevCycleStartKey
+          ? settings.extraFunds
+          : 0;
+      const prevNetAllowance =
+        settings.totalAllowance +
+        prevExtra -
+        settings.rentPrice -
+        settings.electricity -
+        settings.savingTarget;
+      sweptAmount = Math.max(0, prevNetAllowance - prevSpent);
+    }
+
+    const updated = saveSettings(Object.assign({}, settings, {
+      rolloverSavings: (Number(settings.rolloverSavings) || 0) + sweptAmount,
+      lastSettledCycleStart: cycleWindow.cycleStartKey
+    }));
+    return {
+      settled: true,
+      sweptAmount: sweptAmount,
+      settings: updated,
+      cycleStartKey: cycleWindow.cycleStartKey
+    };
+  }
+
+  function startNewCycleToday(settings, history, now) {
+    if (!settings || !Array.isArray(history)) {
+      throw new TypeError("Settings and history are required to start a new cycle.");
+    }
+    const referenceNow = now || new Date();
+    const todayKey = localDateKey(referenceNow);
+    const currentBalances = calculateBalances(settings, history, referenceNow);
+    const sweptAmount = Math.max(0, currentBalances.spendableBalance);
+    const updated = saveSettings(Object.assign({}, settings, {
+      cycleStartDate: todayKey,
+      extraFunds: 0,
+      extraFundsCycleStart: "",
+      rolloverSavings: (Number(settings.rolloverSavings) || 0) + sweptAmount,
+      lastSettledCycleStart: todayKey
+    }));
+    return {
+      sweptAmount: sweptAmount,
+      settings: updated
+    };
+  }
+
+  function remainingCycleDays(settings, now) {
+    return getCurrentCycleWindow(settings, now).remainingDays;
   }
 
   function getTransactionDateKey(transaction) {
@@ -263,6 +462,7 @@
     if (!Array.isArray(history)) throw new TypeError("Purchase history must be an array.");
     const referenceNow = now || new Date();
     const todayKey = localDateKey(referenceNow);
+    const cycleWindow = getCurrentCycleWindow(settings, referenceNow);
 
     let totalSpent = 0;
     let spentToday = 0;
@@ -271,15 +471,25 @@
       if (!transaction || !Number.isSafeInteger(transaction.amount) || transaction.amount <= 0) {
         return;
       }
-      totalSpent += transaction.amount;
-      if (getTransactionDateKey(transaction) === todayKey) {
+      const txDateKey = getTransactionDateKey(transaction);
+      if (txDateKey >= cycleWindow.cycleStartKey && txDateKey <= cycleWindow.cycleEndKey) {
+        totalSpent += transaction.amount;
+      }
+      if (txDateKey === todayKey) {
         spentToday += transaction.amount;
       }
     });
 
-    const remaining = remainingCycleDays(settings, referenceNow);
+    const remaining = cycleWindow.remainingDays;
+    const activeExtraFunds =
+      Number.isSafeInteger(settings.extraFunds) &&
+      settings.extraFunds > 0 &&
+      settings.extraFundsCycleStart === cycleWindow.cycleStartKey
+        ? settings.extraFunds
+        : 0;
     const baseNetAllowance =
-      settings.totalAllowance -
+      settings.totalAllowance +
+      activeExtraFunds -
       settings.rentPrice -
       settings.electricity -
       settings.savingTarget;
@@ -296,11 +506,14 @@
       spentToday: spentToday,
       remainingDays: remaining,
       spendableBalance: spendableBalance,
-      piggyBank: settings.savingTarget,
+      piggyBank: settings.savingTarget + (Number(settings.rolloverSavings) || 0),
+      rolloverSavings: Number(settings.rolloverSavings) || 0,
       dailyBudget: dailyBudget,
       safeToSpendToday: safeToSpendToday,
       overDailyBy: overDailyBy,
-      isOverDailyLimit: overDailyBy > 0
+      isOverDailyLimit: overDailyBy > 0,
+      cycleStartKey: cycleWindow.cycleStartKey,
+      cycleEndKey: cycleWindow.cycleEndKey
     };
   }
 
@@ -348,6 +561,7 @@
     attachThousandsFormatter: attachThousandsFormatter,
     calculateBalances: calculateBalances,
     formatCurrency: formatCurrency,
+    getCurrentCycleWindow: getCurrentCycleWindow,
     initializeSession: initializeSession,
     loadSettings: loadSettings,
     localDateKey: localDateKey,
@@ -358,7 +572,9 @@
     renderUserIdentity: renderUserIdentity,
     saveHistory: saveHistory,
     saveSettings: saveSettings,
-    settingsFromAccount: settingsFromAccount
+    settleCompletedCycle: settleCompletedCycle,
+    settingsFromAccount: settingsFromAccount,
+    startNewCycleToday: startNewCycleToday
   };
 
   try {
@@ -499,8 +715,13 @@
         electricity: settings.electricity,
         savingsTarget: settings.savingTarget,
         cycleDurationDays: settings.cycleDurationDays,
+        cycleMode: settings.cycleMode,
         daysLeft: settings.cycleDurationDays,
         cycleStartDate: settings.cycleStartDate,
+        extraFunds: settings.extraFunds,
+        extraFundsCycleStart: settings.extraFundsCycleStart,
+        rolloverSavings: settings.rolloverSavings,
+        lastSettledCycleStart: settings.lastSettledCycleStart,
         budgets: settings.budgets,
         userSettings: settings
       });
@@ -529,10 +750,36 @@
       }
       return true;
     }).catch(function (err) {
-      console.error("Gagal sync ke Realtime Database:", err);
+      console.error("Failed to sync to Realtime Database:", err);
       reportRtdbError(fb, err);
       return false;
     });
+  }
+
+  function syncRecoveredAccountToRtdb(email, account) {
+    const fb = global.gamadiemFirebase;
+    if (!fb || !fb.isConfigured || !fb.db || !fb.ref || (!fb.update && !fb.set) || !email || !account) {
+      return Promise.resolve(false);
+    }
+    const userKey = sanitizeUserKey(email);
+    const writeMethod = typeof fb.update === "function" ? fb.update : fb.set;
+    const payload = {
+      email: email,
+      account: account,
+      updatedAt: Date.now()
+    };
+    if (account.userSettings) {
+      payload.settings = account.userSettings;
+    }
+    return writeMethod(fb.ref(fb.db, "gamadiemUsers/" + userKey), payload)
+      .then(function () {
+        return true;
+      })
+      .catch(function (err) {
+        console.error("Failed to sync recovered account to Realtime Database:", err);
+        reportRtdbError(fb, err);
+        return false;
+      });
   }
 
   function fetchUserFromRtdb(email) {
@@ -546,7 +793,7 @@
         return snapshot.exists() ? snapshot.val() : null;
       })
       .catch(function (err) {
-        console.error("Gagal mengambil akun dari Realtime Database:", err);
+        console.error("Failed to fetch account from Realtime Database:", err);
         reportRtdbError(fb, err);
         return null;
       });
@@ -595,8 +842,13 @@
             electricity: normalized.electricity,
             savingsTarget: normalized.savingTarget,
             cycleDurationDays: normalized.cycleDurationDays,
+            cycleMode: normalized.cycleMode,
             daysLeft: normalized.cycleDurationDays,
             cycleStartDate: normalized.cycleStartDate,
+            extraFunds: normalized.extraFunds,
+            extraFundsCycleStart: normalized.extraFundsCycleStart,
+            rolloverSavings: normalized.rolloverSavings,
+            lastSettledCycleStart: normalized.lastSettledCycleStart,
             budgets: normalized.budgets,
             userSettings: normalized
           });
@@ -634,12 +886,12 @@
         onSynced(remote);
       }
     }, function (err) {
-      console.error("Gagal listen Realtime Database:", err);
+      console.error("Failed to listen to Realtime Database:", err);
       reportRtdbError(fb, err);
     });
   }
 
-  // Bungkus saveSettings & saveHistory agar otomatis ikut sync ke RTDB
+  // Wrap saveSettings & saveHistory so changes automatically sync to RTDB
   const originalSaveSettings = saveSettings;
   saveSettings = function (value) {
     const result = originalSaveSettings(value);
@@ -656,6 +908,7 @@
   global.GamadiemFinance.saveSettings = saveSettings;
   global.GamadiemFinance.saveHistory = saveHistory;
   global.GamadiemFinance.syncAccountToRtdb = syncAccountToRtdb;
+  global.GamadiemFinance.syncRecoveredAccountToRtdb = syncRecoveredAccountToRtdb;
   global.GamadiemFinance.listenUserFromRtdb = listenUserFromRtdb;
   global.GamadiemFinance.fetchUserFromRtdb = fetchUserFromRtdb;
   global.GamadiemFinance.onFirebaseReady = onFirebaseReady;

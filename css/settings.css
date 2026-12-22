@@ -123,7 +123,8 @@
   color: var(--ink-700);
 }
 
-.settings-field input {
+.settings-field input,
+.settings-field select {
   width: 100%;
   min-height: 45px;
   padding: 10px 14px;
@@ -136,10 +137,60 @@
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.settings-field input:focus {
+.settings-field input:focus,
+.settings-field select:focus {
   outline: none;
   border-color: var(--forest-600);
   box-shadow: 0 0 0 3px var(--forest-100);
+}
+
+.settings-field input:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.settings-actions-row {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.settings-actions-row .settings-save {
+  margin-top: 0;
+}
+
+.settings-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 12px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--ink-900);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.settings-secondary-btn:hover {
+  border-color: var(--ochre-500);
+  background: var(--ochre-100);
+  color: var(--forest-800);
+}
+
+.settings-secondary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+html[data-theme="dark"] .settings-secondary-btn:hover {
+  color: var(--ochre-400);
 }
 
 .settings-field.is-search-match label {
@@ -171,6 +222,30 @@
 .field-daily-hint,
 .budget-metric-sub {
   font-size: 0.78rem;
+  color: var(--ink-500);
+}
+
+.settings-subsection {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.settings-subsection-head {
+  margin-bottom: 14px;
+}
+
+.settings-subsection-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.settings-subsection-sub {
+  margin: 3px 0 0;
+  font-size: 0.84rem;
   color: var(--ink-500);
 }
 

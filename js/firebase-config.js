@@ -11,13 +11,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
 const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
+    apiKey: "AIzaSyCv1vx4mSgatAt64IIPHBq7SLtGNvCZeTA",
     authDomain: "gamadiem.firebaseapp.com",
     databaseURL: "https://gamadiem-default-rtdb.asia-southeast1.firebasedatabase.app",
     projectId: "gamadiem",
     storageBucket: "gamadiem.firebasestorage.app",
-    messagingSenderId: "YOUR_SENDER_ID",
-    appId: "YOUR_APP_ID"
+    messagingSenderId: "968197373916",
+    appId: "1:968197373916:web:685c03087e96b451be5919"
 };
 
 function isPlaceholderValue(value) {

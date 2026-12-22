@@ -27,7 +27,7 @@ if (!isLoggedIn) {
       serialized = localStorage.getItem(key);
     } catch (error) {
       console.error("Could not read " + key + " from localStorage.", error);
-      showFeedback("Data lokal tidak dapat dibaca. Periksa pengaturan browser.", true);
+      showFeedback("Could not read local data. Please check your browser storage settings.", true);
       return fallback.map(function (item) { return { ...item }; });
     }
 
@@ -41,20 +41,20 @@ if (!isLoggedIn) {
     } catch (error) {
       if (!(error instanceof SyntaxError)) throw error;
       console.error("Stored " + key + " data is not valid JSON.", error);
-      showFeedback("Data " + key + " rusak dan tidak dapat dimuat.", true);
+      showFeedback("Stored " + key + " data is corrupted and could not be loaded.", true);
       return fallback.map(function (item) { return { ...item }; });
     }
 
     if (!Array.isArray(parsed)) {
       console.error("Stored " + key + " data must be an array.");
-      showFeedback("Format data " + key + " tidak valid.", true);
+      showFeedback("Stored " + key + " data format is invalid.", true);
       return fallback.map(function (item) { return { ...item }; });
     }
 
     const validItems = parsed.filter(isValidItem);
     if (validItems.length !== parsed.length) {
       console.error("Some stored " + key + " entries were invalid and skipped.");
-      showFeedback("Sebagian data " + key + " tidak valid dan dilewati.", true);
+      showFeedback("Some invalid " + key + " entries were skipped.", true);
     }
     return validItems;
   }
@@ -65,11 +65,22 @@ if (!isLoggedIn) {
         window.GamadiemFinance.saveHistory(items);
       } else {
         localStorage.setItem(key, JSON.stringify(items));
+        if (key === "wishlist") {
+          const activeUser = localStorage.getItem("gamadiem_active_user");
+          const rawUsers = localStorage.getItem("gamadiem_users");
+          if (activeUser && rawUsers) {
+            const parsedUsers = JSON.parse(rawUsers);
+            if (parsedUsers && typeof parsedUsers === "object" && !Array.isArray(parsedUsers) && parsedUsers[activeUser]) {
+              parsedUsers[activeUser].wishlist = items;
+              localStorage.setItem("gamadiem_users", JSON.stringify(parsedUsers));
+            }
+          }
+        }
       }
       return true;
     } catch (error) {
       console.error("Could not save " + key + " to localStorage.", error);
-      showFeedback("Data tidak berhasil disimpan. Periksa ruang penyimpanan browser.", true);
+      showFeedback("Could not save data. Please check your browser storage space.", true);
       return false;
     }
   }
@@ -101,13 +112,13 @@ if (!isLoggedIn) {
   try {
     financialSettings = window.GamadiemFinance.loadSettings();
     if (!financialSettings) {
-      showFeedback("Pengaturan keuangan tidak ditemukan. Lengkapi pengaturan akun terlebih dahulu.", true);
+      showFeedback("Financial settings not found. Please complete your account settings first.", true);
     } else {
       window.GamadiemFinance.renderUserIdentity(financialSettings);
     }
   } catch (error) {
     console.error("Could not load financial settings for the dashboard.", error);
-    showFeedback("Pengaturan keuangan tidak dapat dibaca.", true);
+    showFeedback("Could not load financial settings.", true);
   }
 
   function localDateKey(date) {
@@ -333,6 +344,16 @@ if (!isLoggedIn) {
     });
   }
 
+  function removeWishlistItemAt(index) {
+    const target = state.wishlist[index];
+    if (!target) return null;
+    const updatedWishlist = state.wishlist.filter(function (_, idx) { return idx !== index; });
+    if (!saveArray("wishlist", updatedWishlist)) return null;
+    state.wishlist = updatedWishlist;
+    renderWishlist();
+    return target;
+  }
+
   function renderWishlist() {
     const wishlistEl = document.getElementById("wishlist");
     wishlistEl.replaceChildren();
@@ -345,8 +366,10 @@ if (!isLoggedIn) {
       return;
     }
 
-    const savedTarget = financialSettings ? Number(financialSettings.savingTarget) || 0 : 0;
-    state.wishlist.forEach(function (item) {
+    const savedTarget = financialSettings
+      ? (Number(financialSettings.savingTarget) || 0) + (Number(financialSettings.rolloverSavings) || 0)
+      : 0;
+    state.wishlist.forEach(function (item, index) {
       const row = document.createElement("li");
       row.className = "wishlist-item";
 
@@ -369,13 +392,53 @@ if (!isLoggedIn) {
       fill.style.width = pct + "%";
       track.appendChild(fill);
 
+      const foot = document.createElement("div");
+      foot.className = "wishlist-item-foot";
+
       const label = document.createElement("span");
       label.className = "wishlist-progress-label";
       label.textContent = pct >= 100
         ? "Savings target covers 100% of this goal"
         : pct + "% covered by your current savings target";
 
-      row.append(top, track, label);
+      const actions = document.createElement("div");
+      actions.className = "wishlist-actions";
+
+      const doneBtn = document.createElement("button");
+      doneBtn.type = "button";
+      doneBtn.className = "wishlist-done-btn";
+      doneBtn.textContent = "Done";
+      doneBtn.setAttribute("aria-label", "Mark " + item.name + " as bought");
+      doneBtn.addEventListener("click", function () {
+        const completed = removeWishlistItemAt(index);
+        if (!completed) return;
+        if (editingIndex !== null) {
+          editingIndex = null;
+          updateDateUI();
+          renderDayTransactions();
+        }
+        itemNameInputEl.value = completed.name;
+        priceInputEl.value = completed.amount.toLocaleString("id-ID");
+        renderCategoryBudgetNote();
+        renderSafeSpendCheck();
+        buySubmitBtnEl.focus();
+        showFeedback("Ready to log \"" + completed.name + "\" — choose a category and submit.", false);
+      });
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "wishlist-delete-btn";
+      deleteBtn.textContent = "Delete";
+      deleteBtn.setAttribute("aria-label", "Delete " + item.name + " from wishlist");
+      deleteBtn.addEventListener("click", function () {
+        const removed = removeWishlistItemAt(index);
+        if (!removed) return;
+        showFeedback("Removed \"" + removed.name + "\" from wishlist.", false);
+      });
+
+      actions.append(doneBtn, deleteBtn);
+      foot.append(label, actions);
+      row.append(top, track, foot);
       wishlistEl.appendChild(row);
     });
   }
@@ -419,7 +482,9 @@ if (!isLoggedIn) {
         safeToSpendToday: 0,
         overDailyBy: 0,
         isOverDailyLimit: false,
-        remainingDays: 1
+        remainingDays: 1,
+        cycleStartKey: "",
+        cycleEndKey: ""
       };
     }
     const effectiveHistory = editingIndex !== null && state.history[editingIndex]
@@ -430,6 +495,58 @@ if (!isLoggedIn) {
       effectiveHistory,
       parseLocalDateKey(selectedDateKey)
     );
+  }
+
+  function renderCategoryBudgetNote() {
+    let noteEl = document.getElementById("categoryBudgetNote");
+    if (!noteEl) {
+      const catFieldset = buyFormEl ? buyFormEl.querySelector(".category-field") : null;
+      if (!catFieldset) return;
+      noteEl = document.createElement("p");
+      noteEl.id = "categoryBudgetNote";
+      noteEl.className = "category-budget-note hidden";
+      noteEl.setAttribute("role", "status");
+      noteEl.setAttribute("aria-live", "polite");
+      catFieldset.appendChild(noteEl);
+    }
+
+    const activeBtn = buyFormEl ? buyFormEl.querySelector(".cat.active") : null;
+    const categoryLabel = activeBtn ? activeBtn.textContent.trim() : "";
+    const budgetKey = categoryLabel.toLowerCase();
+    const budgets = financialSettings && financialSettings.budgets ? financialSettings.budgets : null;
+    const categoryBudget = budgets && Number.isSafeInteger(budgets[budgetKey]) ? budgets[budgetKey] : 0;
+
+    if (!financialSettings || !categoryLabel || categoryBudget <= 0 || typeof window.GamadiemFinance.getCurrentCycleWindow !== "function") {
+      noteEl.classList.add("hidden");
+      noteEl.classList.remove("is-over");
+      noteEl.textContent = "";
+      return;
+    }
+
+    const cycleWindow = window.GamadiemFinance.getCurrentCycleWindow(
+      financialSettings,
+      parseLocalDateKey(selectedDateKey)
+    );
+    const effectiveHistory = editingIndex !== null && state.history[editingIndex]
+      ? state.history.filter(function (_, index) { return index !== editingIndex; })
+      : state.history;
+
+    let spentInCategory = 0;
+    effectiveHistory.forEach(function (tx) {
+      if (!tx || !Number.isSafeInteger(tx.amount) || tx.amount <= 0) return;
+      if ((tx.category || "").trim().toLowerCase() !== budgetKey) return;
+      const txKey = getTransactionDateKey(tx);
+      if (txKey >= cycleWindow.cycleStartKey && txKey <= cycleWindow.cycleEndKey) {
+        spentInCategory += tx.amount;
+      }
+    });
+
+    const remaining = categoryBudget - spentInCategory;
+    noteEl.classList.remove("hidden");
+    noteEl.classList.toggle("is-over", remaining < 0);
+    noteEl.textContent = remaining >= 0
+      ? categoryLabel + " budget: " + formatRupiah(remaining) + " remaining of " + formatRupiah(categoryBudget) + " this cycle"
+      : categoryLabel + " budget: over by " + formatRupiah(Math.abs(remaining)) + " (" + formatRupiah(spentInCategory) + " of " + formatRupiah(categoryBudget) + " spent this cycle)";
   }
 
   function formatFutureBudgetNote(balances, purchaseAmount) {
@@ -572,7 +689,72 @@ if (!isLoggedIn) {
 
     renderWishlist();
     renderDashboardLunch(balances.safeToSpendToday);
+    renderCategoryBudgetNote();
     renderSafeSpendCheck();
+    return balances;
+  }
+
+  const LAST_CYCLE_START_KEY = "gamadiem_last_cycle_start";
+  const cycleRolloverBannerEl = document.getElementById("cycleRolloverBanner");
+  const cycleRolloverTextEl = document.getElementById("cycleRolloverText");
+  const dismissRolloverBannerBtn = document.getElementById("dismissRolloverBannerBtn");
+
+  if (dismissRolloverBannerBtn && cycleRolloverBannerEl) {
+    dismissRolloverBannerBtn.addEventListener("click", function () {
+      cycleRolloverBannerEl.classList.add("hidden");
+    });
+  }
+
+  function showRolloverBanner(sweptAmount) {
+    if (!cycleRolloverBannerEl || !cycleRolloverTextEl) return;
+    cycleRolloverTextEl.textContent = sweptAmount > 0
+      ? formatRupiah(sweptAmount) + " unspent from your last cycle was added to your Virtual Piggy Bank. Update your allowance or budgets if anything changed."
+      : "Your spendable balance has reset for the new cycle while past history stays saved. Update your allowance or budgets if anything changed.";
+    cycleRolloverBannerEl.classList.remove("hidden");
+  }
+
+  function checkCycleRollover(balances) {
+    if (!financialSettings || !balances || !balances.cycleStartKey) return;
+    let sweptAmount = 0;
+    let settledNow = false;
+
+    if (typeof window.GamadiemFinance.settleCompletedCycle === "function") {
+      try {
+        const settleResult = window.GamadiemFinance.settleCompletedCycle(financialSettings, state.history, new Date());
+        if (settleResult && settleResult.settings) {
+          financialSettings = settleResult.settings;
+        }
+        if (settleResult && settleResult.settled) {
+          settledNow = true;
+          sweptAmount = settleResult.sweptAmount || 0;
+          balances = renderBalances();
+        }
+      } catch (err) {
+        console.error("Could not settle completed budget cycle.", err);
+      }
+    }
+
+    try {
+      const previousCycleStart = localStorage.getItem(LAST_CYCLE_START_KEY);
+      if (!previousCycleStart && !settledNow) {
+        localStorage.setItem(LAST_CYCLE_START_KEY, balances.cycleStartKey);
+        return;
+      }
+      if (settledNow || (previousCycleStart && balances.cycleStartKey > previousCycleStart)) {
+        localStorage.setItem(LAST_CYCLE_START_KEY, balances.cycleStartKey);
+        showRolloverBanner(sweptAmount);
+        showFeedback(
+          sweptAmount > 0
+            ? "New budget cycle started — " + formatRupiah(sweptAmount) + " leftover moved to Virtual Piggy Bank."
+            : "New budget cycle started — your spendable balance has reset while past history stays saved.",
+          false
+        );
+      } else if (balances.cycleStartKey !== previousCycleStart) {
+        localStorage.setItem(LAST_CYCLE_START_KEY, balances.cycleStartKey);
+      }
+    } catch (err) {
+      console.error("Could not track active budget cycle start.", err);
+    }
   }
 
   function updateDateUI() {
@@ -616,6 +798,7 @@ if (!isLoggedIn) {
       catButtons[0].classList.add("active");
       catButtons[0].setAttribute("aria-pressed", "true");
     }
+    renderCategoryBudgetNote();
   }
 
   function resetBuyFormFields() {
@@ -625,6 +808,7 @@ if (!isLoggedIn) {
       button.classList.toggle("active", selected);
       button.setAttribute("aria-pressed", String(selected));
     });
+    renderCategoryBudgetNote();
   }
 
   function cancelEdit(skipReset) {
@@ -843,7 +1027,7 @@ if (!isLoggedIn) {
       localStorage.removeItem("gamadiem_isLoggedIn");
     } catch (error) {
       console.error("Could not clear Gamadiem login status.", error);
-      showFeedback("Status login tidak dapat dihapus. Coba lagi.", true);
+      showFeedback("Could not clear login session. Please try again.", true);
       return;
     }
     window.location.assign("index.html");
@@ -858,6 +1042,7 @@ if (!isLoggedIn) {
       });
       button.classList.add("active");
       button.setAttribute("aria-pressed", "true");
+      renderCategoryBudgetNote();
     });
   });
 
@@ -934,18 +1119,18 @@ if (!isLoggedIn) {
     const name = itemNameInputEl.value.trim();
     const amount = parseRupiahInput(priceInputEl);
     if (!name || !Number.isSafeInteger(amount) || amount <= 0) {
-      showFeedback("Masukkan nama barang dan nominal yang valid.", true);
+      showFeedback("Please enter a valid item name and amount.", true);
       return;
     }
 
     if (!financialSettings) {
-      showFeedback("Pengaturan keuangan tidak tersedia. Perbarui Settings terlebih dahulu.", true);
+      showFeedback("Financial settings unavailable. Please update Settings first.", true);
       return;
     }
 
     const balances = getCurrentBalances();
     if (amount > balances.spendableBalance) {
-      showFeedback("Pengeluaran melebihi Spendable Balance.", true);
+      showFeedback("This purchase exceeds your Spendable Balance.", true);
       return;
     }
 
@@ -985,7 +1170,7 @@ if (!isLoggedIn) {
     const name = document.getElementById("wishlistItemName").value.trim();
     const amount = parseRupiahInput(document.getElementById("wishlistPrice"));
     if (!name || !Number.isSafeInteger(amount) || amount <= 0) {
-      showFeedback("Masukkan nama item dan harga yang valid.", true);
+      showFeedback("Please enter a valid item name and target price.", true);
       return;
     }
 
@@ -995,7 +1180,7 @@ if (!isLoggedIn) {
     state.wishlist = updatedWishlist;
     renderWishlist();
     event.currentTarget.reset();
-    showFeedback("Item berhasil ditambahkan ke Wishlist.", false);
+    showFeedback("Added \"" + name + "\" to wishlist.", false);
   });
 
   const addFundsFormEl = document.getElementById("addFundsForm");
@@ -1023,42 +1208,42 @@ if (!isLoggedIn) {
       event.preventDefault();
       const extraAmount = parseRupiahInput(extraFundsInputEl);
       if (!Number.isSafeInteger(extraAmount) || extraAmount <= 0) {
-        showFeedback("Masukkan nominal tambahan dana yang valid.", true);
+        showFeedback("Please enter a valid extra funds amount.", true);
         return;
       }
 
       const finance = window.GamadiemFinance;
-      if (!finance || typeof finance.loadSettings !== "function" || typeof finance.saveSettings !== "function") {
-        showFeedback("Layanan pengaturan keuangan tidak tersedia.", true);
+      if (!finance || typeof finance.loadSettings !== "function" || typeof finance.saveSettings !== "function" || typeof finance.getCurrentCycleWindow !== "function") {
+        showFeedback("Financial settings service is unavailable.", true);
         return;
       }
 
       const currentSettings = finance.loadSettings();
       if (!currentSettings) {
-        showFeedback("Pengaturan keuangan tidak ditemukan. Perbarui Settings terlebih dahulu.", true);
+        showFeedback("Financial settings not found. Please update Settings first.", true);
         return;
       }
 
-      const budgetKeys = ["totalAllowance", "monthlyBudget", "allowance", "totalBudget", "budget"];
-      const activeKey = budgetKeys.find(function (key) {
-        return Number.isSafeInteger(currentSettings[key]) && currentSettings[key] >= 0;
-      }) || "totalAllowance";
-
-      const nextSettings = Object.assign({}, currentSettings);
-      nextSettings[activeKey] = (Number(currentSettings[activeKey]) || 0) + extraAmount;
+      const activeCycle = finance.getCurrentCycleWindow(currentSettings, new Date());
+      const matchesActiveCycle = currentSettings.extraFundsCycleStart === activeCycle.cycleStartKey;
+      const nextExtraFunds = (matchesActiveCycle ? (Number(currentSettings.extraFunds) || 0) : 0) + extraAmount;
+      const nextSettings = Object.assign({}, currentSettings, {
+        extraFunds: nextExtraFunds,
+        extraFundsCycleStart: activeCycle.cycleStartKey
+      });
 
       try {
         financialSettings = finance.saveSettings(nextSettings);
       } catch (err) {
         console.error("Could not save extra funds to settings.", err);
-        showFeedback("Tambahan dana tidak berhasil disimpan.", true);
+        showFeedback("Could not save extra funds.", true);
         return;
       }
 
       addFundsFormEl.reset();
       renderBalances();
       renderSafeSpendCheck();
-      showFeedback("Added " + formatRupiah(extraAmount) + " to Spendable Balance.", false);
+      showFeedback("Added " + formatRupiah(extraAmount) + " to this cycle's Spendable Balance.", false);
     });
   }
 
@@ -1075,7 +1260,8 @@ if (!isLoggedIn) {
 
   renderWishlist();
   updateDateUI();
-  renderBalances();
+  const initialBalances = renderBalances();
+  checkCycleRollover(initialBalances);
   renderDayTransactions();
   function refreshDashboardFromRtdb(remote) {
     const finance = window.GamadiemFinance;
@@ -1097,7 +1283,7 @@ if (!isLoggedIn) {
         finance.renderUserIdentity(financialSettings);
       }
     } catch (err) {
-      console.error("Gagal memuat ulang settings setelah sync RTDB:", err);
+      console.error("Failed to reload settings after RTDB sync:", err);
     }
 
     try {
@@ -1112,7 +1298,7 @@ if (!isLoggedIn) {
         state.history = finance.readHistory();
       }
     } catch (err) {
-      console.error("Gagal memuat ulang history setelah sync RTDB:", err);
+      console.error("Failed to reload history after RTDB sync:", err);
     }
 
     if (remote) {
@@ -1132,11 +1318,14 @@ if (!isLoggedIn) {
       resetBuyFormFields();
       updateDateUI();
     }
-    renderBalances();
+    const syncedBalances = renderBalances();
+    if (selectedDateKey === localDateKey(new Date())) {
+      checkCycleRollover(syncedBalances);
+    }
     renderDayTransactions();
   }
 
-  // Bungkus saveArray agar setiap perubahan wishlist juga ikut ke RTDB
+  // Wrap saveArray so every wishlist change also syncs to RTDB
   const originalSaveArray = saveArray;
   saveArray = function (key, items) {
     const ok = originalSaveArray(key, items);

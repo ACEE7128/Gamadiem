@@ -80,7 +80,7 @@ if (!authenticated) {
       serialized = localStorage.getItem(HISTORY_KEY);
     } catch (error) {
       console.error("Could not read purchase history from localStorage.", error);
-      showFeedback("Riwayat transaksi tidak dapat dibaca dari browser.", true);
+      showFeedback("Could not read purchase history from browser storage.", true);
       return [];
     }
 
@@ -92,13 +92,13 @@ if (!authenticated) {
     } catch (error) {
       if (!(error instanceof SyntaxError)) throw error;
       console.error("Stored purchase history is not valid JSON.", error);
-      showFeedback("Data riwayat rusak dan tidak dapat dimuat.", true);
+      showFeedback("Stored purchase history is corrupted and could not be loaded.", true);
       return [];
     }
 
     if (!Array.isArray(parsed)) {
       console.error("Stored purchase history must be an array.");
-      showFeedback("Format data riwayat tidak valid.", true);
+      showFeedback("Stored purchase history format is invalid.", true);
       return [];
     }
 
@@ -106,7 +106,7 @@ if (!authenticated) {
 
     if (transactions.length !== parsed.length) {
       console.error("Some invalid purchase history entries were skipped.");
-      showFeedback("Sebagian transaksi tidak valid dan dilewati.", true);
+      showFeedback("Some invalid transactions were skipped.", true);
     }
     return transactions;
   }
@@ -227,8 +227,8 @@ if (!authenticated) {
       const group = createElement("div", "cashflow-group");
       const bars = createElement("div", "cashflow-bars");
       [
-        ["is-income", "Pemasukan", month.income],
-        ["is-expense", "Pengeluaran", month.expense]
+        ["is-income", "Income", month.income],
+        ["is-expense", "Expense", month.expense]
       ].forEach(function (series) {
         const bar = createElement("div", "cashflow-bar " + series[0]);
         bar.style.height = (series[2] / maximum * 100) + "%";
@@ -241,8 +241,8 @@ if (!authenticated) {
     });
 
     chart.setAttribute("aria-label", months.map(function (month) {
-      return month.label + ": Pemasukan " + formatCurrency(month.income) +
-        ", Pengeluaran " + formatCurrency(month.expense);
+      return month.label + ": Income " + formatCurrency(month.income) +
+        ", Expense " + formatCurrency(month.expense);
     }).join(". "));
   }
 
@@ -280,7 +280,7 @@ if (!authenticated) {
       window.GamadiemFinance.saveHistory(nextTransactions);
     } catch (error) {
       console.error("Could not save purchase history.", error);
-      showFeedback("Riwayat tidak berhasil disimpan. Coba lagi.", true);
+      showFeedback("Could not save purchase history. Please try again.", true);
       return false;
     }
     transactions.splice(0, transactions.length, ...nextTransactions);
@@ -404,7 +404,7 @@ if (!authenticated) {
       const name = nameInput.value.trim();
       const amount = window.GamadiemFinance.parseMoneyInput(amountInput.value);
       if (!name || !Number.isSafeInteger(amount) || amount <= 0) {
-        showFeedback("Masukkan nama barang dan nominal yang valid.", true);
+        showFeedback("Please enter a valid item name and amount.", true);
         return;
       }
       const updated = Object.assign({}, transaction, {
@@ -664,7 +664,7 @@ if (!authenticated) {
       localStorage.removeItem("gamadiem_isLoggedIn");
     } catch (error) {
       console.error("Could not clear Gamadiem login status.", error);
-      showFeedback("Status login tidak dapat dihapus. Coba lagi.", true);
+      showFeedback("Could not clear login session. Please try again.", true);
       return;
     }
     window.location.assign("index.html");

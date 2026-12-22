@@ -837,6 +837,74 @@ select:focus-visible,
   background: var(--forest-100);
 }
 
+.cycle-rollover-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--ochre-100);
+  border: 1px solid var(--ochre-200);
+  color: var(--ink-900);
+}
+
+.cycle-rollover-copy strong {
+  display: block;
+  font-size: 0.92rem;
+  color: var(--forest-800);
+}
+
+.cycle-rollover-copy p {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  color: var(--ink-700);
+}
+
+.cycle-rollover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cycle-rollover-link,
+.cycle-rollover-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cycle-rollover-link {
+  background: linear-gradient(180deg, #DFB068 0%, #C9984A 100%);
+  border: 1px solid rgba(125, 85, 27, 0.35);
+  color: var(--forest-ink);
+}
+
+.cycle-rollover-dismiss {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-700);
+}
+
+html[data-theme="dark"] .cycle-rollover-copy strong {
+  color: #F0CC88;
+}
+
+html[data-theme="dark"] .cycle-rollover-link {
+  background: var(--forest-700);
+  border-color: rgba(240, 204, 136, 0.45);
+  color: var(--forest-ink);
+}
+
 /* =========================================================
    DASHBOARD HERO: SAFE-TO-SPEND PRIMARY FOCUS
    ========================================================= */
@@ -1236,6 +1304,26 @@ select:focus-visible,
   color: var(--forest-ink);
 }
 
+.category-budget-note {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--forest-800);
+  font-variant-numeric: tabular-nums;
+}
+
+.category-budget-note.is-over {
+  color: #A8362F;
+}
+
+html[data-theme="dark"] .category-budget-note {
+  color: #F0CC88;
+}
+
+html[data-theme="dark"] .category-budget-note.is-over {
+  color: var(--expense);
+}
+
 .quick-price-chips {
   display: flex;
   flex-wrap: wrap;
@@ -1499,6 +1587,60 @@ select:focus-visible,
 .wishlist-progress-label {
   font-size: 0.76rem;
   color: #585D68;
+}
+
+.wishlist-item-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.wishlist-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.wishlist-done-btn,
+.wishlist-delete-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-soft);
+  background: var(--bg-surface);
+  color: var(--ink-700);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.wishlist-done-btn:hover {
+  border-color: var(--forest-600);
+  color: var(--forest-800);
+  background: var(--forest-100);
+}
+
+.wishlist-delete-btn {
+  padding: 0 10px;
+  color: var(--expense);
+}
+
+.wishlist-delete-btn:hover {
+  background: var(--expense-soft);
+  border-color: var(--expense-border);
+}
+
+html[data-theme="dark"] .wishlist-progress-label {
+  color: var(--ink-500);
+}
+
+html[data-theme="dark"] .wishlist-done-btn:hover {
+  color: #F0CC88;
 }
 
 /* =========================================================

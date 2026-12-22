@@ -61,10 +61,64 @@
                                 </div>
                             </div>
                             <button type="submit" class="btn btn-primary auth-submit">Sign In</button>
+                            <p class="auth-forgot-row">
+                                <button type="button" class="auth-switch-link" id="forgotPasswordBtn"
+                                    onclick="switchAuthMode('forgot')">Forgot password?</button>
+                            </p>
                             <p class="auth-switch-copy">
                                 Don't have an account?
                                 <button type="button" class="auth-switch-link"
                                     onclick="switchAuthMode('signup')">Sign Up</button>
+                            </p>
+                        </form>
+
+                        <form id="forgotPasswordForm" class="hidden recovery-form">
+                            <div id="recoveryVerifyStep">
+                                <div class="form-group">
+                                    <label for="recoveryEmail">Username or Email</label>
+                                    <div class="input-shell">
+                                        <input type="text" id="recoveryEmail" autocomplete="username"
+                                            placeholder="Enter registered username or email" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="recoveryNickname">Nickname</label>
+                                    <div class="input-shell">
+                                        <input type="text" id="recoveryNickname" autocomplete="name"
+                                            placeholder="Enter registered nickname" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="recoveryResetStep" class="hidden">
+                                <div class="form-group">
+                                    <label for="recoveryNewPassword">New Password</label>
+                                    <div class="input-shell password-shell">
+                                        <input type="password" id="recoveryNewPassword" minlength="4"
+                                            autocomplete="new-password" placeholder="Min. 4 characters">
+                                        <button type="button" class="field-icon icon-button eye-icon"
+                                            aria-label="Show password"
+                                            onclick="togglePassword('recoveryNewPassword', this)"></button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="recoveryConfirmPassword">Confirm New Password</label>
+                                    <div class="input-shell password-shell">
+                                        <input type="password" id="recoveryConfirmPassword" minlength="4"
+                                            autocomplete="new-password" placeholder="Re-enter new password">
+                                        <button type="button" class="field-icon icon-button eye-icon"
+                                            aria-label="Show password"
+                                            onclick="togglePassword('recoveryConfirmPassword', this)"></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary auth-submit" id="recoverySubmitBtn">Verify
+                                Account</button>
+                            <p class="auth-switch-copy">
+                                Remembered your password?
+                                <button type="button" class="auth-switch-link"
+                                    onclick="switchAuthMode('signin')">Back to Sign In</button>
                             </p>
                         </form>
 
@@ -116,14 +170,22 @@
                                     </div>
 
                                     <div class="form-group">
-                                        <label for="regDays">Cycle Days</label>
+                                        <label for="regCycleStart">Cycle Start Date (Payday)</label>
+                                        <div class="input-shell">
+                                            <input type="date" id="regCycleStart" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="regDays">Cycle Schedule</label>
                                         <div class="cycle-control">
                                             <input type="number" id="regDays" value="30" min="1" max="60" required>
-                                            <div class="cycle-presets" role="group" aria-label="Quick cycle days">
-                                                <button type="button" class="cycle-chip" data-days="7" aria-pressed="false">7 Days</button>
-                                                <button type="button" class="cycle-chip" data-days="14" aria-pressed="false">14 Days</button>
-                                                <button type="button" class="cycle-chip active" data-days="30" aria-pressed="true">30
-                                                    Days</button>
+                                            <input type="hidden" id="regCycleMode" value="monthly">
+                                            <div class="cycle-presets" role="group" aria-label="Quick cycle presets">
+                                                <button type="button" class="cycle-chip active" data-mode="monthly" data-days="30" aria-pressed="true">Monthly</button>
+                                                <button type="button" class="cycle-chip" data-mode="fixed" data-days="7" aria-pressed="false">7 Days</button>
+                                                <button type="button" class="cycle-chip" data-mode="fixed" data-days="14" aria-pressed="false">14 Days</button>
+                                                <button type="button" class="cycle-chip" data-mode="fixed" data-days="30" aria-pressed="false">30 Days</button>
                                             </div>
                                         </div>
                                     </div>
@@ -318,12 +380,21 @@
             const allowanceInput = document.getElementById('regAllowance');
             const savingsInput = document.getElementById('regSavings');
             const daysInput = document.getElementById('regDays');
+            const cycleStartInput = document.getElementById('regCycleStart');
+            const cycleModeInput = document.getElementById('regCycleMode');
             const chips = document.querySelectorAll('.cycle-chip');
             const previewCard = document.getElementById('signupLivePreview');
             const dailyEl = document.getElementById('previewDailyLimit');
             const spendableEl = document.getElementById('previewSpendable');
             const piggyEl = document.getElementById('previewPiggy');
             const cycleEl = document.getElementById('previewCycleLabel');
+
+            if (cycleStartInput && !cycleStartInput.value) {
+                const today = new Date();
+                cycleStartInput.value = today.getFullYear() + '-' +
+                    String(today.getMonth() + 1).padStart(2, '0') + '-' +
+                    String(today.getDate()).padStart(2, '0');
+            }
 
             function toNumber(val) {
                 return Number(String(val || '').replace(/\D/g, '')) || 0;
@@ -336,6 +407,7 @@
             function updateLivePreview() {
                 const allowance = toNumber(allowanceInput.value);
                 const savings = toNumber(savingsInput.value);
+                const mode = cycleModeInput ? cycleModeInput.value : 'fixed';
                 const rawDays = Math.floor(Number(daysInput.value) || 0);
                 const days = rawDays > 0 ? rawDays : 0;
 
@@ -346,12 +418,15 @@
                 dailyEl.textContent = toRupiah(dailySafe) + ' / day';
                 spendableEl.textContent = toRupiah(spendable);
                 piggyEl.textContent = toRupiah(piggy);
-                cycleEl.textContent = (days > 0 ? days : 0) + '-day cycle';
+                cycleEl.textContent = mode === 'monthly'
+                    ? 'Monthly cycle'
+                    : (days > 0 ? days : 0) + '-day cycle';
 
                 previewCard.classList.toggle('is-over-target', allowance > 0 && savings > allowance);
 
                 chips.forEach(function (chip) {
-                    const active = Number(chip.dataset.days) === days;
+                    const chipMode = chip.dataset.mode || 'fixed';
+                    const active = chipMode === mode && (mode === 'monthly' || Number(chip.dataset.days) === days);
                     chip.classList.toggle('active', active);
                     chip.setAttribute('aria-pressed', String(active));
                 });
@@ -359,12 +434,18 @@
 
             chips.forEach(function (chip) {
                 chip.addEventListener('click', function () {
+                    if (cycleModeInput) cycleModeInput.value = chip.dataset.mode || 'fixed';
                     daysInput.value = chip.dataset.days;
                     updateLivePreview();
                 });
             });
 
-            [allowanceInput, savingsInput, daysInput].forEach(function (el) {
+            daysInput.addEventListener('input', function () {
+                if (cycleModeInput) cycleModeInput.value = 'fixed';
+                updateLivePreview();
+            });
+
+            [allowanceInput, savingsInput].forEach(function (el) {
                 el.addEventListener('input', updateLivePreview);
             });
 

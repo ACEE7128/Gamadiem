@@ -292,6 +292,7 @@ if (!authenticated) {
   priceFilter.addEventListener("change", renderRestaurants);
   if (searchInput) {
     searchInput.addEventListener("input", renderRestaurants);
+    searchInput.addEventListener("search", renderRestaurants);
   }
 
   foodList.addEventListener("click", function (event) {
@@ -348,7 +349,7 @@ if (!authenticated) {
       localStorage.removeItem("gamadiem_isLoggedIn");
     } catch (error) {
       console.error("Could not clear Gamadiem login status.", error);
-      feedback.textContent = "Status login tidak dapat dihapus. Coba lagi.";
+      feedback.textContent = "Could not clear login session. Please try again.";
       feedback.classList.add("error", "visible");
       window.clearTimeout(feedbackTimer);
       feedbackTimer = window.setTimeout(function () {

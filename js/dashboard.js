@@ -12,6 +12,7 @@ if (!isLoggedIn) {
   let feedbackTimer;
 
   function showFeedback(message, isError) {
+    feedbackEl.classList.remove("has-action");
     feedbackEl.textContent = message;
     feedbackEl.classList.toggle("error", Boolean(isError));
     feedbackEl.classList.add("visible");
@@ -19,6 +20,20 @@ if (!isLoggedIn) {
     feedbackTimer = window.setTimeout(function () {
       feedbackEl.classList.remove("visible");
     }, 3200);
+  }
+
+  function dashT(key, fallback) {
+    if (window.GamadiemI18n && typeof window.GamadiemI18n.t === "function") {
+      return window.GamadiemI18n.t(key, fallback);
+    }
+    return fallback;
+  }
+
+  function dashCatLabel(catName) {
+    if (window.GamadiemI18n && typeof window.GamadiemI18n.translateCategory === "function") {
+      return window.GamadiemI18n.translateCategory(catName);
+    }
+    return catName;
   }
 
   function loadArray(key, fallback, isValidItem) {
@@ -417,6 +432,7 @@ if (!isLoggedIn) {
           updateDateUI();
           renderDayTransactions();
         }
+        buyFormEl.classList.add("is-mobile-expanded");
         itemNameInputEl.value = completed.name;
         priceInputEl.value = completed.amount.toLocaleString("id-ID");
         renderCategoryBudgetNote();
@@ -431,9 +447,20 @@ if (!isLoggedIn) {
       deleteBtn.textContent = "Delete";
       deleteBtn.setAttribute("aria-label", "Delete " + item.name + " from wishlist");
       deleteBtn.addEventListener("click", function () {
+        const snapshot = state.wishlist.slice();
         const removed = removeWishlistItemAt(index);
         if (!removed) return;
-        showFeedback("Removed \"" + removed.name + "\" from wishlist.", false);
+        if (window.GamadiemUI && typeof window.GamadiemUI.showUndoToast === "function") {
+          window.GamadiemUI.showUndoToast("Removed \"" + removed.name + "\" from wishlist.", function () {
+            if (saveArray("wishlist", snapshot)) {
+              state.wishlist = snapshot;
+              renderWishlist();
+              showFeedback("Restored \"" + removed.name + "\".", false);
+            }
+          });
+        } else {
+          showFeedback("Removed \"" + removed.name + "\" from wishlist.", false);
+        }
       });
 
       actions.append(doneBtn, deleteBtn);
@@ -511,12 +538,17 @@ if (!isLoggedIn) {
     }
 
     const activeBtn = buyFormEl ? buyFormEl.querySelector(".cat.active") : null;
-    const categoryLabel = activeBtn ? activeBtn.textContent.trim() : "";
-    const budgetKey = categoryLabel.toLowerCase();
+    const categoryCanonical = activeBtn
+      ? (activeBtn.getAttribute("data-category-value") || activeBtn.textContent.trim())
+      : "";
+    const categoryDisplay = activeBtn ? activeBtn.textContent.trim() : "";
+    const budgetKey = typeof window.GamadiemFinance.categoryKeyFromLabel === "function"
+      ? window.GamadiemFinance.categoryKeyFromLabel(categoryCanonical)
+      : categoryCanonical.toLowerCase();
     const budgets = financialSettings && financialSettings.budgets ? financialSettings.budgets : null;
     const categoryBudget = budgets && Number.isSafeInteger(budgets[budgetKey]) ? budgets[budgetKey] : 0;
 
-    if (!financialSettings || !categoryLabel || categoryBudget <= 0 || typeof window.GamadiemFinance.getCurrentCycleWindow !== "function") {
+    if (!financialSettings || !categoryCanonical || categoryBudget <= 0 || typeof window.GamadiemFinance.getCurrentCycleWindow !== "function") {
       noteEl.classList.add("hidden");
       noteEl.classList.remove("is-over");
       noteEl.textContent = "";
@@ -533,8 +565,11 @@ if (!isLoggedIn) {
 
     let spentInCategory = 0;
     effectiveHistory.forEach(function (tx) {
-      if (!tx || !Number.isSafeInteger(tx.amount) || tx.amount <= 0) return;
-      if ((tx.category || "").trim().toLowerCase() !== budgetKey) return;
+      if (!tx || tx.type === "income" || !Number.isSafeInteger(tx.amount) || tx.amount <= 0) return;
+      const txCatKey = typeof window.GamadiemFinance.categoryKeyFromLabel === "function"
+        ? window.GamadiemFinance.categoryKeyFromLabel(tx.category)
+        : (tx.category || "").trim().toLowerCase();
+      if (txCatKey !== budgetKey) return;
       const txKey = getTransactionDateKey(tx);
       if (txKey >= cycleWindow.cycleStartKey && txKey <= cycleWindow.cycleEndKey) {
         spentInCategory += tx.amount;
@@ -545,8 +580,69 @@ if (!isLoggedIn) {
     noteEl.classList.remove("hidden");
     noteEl.classList.toggle("is-over", remaining < 0);
     noteEl.textContent = remaining >= 0
-      ? categoryLabel + " budget: " + formatRupiah(remaining) + " remaining of " + formatRupiah(categoryBudget) + " this cycle"
-      : categoryLabel + " budget: over by " + formatRupiah(Math.abs(remaining)) + " (" + formatRupiah(spentInCategory) + " of " + formatRupiah(categoryBudget) + " spent this cycle)";
+      ? categoryDisplay + " budget: " + formatRupiah(remaining) + " remaining of " + formatRupiah(categoryBudget) + " this cycle"
+      : categoryDisplay + " budget: over by " + formatRupiah(Math.abs(remaining)) + " (" + formatRupiah(spentInCategory) + " of " + formatRupiah(categoryBudget) + " spent this cycle)";
+  }
+
+  function renderCategoryMeters() {
+    const sectionEl = document.getElementById("categoryMetersSection");
+    const gridEl = document.getElementById("categoryMetersGrid");
+    if (!sectionEl || !gridEl || !financialSettings || typeof window.GamadiemFinance.calculateCategorySpending !== "function") {
+      return;
+    }
+    const items = window.GamadiemFinance.calculateCategorySpending(
+      financialSettings,
+      state.history,
+      parseLocalDateKey(selectedDateKey)
+    ).filter(function (item) { return item.budget > 0; });
+
+    if (items.length === 0) {
+      sectionEl.classList.add("hidden");
+      gridEl.replaceChildren();
+      return;
+    }
+
+    sectionEl.classList.remove("hidden");
+    gridEl.replaceChildren();
+    items.forEach(function (item) {
+      const card = document.createElement("div");
+      card.className = "cat-meter-card";
+
+      const top = document.createElement("div");
+      top.className = "cat-meter-top";
+      const name = document.createElement("span");
+      name.className = "cat-meter-name";
+      name.textContent = dashCatLabel(item.label);
+
+      const badge = document.createElement("span");
+      const statusClass = item.status === "over" ? "is-over" : (item.status === "warn" ? "is-warn" : "is-safe");
+      badge.className = "cat-meter-badge " + statusClass;
+      badge.textContent = item.status === "over"
+        ? "▲ Over"
+        : (item.status === "warn" ? "! " + item.pct + "%" : "✓ " + item.pct + "%");
+      top.append(name, badge);
+
+      const track = document.createElement("div");
+      track.className = "cat-meter-track";
+      track.setAttribute("aria-hidden", "true");
+      const fill = document.createElement("div");
+      fill.className = "cat-meter-fill " + statusClass;
+      fill.style.width = Math.min(100, Math.max(0, item.pct)) + "%";
+      track.appendChild(fill);
+
+      const meta = document.createElement("div");
+      meta.className = "cat-meter-meta";
+      const leftText = document.createElement("span");
+      leftText.textContent = item.remaining >= 0
+        ? formatRupiah(item.remaining) + " left"
+        : "Over " + formatRupiah(Math.abs(item.remaining));
+      const totalText = document.createElement("span");
+      totalText.textContent = "/ " + formatRupiah(item.budget);
+      meta.append(leftText, totalText);
+
+      card.append(top, track, meta);
+      gridEl.appendChild(card);
+    });
   }
 
   function formatFutureBudgetNote(balances, purchaseAmount) {
@@ -688,6 +784,7 @@ if (!isLoggedIn) {
     }
 
     renderWishlist();
+    renderCategoryMeters();
     renderDashboardLunch(balances.safeToSpendToday);
     renderCategoryBudgetNote();
     renderSafeSpendCheck();
@@ -780,8 +877,8 @@ if (!isLoggedIn) {
       buyFormTitleEl.textContent = "What did you buy on " + formatted + "?";
       buySubmitBtnEl.textContent = "Add to " + formatted;
     } else {
-      buyFormTitleEl.textContent = "What did you buy today?";
-      buySubmitBtnEl.textContent = "Add to purchase history";
+      buyFormTitleEl.textContent = dashT("dash.buyTitle", "What did you buy today?");
+      buySubmitBtnEl.textContent = dashT("dash.submitBuy", "Add to purchase history");
     }
     cancelEditBtnEl.classList.toggle("hidden", editingIndex === null);
   }
@@ -789,7 +886,8 @@ if (!isLoggedIn) {
   function setActiveCategory(categoryName) {
     let matched = false;
     catButtons.forEach(function (button) {
-      const isMatch = button.textContent.trim() === categoryName;
+      const canonical = button.getAttribute("data-category-value") || button.textContent.trim();
+      const isMatch = canonical === categoryName || button.textContent.trim() === categoryName;
       if (isMatch) matched = true;
       button.classList.toggle("active", isMatch);
       button.setAttribute("aria-pressed", String(isMatch));
@@ -803,6 +901,7 @@ if (!isLoggedIn) {
 
   function resetBuyFormFields() {
     buyFormEl.reset();
+    buyFormEl.classList.remove("is-mobile-expanded");
     catButtons.forEach(function (button, index) {
       const selected = index === 0;
       button.classList.toggle("active", selected);
@@ -813,6 +912,7 @@ if (!isLoggedIn) {
 
   function cancelEdit(skipReset) {
     editingIndex = null;
+    buyFormEl.classList.remove("is-mobile-expanded");
     if (!skipReset) resetBuyFormFields();
     updateDateUI();
     renderBalances();
@@ -823,6 +923,7 @@ if (!isLoggedIn) {
     const tx = state.history[index];
     if (!tx) return;
     editingIndex = index;
+    buyFormEl.classList.add("is-mobile-expanded");
     itemNameInputEl.value = tx.name;
     priceInputEl.value = tx.amount.toLocaleString("id-ID");
     setActiveCategory(tx.category || "Food");
@@ -836,8 +937,21 @@ if (!isLoggedIn) {
   function deleteTransaction(index) {
     const tx = state.history[index];
     if (!tx) return;
+    const prevHistory = state.history.slice();
+    const prevSettings = financialSettings ? Object.assign({}, financialSettings) : null;
     const updatedHistory = state.history.filter(function (_, idx) { return idx !== index; });
     if (!saveArray("history", updatedHistory)) return;
+
+    if (tx.type === "income" && financialSettings && Number(financialSettings.extraFunds) > 0) {
+      try {
+        const reducedExtra = Math.max(0, (Number(financialSettings.extraFunds) || 0) - tx.amount);
+        financialSettings = window.GamadiemFinance.saveSettings(Object.assign({}, financialSettings, {
+          extraFunds: reducedExtra
+        }));
+      } catch (e) {
+        console.error("Could not adjust extraFunds on income delete:", e);
+      }
+    }
 
     state.history = updatedHistory;
     if (editingIndex === index) {
@@ -849,7 +963,27 @@ if (!isLoggedIn) {
     updateDateUI();
     renderBalances();
     renderDayTransactions();
-    showFeedback("Deleted \"" + tx.name + "\".", false);
+
+    if (window.GamadiemUI && typeof window.GamadiemUI.showUndoToast === "function") {
+      window.GamadiemUI.showUndoToast("Deleted \"" + tx.name + "\".", function () {
+        if (saveArray("history", prevHistory)) {
+          state.history = prevHistory;
+          if (tx.type === "income" && prevSettings) {
+            try {
+              financialSettings = window.GamadiemFinance.saveSettings(prevSettings);
+            } catch (e) {
+              // Ignore restore error
+            }
+          }
+          updateDateUI();
+          renderBalances();
+          renderDayTransactions();
+          showFeedback("Restored \"" + tx.name + "\".", false);
+        }
+      });
+    } else {
+      showFeedback("Deleted \"" + tx.name + "\".", false);
+    }
   }
 
   function renderDayTransactions() {
@@ -857,7 +991,7 @@ if (!isLoggedIn) {
     const todayKey = localDateKey(new Date());
     const selectedDate = parseLocalDateKey(selectedDateKey);
     dayTxTitleEl.textContent = selectedDateKey === todayKey
-      ? "Today's Purchases"
+      ? dashT("dash.todayPurchases", "Today's Purchases")
       : "Purchases on " + formatDisplayDate(selectedDate);
 
     const matching = [];
@@ -865,7 +999,9 @@ if (!isLoggedIn) {
     state.history.forEach(function (tx, index) {
       if (getTransactionDateKey(tx) === selectedDateKey) {
         matching.push({ tx: tx, index: index });
-        dayTotal += tx.amount;
+        if (tx.type !== "income") {
+          dayTotal += tx.amount;
+        }
       }
     });
 
@@ -874,18 +1010,20 @@ if (!isLoggedIn) {
     const query = rawQuery.toLowerCase();
     const visibleEntries = query
       ? matching.filter(function (entry) {
-          const tx = entry.tx;
-          const haystack = (
-            (tx.name || "") + " " +
-            (tx.category || "Other") + " " +
-            (tx.notes || "")
-          ).toLowerCase();
-          return haystack.includes(query);
-        })
+        const tx = entry.tx;
+        const haystack = (
+          (tx.name || "") + " " +
+          (tx.category || "Other") + " " +
+          (tx.notes || "")
+        ).toLowerCase();
+        return haystack.includes(query);
+      })
       : matching;
 
     const visibleTotal = query
-      ? visibleEntries.reduce(function (sum, entry) { return sum + entry.tx.amount; }, 0)
+      ? visibleEntries.reduce(function (sum, entry) {
+        return entry.tx.type === "income" ? sum : sum + entry.tx.amount;
+      }, 0)
       : dayTotal;
     dayTxTotalEl.textContent = formatRupiah(visibleTotal);
 
@@ -901,8 +1039,11 @@ if (!isLoggedIn) {
 
     visibleEntries.forEach(function (entry) {
       const tx = entry.tx;
+      const isIncome = tx.type === "income";
       const row = document.createElement("li");
-      row.className = "day-tx-item" + (editingIndex === entry.index ? " is-editing" : "");
+      row.className = "day-tx-item" +
+        (editingIndex === entry.index ? " is-editing" : "") +
+        (isIncome ? " is-income" : "");
 
       const info = document.createElement("div");
       info.className = "day-tx-info";
@@ -911,23 +1052,15 @@ if (!isLoggedIn) {
       nameEl.textContent = tx.name;
       const metaEl = document.createElement("span");
       metaEl.className = "day-tx-meta";
-      metaEl.textContent = tx.notes ? (tx.category || "Other") + " · " + tx.notes : (tx.category || "Other");
+      const catText = isIncome ? dashT("hist.income", "Income") : dashCatLabel(tx.category || "Other");
+      metaEl.textContent = tx.notes ? catText + " · " + tx.notes : catText;
       info.append(nameEl, metaEl);
 
       const right = document.createElement("div");
       right.className = "day-tx-right";
       const amountEl = document.createElement("span");
-      amountEl.className = "day-tx-amount";
-      amountEl.textContent = formatRupiah(tx.amount);
-
-      const editBtn = document.createElement("button");
-      editBtn.type = "button";
-      editBtn.className = "day-tx-edit-btn";
-      editBtn.textContent = "Edit";
-      editBtn.setAttribute("aria-label", "Edit " + tx.name);
-      editBtn.addEventListener("click", function () {
-        startEditTransaction(entry.index);
-      });
+      amountEl.className = "day-tx-amount" + (isIncome ? " is-income" : "");
+      amountEl.textContent = (isIncome ? "+ " : "") + formatRupiah(tx.amount);
 
       const deleteBtn = document.createElement("button");
       deleteBtn.type = "button";
@@ -938,7 +1071,20 @@ if (!isLoggedIn) {
         deleteTransaction(entry.index);
       });
 
-      right.append(amountEl, editBtn, deleteBtn);
+      if (!isIncome) {
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "day-tx-edit-btn";
+        editBtn.textContent = "Edit";
+        editBtn.setAttribute("aria-label", "Edit " + tx.name);
+        editBtn.addEventListener("click", function () {
+          startEditTransaction(entry.index);
+        });
+        right.append(amountEl, editBtn, deleteBtn);
+      } else {
+        right.append(amountEl, deleteBtn);
+      }
+
       row.append(info, right);
       dayTxListEl.appendChild(row);
     });
@@ -1037,7 +1183,7 @@ if (!isLoggedIn) {
     window.location.assign("index.html");
   });
 
-  const catButtons = document.querySelectorAll(".cat");
+  const catButtons = buyFormEl.querySelectorAll(".cat");
   catButtons.forEach(function (button) {
     button.addEventListener("click", function () {
       catButtons.forEach(function (categoryButton) {
@@ -1150,13 +1296,18 @@ if (!isLoggedIn) {
       createdAt = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), 12, 0, 0).toISOString();
     }
 
+    const activeCatBtn = buyFormEl.querySelector(".cat.active");
+    const canonicalCat = activeCatBtn
+      ? (activeCatBtn.getAttribute("data-category-value") || activeCatBtn.textContent.trim())
+      : "Food";
+
     const transaction = {
       id: existingTx && existingTx.id
         ? existingTx.id
         : Date.now() + "-" + Math.random().toString(36).slice(2, 8),
       name: name,
       amount: amount,
-      category: document.querySelector(".cat.active").textContent.trim(),
+      category: canonicalCat,
       notes: document.getElementById("notes").value.trim(),
       date: selectedDateKey,
       createdAt: createdAt
@@ -1230,6 +1381,9 @@ if (!isLoggedIn) {
         return;
       }
 
+      const extraNoteEl = document.getElementById("extraFundsNote");
+      const sourceNote = extraNoteEl ? extraNoteEl.value.trim() : "";
+
       const activeCycle = finance.getCurrentCycleWindow(currentSettings, new Date());
       const matchesActiveCycle = currentSettings.extraFundsCycleStart === activeCycle.cycleStartKey;
       const nextExtraFunds = (matchesActiveCycle ? (Number(currentSettings.extraFunds) || 0) : 0) + extraAmount;
@@ -1240,6 +1394,21 @@ if (!isLoggedIn) {
 
       try {
         financialSettings = finance.saveSettings(nextSettings);
+        const now = new Date();
+        const incomeTx = {
+          id: String(now.getTime()) + "-inc-" + Math.random().toString(36).slice(2, 7),
+          type: "income",
+          name: sourceNote || "Extra Funds Top-Up",
+          amount: extraAmount,
+          category: "Income",
+          notes: sourceNote ? "Cycle top-up" : "Added to active cycle allowance",
+          date: localDateKey(now),
+          createdAt: now.toISOString()
+        };
+        const nextHistory = [incomeTx].concat(state.history);
+        if (saveArray("history", nextHistory)) {
+          state.history = nextHistory;
+        }
       } catch (err) {
         console.error("Could not save extra funds to settings.", err);
         showFeedback("Could not save extra funds.", true);
@@ -1248,8 +1417,9 @@ if (!isLoggedIn) {
 
       addFundsFormEl.reset();
       renderBalances();
+      renderDayTransactions();
       renderSafeSpendCheck();
-      showFeedback("Added " + formatRupiah(extraAmount) + " to this cycle's Spendable Balance.", false);
+      showFeedback("Added + " + formatRupiah(extraAmount) + " to Spendable Balance & History.", false);
     });
   }
 
@@ -1264,11 +1434,96 @@ if (!isLoggedIn) {
     searchInputEl.addEventListener("search", handleDashboardSearch);
   }
 
+  // Mobile 1-Tap Quick-Log Strip + Global Quick-Log Sheet Sync + URL Prefill
+  document.querySelectorAll("[data-quick-log]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const parts = (btn.getAttribute("data-quick-log") || "").split("|");
+      const category = parts[0] || "Food";
+      const amount = Number(parts[1]) || 15000;
+      const name = parts[2] || "Quick Expense";
+      const balances = getCurrentBalances();
+      if (!financialSettings || amount > balances.spendableBalance) {
+        if (window.GamadiemUI && typeof window.GamadiemUI.openQuickLogSheet === "function") {
+          window.GamadiemUI.openQuickLogSheet({ name: name, amount: amount, category: category });
+        }
+        return;
+      }
+      const now = new Date();
+      const tx = {
+        id: String(now.getTime()) + "-q-" + Math.random().toString(36).slice(2, 7),
+        name: name,
+        amount: amount,
+        category: category,
+        notes: "1-tap quick log",
+        date: selectedDateKey,
+        createdAt: now.toISOString()
+      };
+      const prevHistory = state.history.slice();
+      const nextHistory = [tx].concat(state.history);
+      if (!saveArray("history", nextHistory)) return;
+      state.history = nextHistory;
+      renderBalances();
+      renderDayTransactions();
+      if (window.GamadiemUI && typeof window.GamadiemUI.showUndoToast === "function") {
+        window.GamadiemUI.showUndoToast("Logged \"" + name + "\" (" + formatRupiah(amount) + ").", function () {
+          if (saveArray("history", prevHistory)) {
+            state.history = prevHistory;
+            renderBalances();
+            renderDayTransactions();
+          }
+        });
+      }
+    });
+  });
+
+  const mobileOpenQlBtn = document.getElementById("mobileOpenQuickLogBtn");
+  if (mobileOpenQlBtn) {
+    mobileOpenQlBtn.addEventListener("click", function () {
+      if (window.GamadiemUI && typeof window.GamadiemUI.openQuickLogSheet === "function") {
+        window.GamadiemUI.openQuickLogSheet();
+      }
+    });
+  }
+
+  window.addEventListener("gamadiem-tx-added", function () {
+    try {
+      state.history = window.GamadiemFinance.readHistory();
+      renderBalances();
+      renderDayTransactions();
+    } catch (e) {
+      console.error("Could not refresh dashboard after quick-log:", e);
+    }
+  });
+
+  window.addEventListener("gamadiem-lang-change", function () {
+    updateDateUI();
+    renderBalances();
+    renderDayTransactions();
+  });
+
   renderWishlist();
   updateDateUI();
   const initialBalances = renderBalances();
   checkCycleRollover(initialBalances);
   renderDayTransactions();
+
+  // Support prefill query parameters (e.g. ?logItem=Bakmi+Johar&logPrice=18000&logCategory=Food)
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const logItem = params.get("logItem");
+    if (logItem) {
+      const logPrice = Number(params.get("logPrice")) || 0;
+      const logCategory = params.get("logCategory") || "Food";
+      buyFormEl.classList.add("is-mobile-expanded");
+      itemNameInputEl.value = logItem;
+      if (logPrice > 0) priceInputEl.value = logPrice.toLocaleString("id-ID");
+      setActiveCategory(logCategory);
+      renderSafeSpendCheck();
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  } catch (e) {
+    // Ignore URL parse errors
+  }
   function refreshDashboardFromRtdb(remote) {
     const finance = window.GamadiemFinance;
     const normalizeList = finance && typeof finance.normalizeRtdbList === "function"

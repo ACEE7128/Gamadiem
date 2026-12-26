@@ -447,6 +447,101 @@ html[data-theme="dark"] .budget-progress-track {
   background: rgba(9, 10, 13, 0.55);
 }
 
+/* ---------- Appearance & Language actions ---------- */
+.settings-appearance-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings-appearance-row .settings-appearance-actions span {
+  font-size: inherit;
+  color: inherit;
+}
+
+.settings-appearance-row .settings-lang-btn .lang-opt {
+  color: var(--ink-500);
+}
+
+.settings-appearance-row .settings-lang-btn .lang-opt.is-active {
+  color: var(--forest-800);
+  font-weight: 800;
+}
+
+.settings-appearance-row .settings-lang-btn .lang-sep {
+  opacity: 0.45;
+  color: var(--ink-500);
+}
+
+html[data-theme="dark"] .settings-appearance-row .settings-lang-btn .lang-opt.is-active {
+  color: #F0CC88;
+}
+
+/* ---------- Collapsible groups (mobile only) ---------- */
+.settings-group-toggle {
+  display: none;
+}
+
+.settings-group+.settings-group .settings-subsection {
+  margin-top: 24px;
+}
+
+@media (max-width: 860px) {
+  .settings-group {
+    margin-top: 12px;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    background: var(--bg-input);
+    overflow: hidden;
+  }
+
+  .settings-group-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 16px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-900);
+    font-size: 0.94rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .settings-group-toggle svg {
+    flex-shrink: 0;
+    color: var(--forest-800);
+    transition: transform 0.2s var(--ease-out);
+  }
+
+  .settings-group.is-collapsed .settings-group-toggle svg {
+    transform: rotate(-90deg);
+  }
+
+  .settings-group-body {
+    padding: 0 16px 16px;
+  }
+
+  .settings-group.is-collapsed .settings-group-body {
+    display: none;
+  }
+
+  .settings-group .settings-subsection,
+  .settings-group .settings-appearance-row {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .settings-group .settings-subsection-head {
+    display: none;
+  }
+}
+
 @media (max-width: 680px) {
   .settings-panel {
     padding: 20px 18px;

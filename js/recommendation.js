@@ -22,8 +22,7 @@ if (!authenticated) {
       description: "Home-style Indonesian meals • Kaliurang area",
       location: "Jl. Kaliurang / Sekip, near Universitas Gadjah Mada, Yogyakarta",
       lat: -7.7646,
-      lng: 110.3788,
-      emoji: "🍛"
+      lng: 110.3788
     },
     {
       id: "soto-pak-marto",
@@ -36,8 +35,7 @@ if (!authenticated) {
       description: "Soto ayam and warm rice • Agro area",
       location: "Jl. Agro, Universitas Gadjah Mada, Yogyakarta",
       lat: -7.7686,
-      lng: 110.3812,
-      emoji: "🍲"
+      lng: 110.3812
     },
     {
       id: "Noted-Coffee",
@@ -50,8 +48,7 @@ if (!authenticated) {
       description: "Coffee and light bites • Bulaksumur",
       location: "Fisipol UGM, Jl. Sosio Yustisia, Bulaksumur, Yogyakarta",
       lat: -7.7693,
-      lng: 110.3795,
-      emoji: "☕"
+      lng: 110.3795
     },
     {
       id: "bakmi-johar",
@@ -64,8 +61,7 @@ if (!authenticated) {
       description: "Noodle dishes • near campus",
       location: "Sekip Utara, Universitas Gadjah Mada, Yogyakarta",
       lat: -7.7682,
-      lng: 110.3789,
-      emoji: "🍜"
+      lng: 110.3789
     },
     {
       id: "kantin-biogeo",
@@ -78,8 +74,7 @@ if (!authenticated) {
       description: "Student lunch options • BioGeo / FMIPA UGM",
       location: "Sekip Utara (Biologi–Geografi UGM), Yogyakarta",
       lat: -7.7668,
-      lng: 110.3776,
-      emoji: "🍱"
+      lng: 110.3776
     },
     {
       id: "pogung-food-stalls",
@@ -92,8 +87,7 @@ if (!authenticated) {
       description: "Budget-friendly rice meals • Pogung",
       location: "Jl. Pogung Baru, Sinduadi, near UGM, Yogyakarta",
       lat: -7.7632,
-      lng: 110.3752,
-      emoji: "🍚"
+      lng: 110.3752
     },
     {
       id: "karangmalang-angkringan",
@@ -106,8 +100,7 @@ if (!authenticated) {
       description: "Satay, rice packets and snacks • Karangmalang",
       location: "Karangmalang, Caturtunggal, Depok, Sleman",
       lat: -7.7720,
-      lng: 110.3866,
-      emoji: "🍢"
+      lng: 110.3866
     },
     {
       id: "klebengan-stalls",
@@ -120,8 +113,7 @@ if (!authenticated) {
       description: "Quick bites and student meals • Klebengan",
       location: "Area GOR Klebengan, Jl. Agro, Caturtunggal, Sleman",
       lat: -7.7667,
-      lng: 110.3865,
-      emoji: "🥟"
+      lng: 110.3865
     }
   ];
 
@@ -134,9 +126,76 @@ if (!authenticated) {
   const categoryButtons = document.querySelectorAll(".filter-chip");
   let activeCategory = "All";
   let selectedRestaurantId = null;
+  let fitsTodayOnly = false;
+  let favoritesOnly = false;
+  const fitsTodayBtn = document.getElementById("fitsTodayFilterBtn");
+  const favoritesBtn = document.getElementById("favoritesFilterBtn");
+
+  function foodT(key, fallback) {
+    if (window.GamadiemI18n && typeof window.GamadiemI18n.t === "function") {
+      return window.GamadiemI18n.t(key, fallback);
+    }
+    return fallback;
+  }
+
+  const FOOD_CAT_KEYS = {
+    "Rice Meals": "food.riceMeals",
+    "Noodles": "food.noodles",
+    "Snacks": "food.snacks",
+    "Drinks": "food.drinks"
+  };
+
+  function foodCatLabel(category) {
+    return FOOD_CAT_KEYS[category] ? foodT(FOOD_CAT_KEYS[category], category) : category;
+  }
 
   function formatRupiah(amount) {
-    return "Rp " + amount.toLocaleString("id-ID");
+    return "Rp " + Number(amount || 0).toLocaleString("id-ID");
+  }
+
+  function readCustomSpotsSafe() {
+    try {
+      return window.GamadiemFinance.readCustomSpots();
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function customSpotId(spot, idx) {
+    return spot.id || ("custom-" + idx);
+  }
+
+  function getAllSpots() {
+    const custom = readCustomSpotsSafe().map(function (spot, idx) {
+      return {
+        id: customSpotId(spot, idx),
+        name: spot.name,
+        category: FOOD_CAT_KEYS[spot.category] ? spot.category : "Rice Meals",
+        rating: "",
+        minPrice: Number(spot.minPrice) || 0,
+        maxPrice: Number(spot.maxPrice) || 0,
+        distance: spot.area || "Saved spot",
+        description: spot.area ? "Your saved favorite • " + spot.area : "Your saved favorite spot",
+        location: spot.location || spot.name,
+        mapQuery: spot.location || spot.name,
+        custom: true
+      };
+    });
+    return custom.concat(restaurants);
+  }
+
+  function findSpot(id) {
+    return getAllSpots().find(function (spot) { return spot.id === id; });
+  }
+
+  function getSafeToday() {
+    try {
+      const s = window.GamadiemFinance.loadSettings();
+      if (!s) return 0;
+      return window.GamadiemFinance.calculateBalances(s, window.GamadiemFinance.readHistory(), new Date()).safeToSpendToday;
+    } catch (e) {
+      return 0;
+    }
   }
 
   function updateMap(restaurant) {
@@ -148,10 +207,13 @@ if (!authenticated) {
       return;
     }
 
-    const coords = restaurant.lat + "," + restaurant.lng;
-    mapFrame.src = "https://maps.google.com/maps?q=" + coords + "&ll=" + coords + "&t=&z=17&ie=UTF8&iwloc=&output=embed";
+    const query = typeof restaurant.lat === "number" && typeof restaurant.lng === "number"
+      ? restaurant.lat + "," + restaurant.lng
+      : String(restaurant.mapQuery || restaurant.location || restaurant.name);
+    const encoded = encodeURIComponent(query);
+    mapFrame.src = "https://maps.google.com/maps?q=" + encoded + "&t=&z=17&ie=UTF8&iwloc=&output=embed";
     mapPlaceLabel.textContent = restaurant.name + " • " + restaurant.location;
-    openInMaps.href = "https://www.google.com/maps/dir/?api=1&destination=" + coords;
+    openInMaps.href = "https://www.google.com/maps/dir/?api=1&destination=" + encoded;
   }
 
   function selectRestaurant(restaurant) {
@@ -177,7 +239,7 @@ if (!authenticated) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16v1.5a6.5 6.5 0 0 1-6.5 6.5h-3A6.5 6.5 0 0 1 4 13.5V12Z"/><path d="M6.5 12c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M9 21.5h6"/></svg>';
   }
 
-  function createRestaurantCard(restaurant) {
+  function createRestaurantCard(restaurant, safeToday) {
     const card = document.createElement("article");
     card.className = "food-card";
     card.dataset.restaurantId = restaurant.id;
@@ -200,14 +262,29 @@ if (!authenticated) {
     const meta = document.createElement("p");
     meta.className = "food-meta";
     const category = document.createElement("span");
-    category.textContent = restaurant.category;
-    const separator = document.createElement("span");
-    separator.setAttribute("aria-hidden", "true");
-    separator.textContent = "•";
-    const rating = document.createElement("span");
-    rating.className = "rating";
-    rating.textContent = restaurant.rating + " / 5";
-    meta.append(category, separator, rating);
+    category.textContent = foodCatLabel(restaurant.category);
+    meta.appendChild(category);
+    if (restaurant.rating) {
+      const separator = document.createElement("span");
+      separator.setAttribute("aria-hidden", "true");
+      separator.textContent = "•";
+      const rating = document.createElement("span");
+      rating.className = "rating";
+      rating.textContent = restaurant.rating + " / 5";
+      meta.append(separator, rating);
+    }
+    if (restaurant.custom) {
+      const fav = document.createElement("span");
+      fav.className = "food-badge is-fav";
+      fav.textContent = foodT("food.myFavBadge", "★ Favorite");
+      meta.appendChild(fav);
+    }
+    if (safeToday > 0 && restaurant.minPrice <= safeToday) {
+      const fit = document.createElement("span");
+      fit.className = "food-badge is-fit";
+      fit.textContent = foodT("food.fitsTodayBadge", "✓ Fits today");
+      meta.appendChild(fit);
+    }
 
     const price = document.createElement("p");
     price.className = "food-price";
@@ -216,7 +293,26 @@ if (!authenticated) {
     const description = document.createElement("p");
     description.className = "food-description";
     description.textContent = restaurant.description;
-    copy.append(title, meta, price, description);
+
+    const actions = document.createElement("div");
+    actions.className = "food-actions";
+    const logBtn = document.createElement("button");
+    logBtn.type = "button";
+    logBtn.className = "food-log-btn";
+    logBtn.dataset.action = "log";
+    logBtn.textContent = foodT("food.logMealBtn", "+ Log Meal");
+    logBtn.setAttribute("aria-label", "Log a meal at " + restaurant.name);
+    actions.appendChild(logBtn);
+    if (restaurant.custom) {
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "food-delete-btn";
+      delBtn.dataset.action = "delete";
+      delBtn.textContent = "Remove";
+      delBtn.setAttribute("aria-label", "Remove " + restaurant.name + " from favorites");
+      actions.appendChild(delBtn);
+    }
+    copy.append(title, meta, price, description, actions);
 
     const distance = document.createElement("span");
     distance.className = "food-distance";
@@ -236,9 +332,14 @@ if (!authenticated) {
   function renderRestaurants() {
     const maxPrice = Number(priceFilter.value);
     const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
-    const filteredRestaurants = restaurants.filter(function (restaurant) {
+    const safeToday = getSafeToday();
+    const filteredRestaurants = getAllSpots().filter(function (restaurant) {
       const matchesCategory = activeCategory === "All" || restaurant.category === activeCategory;
-      if (!matchesCategory || restaurant.maxPrice > maxPrice) return false;
+      if (!matchesCategory) return false;
+      // Saved favorites stay visible regardless of the price ceiling.
+      if (!restaurant.custom && restaurant.maxPrice > maxPrice) return false;
+      if (fitsTodayOnly && !(safeToday > 0 && restaurant.minPrice <= safeToday)) return false;
+      if (favoritesOnly && !restaurant.custom) return false;
       if (!query) return true;
       return [
         restaurant.name,
@@ -258,20 +359,149 @@ if (!authenticated) {
     if (filteredRestaurants.length === 0) {
       const emptyState = document.createElement("p");
       emptyState.className = "no-recommendations";
-      emptyState.textContent = "No recommendations match these filters.";
+      emptyState.textContent = favoritesOnly
+        ? "No favorite spots yet — tap \"+ Add Favorite Spot\" to save one."
+        : (fitsTodayOnly ? "No spots fit today's remaining budget." : "No recommendations match these filters.");
       foodList.appendChild(emptyState);
       return;
     }
 
     filteredRestaurants.forEach(function (restaurant) {
-      foodList.appendChild(createRestaurantCard(restaurant));
+      foodList.appendChild(createRestaurantCard(restaurant, safeToday));
     });
 
     if (selectedRestaurantId) {
-      selectRestaurant(restaurants.find(function (restaurant) {
-        return restaurant.id === selectedRestaurantId;
-      }));
+      selectRestaurant(findSpot(selectedRestaurantId));
     }
+  }
+
+  function logMeal(spot) {
+    const amount = Math.round((spot.minPrice + spot.maxPrice) / 2000) * 1000;
+    if (window.GamadiemUI && typeof window.GamadiemUI.openQuickLogSheet === "function") {
+      window.GamadiemUI.openQuickLogSheet({ name: spot.name, amount: amount, category: "Food", notes: spot.location });
+    } else {
+      window.location.assign("dashboard.html?logItem=" + encodeURIComponent(spot.name) + "&logPrice=" + amount + "&logCategory=Food");
+    }
+  }
+
+  function deleteCustomSpot(spot) {
+    const previous = readCustomSpotsSafe();
+    const next = previous.filter(function (item, idx) { return customSpotId(item, idx) !== spot.id; });
+    window.GamadiemFinance.saveCustomSpots(next);
+    if (selectedRestaurantId === spot.id) selectRestaurant(null);
+    renderRestaurants();
+    if (window.GamadiemUI && typeof window.GamadiemUI.showUndoToast === "function") {
+      window.GamadiemUI.showUndoToast("Removed \"" + spot.name + "\" from favorites.", function () {
+        window.GamadiemFinance.saveCustomSpots(previous);
+        renderRestaurants();
+      });
+    }
+  }
+
+  function toggleSmartChip(button, nextValue) {
+    button.setAttribute("aria-pressed", String(nextValue));
+    renderRestaurants();
+  }
+
+  if (fitsTodayBtn) {
+    fitsTodayBtn.addEventListener("click", function () {
+      fitsTodayOnly = !fitsTodayOnly;
+      toggleSmartChip(fitsTodayBtn, fitsTodayOnly);
+    });
+  }
+  if (favoritesBtn) {
+    favoritesBtn.addEventListener("click", function () {
+      favoritesOnly = !favoritesOnly;
+      toggleSmartChip(favoritesBtn, favoritesOnly);
+    });
+  }
+
+  const mapExpandBtn = document.getElementById("mapExpandBtn");
+  if (mapExpandBtn) {
+    mapExpandBtn.addEventListener("click", function () {
+      const panel = mapExpandBtn.closest(".map-panel");
+      const expanded = panel.classList.toggle("is-expanded");
+      mapExpandBtn.setAttribute("aria-expanded", String(expanded));
+      mapExpandBtn.textContent = expanded ? "Collapse Map" : "Expand Map";
+    });
+  }
+
+  // Add Favorite Spot modal
+  const addSpotModal = document.getElementById("addSpotModal");
+  const addSpotForm = document.getElementById("addSpotForm");
+  const openAddSpotBtn = document.getElementById("openAddSpotModalBtn");
+  const spotMinInput = document.getElementById("spotMin");
+  const spotMaxInput = document.getElementById("spotMax");
+  let addSpotTrigger = null;
+
+  if (spotMinInput) window.GamadiemFinance.attachThousandsFormatter(spotMinInput);
+  if (spotMaxInput) window.GamadiemFinance.attachThousandsFormatter(spotMaxInput);
+
+  function openAddSpotModal() {
+    addSpotTrigger = document.activeElement;
+    addSpotForm.reset();
+    addSpotModal.classList.remove("hidden");
+    addSpotModal.setAttribute("aria-hidden", "false");
+    document.getElementById("spotName").focus();
+  }
+
+  function closeAddSpotModal() {
+    addSpotModal.classList.add("hidden");
+    addSpotModal.setAttribute("aria-hidden", "true");
+    if (addSpotTrigger && typeof addSpotTrigger.focus === "function") addSpotTrigger.focus();
+  }
+
+  if (addSpotModal && addSpotForm && openAddSpotBtn) {
+    openAddSpotBtn.addEventListener("click", openAddSpotModal);
+    document.getElementById("cancelAddSpot").addEventListener("click", closeAddSpotModal);
+    addSpotModal.addEventListener("click", function (event) {
+      if (event.target === addSpotModal) closeAddSpotModal();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !addSpotModal.classList.contains("hidden")) closeAddSpotModal();
+    });
+    addSpotForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const name = document.getElementById("spotName").value.trim();
+      const minPrice = window.GamadiemFinance.parseMoneyInput(spotMinInput.value);
+      const maxRaw = window.GamadiemFinance.parseMoneyInput(spotMaxInput.value);
+      const maxPrice = Number.isSafeInteger(maxRaw) ? maxRaw : minPrice;
+      if (!name || !Number.isSafeInteger(minPrice) || minPrice <= 0 || maxPrice < minPrice) {
+        showSpotFeedback("Please enter a name and a valid price range (max ≥ min).", true);
+        return;
+      }
+      const spot = {
+        id: "spot-" + Date.now(),
+        name: name,
+        category: document.getElementById("spotCategory").value,
+        minPrice: minPrice,
+        maxPrice: maxPrice,
+        area: document.getElementById("spotArea").value.trim(),
+        location: document.getElementById("spotLocation").value.trim() || (name + " near UGM Yogyakarta"),
+        custom: true
+      };
+      window.GamadiemFinance.saveCustomSpots(readCustomSpotsSafe().concat(spot));
+      closeAddSpotModal();
+      renderRestaurants();
+      selectRestaurant(findSpot(spot.id));
+      showSpotFeedback("Saved \"" + name + "\" to your favorites.", false);
+    });
+  }
+
+  function showSpotFeedback(message, isError) {
+    if (window.GamadiemUI && typeof window.GamadiemUI.showToast === "function") {
+      window.GamadiemUI.showToast(message, isError);
+    }
+  }
+
+  window.addEventListener("gamadiem-tx-added", renderRestaurants);
+  window.addEventListener("gamadiem-lang-change", renderRestaurants);
+  if (window.GamadiemFinance && typeof window.GamadiemFinance.onFirebaseReady === "function") {
+    window.GamadiemFinance.onFirebaseReady(function () {
+      if (typeof window.GamadiemFinance.listenUserFromRtdb === "function") {
+        window.GamadiemFinance.listenUserFromRtdb(renderRestaurants);
+      }
+    });
   }
 
   categoryButtons.forEach(function (button) {
@@ -295,18 +525,21 @@ if (!authenticated) {
   foodList.addEventListener("click", function (event) {
     const card = event.target.closest(".food-card");
     if (!card || !foodList.contains(card)) return;
-    const restaurant = restaurants.find(function (item) {
-      return item.id === card.dataset.restaurantId;
-    });
-    if (restaurant) selectRestaurant(restaurant);
+    const restaurant = findSpot(card.dataset.restaurantId);
+    if (!restaurant) return;
+    const actionBtn = event.target.closest("[data-action]");
+    if (actionBtn) {
+      if (actionBtn.dataset.action === "log") logMeal(restaurant);
+      else if (actionBtn.dataset.action === "delete") deleteCustomSpot(restaurant);
+      return;
+    }
+    selectRestaurant(restaurant);
   });
 
   foodList.addEventListener("keydown", function (event) {
     if ((event.key !== "Enter" && event.key !== " ") || !event.target.matches(".food-card")) return;
     event.preventDefault();
-    const restaurant = restaurants.find(function (item) {
-      return item.id === event.target.dataset.restaurantId;
-    });
+    const restaurant = findSpot(event.target.dataset.restaurantId);
     if (restaurant) selectRestaurant(restaurant);
   });
 

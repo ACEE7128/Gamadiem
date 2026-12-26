@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/recommendation.css">
   <link rel="stylesheet" href="css/dark-theme.css">
+  <script src="js/i18n.js"></script>
   <script src="js/theme.js"></script>
   <script type="module" async src="js/firebase-config.js"></script>
 </head>
@@ -38,7 +39,7 @@
             <path d="M9.5 20.5v-6h5v6" />
           </svg>
         </span>
-        <span class="nav-label">Home</span>
+        <span class="nav-label" data-i18n="nav.home">Home</span>
       </a>
       <a class="nav-item" href="history.html">
         <span class="nav-icon" aria-hidden="true">
@@ -46,7 +47,7 @@
             <path d="M4 19h16M7 15v-4M12 15V7M17 15v-6" />
           </svg>
         </span>
-        <span class="nav-label">History</span>
+        <span class="nav-label" data-i18n="nav.history">History</span>
       </a>
       <a class="nav-item recommendation active" href="recommendation.html" aria-current="page">
         <span class="nav-icon" aria-hidden="true">
@@ -55,7 +56,7 @@
             <path d="M9 7c0-1 1-1.3 1-2.5M14 7c0-1 1-1.3 1-2.5" />
           </svg>
         </span>
-        <span class="nav-label">Food</span>
+        <span class="nav-label" data-i18n="nav.food">Food</span>
       </a>
       <a class="nav-item" href="settings.html">
         <span class="nav-icon" aria-hidden="true">
@@ -64,7 +65,7 @@
             <path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z" />
           </svg>
         </span>
-        <span class="nav-label">Settings</span>
+        <span class="nav-label" data-i18n="nav.settings">Settings</span>
       </a>
     </nav>
 
@@ -87,7 +88,7 @@
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" />
         </svg>
-        <input id="searchInput" type="search" placeholder="Search campus spots..." aria-label="Search">
+        <input id="searchInput" type="search" data-i18n-placeholder="search.food" placeholder="Search UGM or favorite spots..." aria-label="Search">
       </label>
       <div class="topbar-right">
         <div class="profile-menu">
@@ -95,7 +96,7 @@
             <span class="topbar-avatar" data-user-initial aria-hidden="true"></span>
             <span class="topbar-user-meta">
               <span class="topbar-user-name" data-user-name>Student</span>
-              <span class="topbar-user-role">UGM Student</span>
+              <span class="topbar-user-role" data-user-role>UGM Student</span>
             </span>
             <svg class="profile-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="m6 9 6 6 6-6" />
@@ -104,14 +105,14 @@
           <div class="profile-dropdown hidden" role="menu" aria-label="Profile menu">
             <div class="profile-dropdown-header">
               <strong data-user-name>Student</strong>
-              <span>UGM Student</span>
+              <span data-user-role>UGM Student</span>
             </div>
             <a class="profile-menu-item" href="settings.html" role="menuitem">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="3" />
                 <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
               </svg>
-              <span>Account &amp; Budgets</span>
+              <span data-i18n="topbar.accountBudgets">Account &amp; Budgets</span>
             </a>
             <button type="button" class="profile-menu-item" data-theme-toggle="true" role="menuitem">
               <span class="theme-toggle-icon" aria-hidden="true"></span>
@@ -122,7 +123,7 @@
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
               </svg>
-              <span>Log out</span>
+              <span data-i18n="topbar.logout">Log out</span>
             </a>
           </div>
         </div>
@@ -132,10 +133,11 @@
     <main class="content recommendation-content">
       <header class="recommendation-heading">
         <div>
-          <span class="eyebrow">UGM Campus Guide</span>
-          <h1>A little lunch break</h1>
-          <p>Affordable, student-friendly food within walking distance of campus.</p>
+          <span class="eyebrow" data-i18n="food.eyebrow">UGM Campus Guide &amp; Favorites</span>
+          <h1 data-i18n="food.title">A little lunch break</h1>
+          <p data-i18n="food.sub">Affordable, student-friendly food around UGM plus spots you save yourself.</p>
         </div>
+        <button type="button" class="add-spot-btn" id="openAddSpotModalBtn" data-i18n="food.addSpotBtn">+ Add Favorite Spot</button>
         <span class="heading-doodle-row" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 11h16v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-2Z" />
@@ -147,11 +149,15 @@
 
       <div class="recommendation-filters">
         <div class="category-filters" role="group" aria-label="Filter by food category">
-          <button type="button" class="filter-chip active" data-category="All" aria-pressed="true">All</button>
-          <button type="button" class="filter-chip" data-category="Rice Meals" aria-pressed="false">Rice Meals</button>
-          <button type="button" class="filter-chip" data-category="Noodles" aria-pressed="false">Noodles</button>
-          <button type="button" class="filter-chip" data-category="Snacks" aria-pressed="false">Snacks</button>
-          <button type="button" class="filter-chip" data-category="Drinks" aria-pressed="false">Drinks</button>
+          <button type="button" class="filter-chip active" data-category="All" aria-pressed="true" data-i18n="food.allSpots">All</button>
+          <button type="button" class="filter-chip" data-category="Rice Meals" aria-pressed="false" data-i18n="food.riceMeals">Rice Meals</button>
+          <button type="button" class="filter-chip" data-category="Noodles" aria-pressed="false" data-i18n="food.noodles">Noodles</button>
+          <button type="button" class="filter-chip" data-category="Snacks" aria-pressed="false" data-i18n="food.snacks">Snacks</button>
+          <button type="button" class="filter-chip" data-category="Drinks" aria-pressed="false" data-i18n="food.drinks">Drinks</button>
+        </div>
+        <div class="smart-filters" role="group" aria-label="Smart filters">
+          <button type="button" class="smart-chip" id="fitsTodayFilterBtn" aria-pressed="false" data-i18n="food.fitsTodayChip">✓ Fits Today's Budget</button>
+          <button type="button" class="smart-chip" id="favoritesFilterBtn" aria-pressed="false" data-i18n="food.myFavoritesChip">★ My Favorites</button>
         </div>
         <label class="price-filter">
           <span class="visually-hidden">Maximum price</span>
@@ -179,8 +185,9 @@
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z" />
               <circle cx="12" cy="10" r="3" />
             </svg>
-            MAP · UGM AREA
+            <span data-i18n="food.mapHeading">MAP · UGM AREA &amp; FAVORITES</span>
           </h2>
+          <button type="button" class="map-expand-btn" id="mapExpandBtn" aria-expanded="false">Expand Map</button>
           <iframe id="mapFrame" title="Map of Universitas Gadjah Mada, Yogyakarta"
             src="about:blank"
             data-default-src="https://maps.google.com/maps?q=-7.771385,110.3775&t=&z=15&ie=UTF8&iwloc=&output=embed"
@@ -190,9 +197,9 @@
           <a class="open-map-link" id="openInMaps"
             href="https://www.google.com/maps/dir/?api=1&amp;destination=-7.771385,110.3775"
             target="_blank" rel="noopener noreferrer">
-            Open in Google Maps
+            <span data-i18n="food.openMaps">Open in Google Maps</span>
           </a>
-          <p class="map-hint">Select a food spot to view it on the map.</p>
+          <p class="map-hint" data-i18n="food.mapHint">Select a food spot to view it on the map.</p>
         </aside>
       </div>
       <p class="recommendation-note">Prices and walking distances are estimates and may change.</p>
@@ -200,6 +207,46 @@
   </div>
 
   <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+  <div class="logout-modal hidden" id="addSpotModal" aria-hidden="true">
+    <section class="logout-dialog spot-dialog" role="dialog" aria-modal="true" aria-labelledby="addSpotTitle">
+      <h2 id="addSpotTitle" data-i18n="food.modalTitle">Add Favorite Food Spot</h2>
+      <form id="addSpotForm" class="spot-form" novalidate>
+        <div class="spot-field spot-field-full">
+          <label for="spotName" data-i18n="food.spotNameLabel">Spot / Restaurant Name</label>
+          <input id="spotName" type="text" maxlength="80" placeholder="e.g., SGPC Bu Wiryo" required>
+        </div>
+        <div class="spot-field spot-field-full">
+          <label for="spotCategory" data-i18n="food.spotCategoryLabel">Category</label>
+          <select id="spotCategory">
+            <option value="Rice Meals">Rice Meals</option>
+            <option value="Noodles">Noodles</option>
+            <option value="Snacks">Snacks</option>
+            <option value="Drinks">Drinks</option>
+          </select>
+        </div>
+        <div class="spot-field">
+          <label for="spotMin" data-i18n="food.spotMinLabel">Min Price (Rp)</label>
+          <input id="spotMin" type="text" inputmode="numeric" placeholder="12.000" required>
+        </div>
+        <div class="spot-field">
+          <label for="spotMax" data-i18n="food.spotMaxLabel">Max Price (Rp)</label>
+          <input id="spotMax" type="text" inputmode="numeric" placeholder="20.000" required>
+        </div>
+        <div class="spot-field spot-field-full">
+          <label for="spotArea" data-i18n="food.spotAreaLabel">Area / Walking Distance</label>
+          <input id="spotArea" type="text" maxlength="60" placeholder="e.g., Pogung · 600 m walk">
+        </div>
+        <div class="spot-field spot-field-full">
+          <label for="spotLocation" data-i18n="food.spotLocationLabel">Google Maps Address or Coordinates</label>
+          <input id="spotLocation" type="text" maxlength="140" placeholder="e.g., -7.7669,110.3834 or Jl. Kaliurang Km 5">
+        </div>
+        <div class="logout-actions spot-field-full">
+          <button type="submit" class="open-map-link spot-save-btn" data-i18n="food.saveSpotBtn">Save Favorite Spot</button>
+          <button type="button" class="logout-cancel" id="cancelAddSpot">Cancel</button>
+        </div>
+      </form>
+    </section>
+  </div>
   <div class="logout-modal hidden" id="logoutModal" aria-hidden="true">
     <section class="logout-dialog" role="dialog" aria-modal="true" aria-labelledby="logoutTitle"
       aria-describedby="logoutMessage">

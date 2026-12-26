@@ -9,8 +9,23 @@ if (!authenticated) {
   window.location.replace("index.html");
 } else {
   const HISTORY_KEY = "history";
-  const categories = ["Food", "Transport", "Groceries", "Social"];
+  const categories = ["Food", "Transport", "Groceries", "Social", "Bills & Data", "Academic"];
   const ICONS = {
+    income:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M12 19V5M6 11l6-6 6 6"/>' +
+      '<path d="M5 20h14"/>' +
+      '</svg>',
+    bills:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<rect x="6" y="3" width="12" height="18" rx="2.5"/>' +
+      '<path d="M11 17.5h2M13 7l-2.5 4h3L11 15"/>' +
+      '</svg>',
+    academic:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="m3 9 9-4.5L21 9l-9 4.5L3 9Z"/>' +
+      '<path d="M7 11.2V16c0 1.5 2.2 2.8 5 2.8s5-1.3 5-2.8v-4.8"/>' +
+      '</svg>',
     coffee:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<path d="M17 8h1.5a3.5 3.5 0 0 1 0 7H17"/>' +
@@ -47,15 +62,36 @@ if (!authenticated) {
   const COFFEE_PATTERN = /\b(kopi|coffee?|latte|tea|teh|matcha|boba|drinks?|juice|jus)\b/i;
   const TRANSPORT_PATTERN = /\b(grab|gojek|ojek|bensin|parkir|bus|kereta)\b/i;
   const categoryFilter = document.getElementById("historyFilters");
+  const typeFilter = document.getElementById("historyTypeFilters");
   const searchInput = document.getElementById("searchInput");
   const monthInput = document.getElementById("historyMonth");
   const dateInput = document.getElementById("historyDate");
   const feedback = document.getElementById("feedback");
   let selectedCategory = "All";
+  let selectedType = "all";
   let editingTransaction = null;
   let feedbackTimer;
 
+  function histT(key, fallback) {
+    if (window.GamadiemI18n && typeof window.GamadiemI18n.t === "function") {
+      return window.GamadiemI18n.t(key, fallback);
+    }
+    return fallback;
+  }
+
+  function histCatLabel(catName) {
+    if (window.GamadiemI18n && typeof window.GamadiemI18n.translateCategory === "function") {
+      return window.GamadiemI18n.translateCategory(catName);
+    }
+    return catName;
+  }
+
+  function isIncomeTx(tx) {
+    return Boolean(tx && tx.type === "income");
+  }
+
   function showFeedback(message, isError) {
+    feedback.classList.remove("has-action");
     feedback.textContent = message;
     feedback.classList.toggle("error", Boolean(isError));
     feedback.classList.add("visible");
@@ -163,14 +199,21 @@ if (!authenticated) {
   }
 
   function getCategory(transaction) {
-    return categories.includes(transaction.category) ? transaction.category : "Other";
+    if (isIncomeTx(transaction)) return "Income";
+    if (categories.includes(transaction.category)) return transaction.category;
+    if (transaction.category === "Bills") return "Bills & Data";
+    if (transaction.category === "Academic & Other") return "Academic";
+    return "Academic";
   }
 
   // Explicit category wins over name guesses ("Kopi" logged as Transport stays Transport).
   function getTransactionIcon(transaction) {
+    if (isIncomeTx(transaction)) return ICONS.income;
     const category = getCategory(transaction);
     if (category === "Transport") return ICONS.transport;
     if (category === "Groceries") return ICONS.groceries;
+    if (category === "Bills & Data") return ICONS.bills;
+    if (category === "Academic") return ICONS.academic;
     if (COFFEE_PATTERN.test(transaction.name)) return ICONS.coffee;
     if (category === "Social") return ICONS.social;
     if (TRANSPORT_PATTERN.test(transaction.name)) return ICONS.transport;
@@ -201,34 +244,57 @@ if (!authenticated) {
   function renderMonthlyCashflowChart(transactions) {
     const chart = document.getElementById("cashflowComparisonChart");
     const now = new Date();
+    const currentMonthKey = getMonthKey(now);
     const spentByMonth = {};
+    const extraIncomeByMonth = {};
     transactions.forEach(function (transaction) {
       const monthKey = getDateKey(transaction).slice(0, 7);
-      if (monthKey) spentByMonth[monthKey] = (spentByMonth[monthKey] || 0) + transaction.amount;
+      if (!monthKey) return;
+      if (isIncomeTx(transaction)) {
+        extraIncomeByMonth[monthKey] = (extraIncomeByMonth[monthKey] || 0) + transaction.amount;
+      } else {
+        spentByMonth[monthKey] = (spentByMonth[monthKey] || 0) + transaction.amount;
+      }
     });
 
-    // shortcut: both months use the current cycle budget as income; store per-month budgets to compare real history.
-    const income = getActiveBudget();
+    let snapshots = {};
+    try {
+      const settings = window.GamadiemFinance.loadSettings();
+      if (settings && settings.monthlySnapshots) snapshots = settings.monthlySnapshots;
+    } catch (e) {
+      snapshots = {};
+    }
+
+    const activeAllowance = getActiveBudget();
     const months = [
-      { label: "Last Month", date: new Date(now.getFullYear(), now.getMonth() - 1, 1) },
-      { label: "This Month", date: now }
+      { label: histT("hist.lastMonth", "Last Month"), date: new Date(now.getFullYear(), now.getMonth() - 1, 1) },
+      { label: histT("hist.thisMonth", "This Month"), date: now }
     ].map(function (month) {
+      const mKey = getMonthKey(month.date);
+      const expense = spentByMonth[mKey] || 0;
+      const loggedExtra = extraIncomeByMonth[mKey] || 0;
+      let baseAllowance = 0;
+      if (snapshots[mKey] !== undefined) {
+        baseAllowance = Number(snapshots[mKey]) || 0;
+      } else if (mKey === currentMonthKey || expense > 0) {
+        baseAllowance = activeAllowance;
+      }
       return {
         label: month.label,
         shortName: month.date.toLocaleDateString("en-US", { month: "short" }),
-        income: income,
-        expense: spentByMonth[getMonthKey(month.date)] || 0
+        income: baseAllowance + loggedExtra,
+        expense: expense
       };
     });
-    const maximum = Math.max(1, income, months[0].expense, months[1].expense);
+    const maximum = Math.max(1, months[0].income, months[1].income, months[0].expense, months[1].expense);
 
     chart.replaceChildren();
     months.forEach(function (month) {
       const group = createElement("div", "cashflow-group");
       const bars = createElement("div", "cashflow-bars");
       [
-        ["is-income", "Income", month.income],
-        ["is-expense", "Expense", month.expense]
+        ["is-income", histT("hist.income", "Income"), month.income],
+        ["is-expense", histT("hist.expense", "Expense"), month.expense]
       ].forEach(function (series) {
         const bar = createElement("div", "cashflow-bar " + series[0]);
         bar.style.height = (series[2] / maximum * 100) + "%";
@@ -247,17 +313,26 @@ if (!authenticated) {
   }
 
   function renderStatistics() {
-    const total = transactions.reduce(function (sum, transaction) {
+    const expenseTxs = transactions.filter(function (tx) { return !isIncomeTx(tx); });
+    const currentMonthKey = getMonthKey(new Date());
+    const extraThisMonth = transactions.reduce(function (sum, tx) {
+      if (!isIncomeTx(tx)) return sum;
+      return getDateKey(tx).startsWith(currentMonthKey) ? sum + tx.amount : sum;
+    }, 0);
+    const total = expenseTxs.reduce(function (sum, transaction) {
       return sum + transaction.amount;
     }, 0);
-    const categoryCount = new Set(transactions.map(getCategory)).size;
+    const categoryCount = new Set(expenseTxs.map(getCategory)).size;
 
     document.getElementById("historyTotal").textContent = formatCurrency(total);
-    document.getElementById("historyCount").textContent = String(transactions.length);
+    const extraEl = document.getElementById("historyExtraMonth");
+    if (extraEl) extraEl.textContent = "+ " + formatCurrency(extraThisMonth);
+    const countEl = document.getElementById("historyCount");
+    if (countEl) countEl.textContent = String(transactions.length);
     document.getElementById("historyCountDetail").textContent =
-      "Across " + categoryCount + (categoryCount === 1 ? " category" : " categories");
+      expenseTxs.length + " purchases · " + categoryCount + (categoryCount === 1 ? " category" : " categories");
     document.getElementById("historyAverage").textContent = formatCurrency(
-      transactions.length ? Math.round(total / transactions.length) : 0
+      expenseTxs.length ? Math.round(total / expenseTxs.length) : 0
     );
     renderMonthlyCashflowChart(transactions);
   }
@@ -338,8 +413,17 @@ if (!authenticated) {
       const target = pendingDeleteTx;
       closeDeleteTxModal();
       if (!target) return;
+      const prevSnapshot = transactions.slice();
       if (persistTransactions(transactions.filter(function (item) { return item !== target; }))) {
-        showFeedback("Deleted \"" + target.name + "\".", false);
+        if (window.GamadiemUI && typeof window.GamadiemUI.showUndoToast === "function") {
+          window.GamadiemUI.showUndoToast("Deleted \"" + target.name + "\".", function () {
+            if (persistTransactions(prevSnapshot)) {
+              showFeedback("Restored \"" + target.name + "\".", false);
+            }
+          });
+        } else {
+          showFeedback("Deleted \"" + target.name + "\".", false);
+        }
       }
     });
   }
@@ -365,9 +449,10 @@ if (!authenticated) {
   }
 
   function createTransactionRow(transaction) {
-    const row = createElement("article", "transaction-row");
+    const isInc = isIncomeTx(transaction);
+    const row = createElement("article", "transaction-row" + (isInc ? " is-income" : ""));
 
-    const icon = createElement("span", "transaction-icon");
+    const icon = createElement("span", "transaction-icon" + (isInc ? " is-income" : ""));
     icon.setAttribute("aria-hidden", "true");
     icon.innerHTML = getTransactionIcon(transaction);
 
@@ -387,11 +472,14 @@ if (!authenticated) {
       createActionButton("Delete", transaction, deleteTransaction, "is-danger")
     );
 
+    const catText = isInc ? histT("hist.income", "Income") : histCatLabel(getCategory(transaction));
+    const amountText = (isInc ? "+ " : "− ") + formatCurrency(transaction.amount);
+
     row.append(
       icon,
       info,
-      createElement("span", "transaction-category", getCategory(transaction)),
-      createElement("span", "transaction-amount", "− " + formatCurrency(transaction.amount)),
+      createElement("span", "transaction-category", catText),
+      createElement("span", "transaction-amount" + (isInc ? " is-income" : ""), amountText),
       actions
     );
     return row;
@@ -419,15 +507,23 @@ if (!authenticated) {
     const categorySelect = createElement("select");
     categorySelect.name = "category";
     categorySelect.setAttribute("aria-label", "Category");
-    const options = categories.includes(transaction.category)
-      ? categories
-      : categories.concat(transaction.category || "Other");
-    options.forEach(function (category) {
-      const option = createElement("option", "", category);
-      option.value = category;
-      option.selected = category === (transaction.category || "Other");
-      categorySelect.appendChild(option);
-    });
+    if (isIncomeTx(transaction)) {
+      const incOpt = createElement("option", "", "Income");
+      incOpt.value = "Income";
+      incOpt.selected = true;
+      categorySelect.appendChild(incOpt);
+      categorySelect.disabled = true;
+    } else {
+      const options = categories.includes(transaction.category)
+        ? categories
+        : categories.concat(transaction.category || "Academic");
+      options.forEach(function (category) {
+        const option = createElement("option", "", histCatLabel(category));
+        option.value = category;
+        option.selected = category === (transaction.category || "Academic");
+        categorySelect.appendChild(option);
+      });
+    }
 
     const notesInput = createElement("input");
     notesInput.name = "notes";
@@ -470,13 +566,30 @@ if (!authenticated) {
   }
 
   function matchesFilters(transaction, query, period) {
-    if (selectedCategory !== "All" && getCategory(transaction) !== selectedCategory) return false;
+    const isInc = isIncomeTx(transaction);
+    if (selectedType === "expense" && isInc) return false;
+    if (selectedType === "income" && !isInc) return false;
+    if (selectedCategory !== "All") {
+      if (isInc || getCategory(transaction) !== selectedCategory) return false;
+    }
     if (period && !getDateKey(transaction).startsWith(period)) return false;
     if (!query) return true;
     return [transaction.name, transaction.notes || "", getCategory(transaction)]
       .join(" ")
       .toLowerCase()
       .includes(query);
+  }
+
+  function getFilteredTransactions() {
+    const query = searchInput.value.trim().toLowerCase();
+    const period = dateInput.value || monthInput.value;
+    return transactions.filter(function (transaction) {
+      return matchesFilters(transaction, query, period);
+    }).sort(function (first, second) {
+      const firstDate = getTransactionDateTime(first);
+      const secondDate = getTransactionDateTime(second);
+      return (secondDate ? secondDate.getTime() : 0) - (firstDate ? firstDate.getTime() : 0);
+    });
   }
 
   function renderTransactions() {
@@ -486,17 +599,7 @@ if (!authenticated) {
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
     const yesterdayKey = localDateKey(yesterday);
-    const query = searchInput.value.trim().toLowerCase();
-    // Both inputs yield key prefixes: "YYYY-MM" or "YYYY-MM-DD".
-    const period = dateInput.value || monthInput.value;
-
-    const visibleTransactions = transactions.filter(function (transaction) {
-      return matchesFilters(transaction, query, period);
-    }).sort(function (first, second) {
-      const firstDate = getTransactionDateTime(first);
-      const secondDate = getTransactionDateTime(second);
-      return (secondDate ? secondDate.getTime() : 0) - (firstDate ? firstDate.getTime() : 0);
-    });
+    const visibleTransactions = getFilteredTransactions();
 
     document.getElementById("visibleCount").textContent =
       visibleTransactions.length + (visibleTransactions.length === 1 ? " transaction" : " transactions");
@@ -536,6 +639,7 @@ if (!authenticated) {
 
   function getMonthlyTotal(monthKey) {
     return transactions.reduce(function (total, transaction) {
+      if (isIncomeTx(transaction)) return total;
       const dateKey = getDateKey(transaction);
       return dateKey.startsWith(monthKey) ? total + transaction.amount : total;
     }, 0);
@@ -548,6 +652,7 @@ if (!authenticated) {
     const firstWeekday = monthStart.getDay();
 
     transactions.forEach(function (transaction) {
+      if (isIncomeTx(transaction)) return;
       const dateKey = getDateKey(transaction);
       if (!dateKey.startsWith(monthKey)) return;
       const date = getPurchaseDate(transaction);
@@ -575,6 +680,7 @@ if (!authenticated) {
     }));
 
     transactions.forEach(function (transaction) {
+      if (isIncomeTx(transaction)) return;
       if (!getDateKey(transaction).startsWith(monthKey)) return;
       const category = getCategory(transaction);
       totals.set(category, (totals.get(category) || 0) + transaction.amount);
@@ -597,7 +703,7 @@ if (!authenticated) {
       fill.style.width = share + "%";
       track.appendChild(fill);
       row.append(
-        createElement("span", "", entry[0]),
+        createElement("span", "", histCatLabel(entry[0])),
         createElement("span", "top-category-amount", formatCurrency(entry[1]) + " · " + share + "%"),
         track
       );
@@ -665,15 +771,117 @@ if (!authenticated) {
     });
   });
 
+  if (typeFilter) {
+    const typeBtns = typeFilter.querySelectorAll("[data-tx-type]");
+    typeBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        selectedType = btn.dataset.txType || "all";
+        typeBtns.forEach(function (other) {
+          const active = other === btn;
+          other.classList.toggle("active", active);
+          other.setAttribute("aria-pressed", String(active));
+        });
+        renderTransactions();
+      });
+    });
+  }
+
+  const quickThisMonthBtn = document.getElementById("quickThisMonthBtn");
+  const quickLastMonthBtn = document.getElementById("quickLastMonthBtn");
+
+  function syncQuickPeriodButtons() {
+    const now = new Date();
+    const thisKey = getMonthKey(now);
+    const lastKey = getMonthKey(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+    if (quickThisMonthBtn) quickThisMonthBtn.classList.toggle("active", monthInput.value === thisKey);
+    if (quickLastMonthBtn) quickLastMonthBtn.classList.toggle("active", monthInput.value === lastKey);
+  }
+
+  if (quickThisMonthBtn) {
+    quickThisMonthBtn.addEventListener("click", function () {
+      const thisKey = getMonthKey(new Date());
+      dateInput.value = "";
+      monthInput.value = monthInput.value === thisKey ? "" : thisKey;
+      syncQuickPeriodButtons();
+      renderTransactions();
+    });
+  }
+
+  if (quickLastMonthBtn) {
+    quickLastMonthBtn.addEventListener("click", function () {
+      const now = new Date();
+      const lastKey = getMonthKey(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+      dateInput.value = "";
+      monthInput.value = monthInput.value === lastKey ? "" : lastKey;
+      syncQuickPeriodButtons();
+      renderTransactions();
+    });
+  }
+
+  const exportCsvBtn = document.getElementById("exportCsvBtn");
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener("click", function () {
+      const rowsToExport = getFilteredTransactions();
+      if (rowsToExport.length === 0) {
+        showFeedback("No transactions match the current filters to export.", true);
+        return;
+      }
+      const escapeCsv = function (val) {
+        const str = String(val === undefined || val === null ? "" : val);
+        return /[",\r\n]/.test(str) ? '"' + str.replace(/"/g, '""') + '"' : str;
+      };
+      const lines = ["Date,Time,Type,Item,Category,Amount_IDR,Notes"];
+      rowsToExport.forEach(function (tx) {
+        const dt = getTransactionDateTime(tx);
+        const dateStr = getDateKey(tx) || "";
+        const timeStr = dt ? dt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
+        const typeStr = isIncomeTx(tx) ? "Income" : "Expense";
+        const catStr = isIncomeTx(tx) ? "Income" : getCategory(tx);
+        const signedAmt = isIncomeTx(tx) ? tx.amount : -tx.amount;
+        lines.push([
+          escapeCsv(dateStr),
+          escapeCsv(timeStr),
+          escapeCsv(typeStr),
+          escapeCsv(tx.name),
+          escapeCsv(catStr),
+          escapeCsv(signedAmt),
+          escapeCsv(tx.notes || "")
+        ].join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "gamadiem-statement-" + localDateKey(new Date()) + ".csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showFeedback("Exported " + rowsToExport.length + " transactions to CSV.", false);
+    });
+  }
+
   searchInput.addEventListener("input", renderTransactions);
   // Month and date filters are exclusive so the active period is never ambiguous.
   monthInput.addEventListener("input", function () {
     dateInput.value = "";
+    syncQuickPeriodButtons();
     renderTransactions();
   });
   dateInput.addEventListener("input", function () {
     monthInput.value = "";
+    syncQuickPeriodButtons();
     renderTransactions();
+  });
+
+  window.addEventListener("gamadiem-tx-added", function () {
+    const latest = readTransactions();
+    transactions.splice(0, transactions.length, ...latest);
+    renderAll();
+  });
+
+  window.addEventListener("gamadiem-lang-change", function () {
+    renderAll();
   });
 
   const logoutModal = document.getElementById("logoutModal");

@@ -21,6 +21,13 @@
     }
   }
 
+  function themeLabelText(isDark) {
+    if (window.GamadiemI18n && typeof window.GamadiemI18n.t === 'function') {
+      return window.GamadiemI18n.t(isDark ? 'topbar.lightMode' : 'topbar.darkMode');
+    }
+    return isDark ? 'Light mode' : 'Dark mode';
+  }
+
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     var metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -40,7 +47,7 @@
       var iconEl = btn.querySelector('.theme-toggle-icon');
       var labelEl = btn.querySelector('.theme-toggle-label');
       if (iconEl) iconEl.innerHTML = isDark ? SUN_ICON : MOON_ICON;
-      if (labelEl) labelEl.textContent = isDark ? 'Light mode' : 'Dark mode';
+      if (labelEl) labelEl.textContent = themeLabelText(isDark);
     });
   }
 
@@ -69,20 +76,56 @@
       spaFooter.insertBefore(spaBtn, spaFooter.firstChild);
     }
 
-    // 2. Auth topbar (.auth-nav)
+    // 2. Auth topbar (.auth-nav) — mount compact EN/ID pill + Theme toggle pill
     var authNav = document.querySelector('.auth-view .auth-nav');
-    if (authNav && !authNav.querySelector('[data-theme-toggle]')) {
-      var authBtn = document.createElement('button');
-      authBtn.type = 'button';
-      authBtn.className = 'auth-nav-button theme-toggle-pill';
-      authBtn.setAttribute('data-theme-toggle', 'true');
-      authBtn.innerHTML =
-        '<span class="theme-toggle-icon" aria-hidden="true">' + MOON_ICON + '</span>' +
-        '<span class="theme-toggle-label">Dark mode</span>';
-      authNav.appendChild(authBtn);
+    if (authNav) {
+      if (!authNav.querySelector('[data-lang-toggle]')) {
+        var authLangBtn = document.createElement('button');
+        authLangBtn.type = 'button';
+        authLangBtn.className = 'auth-nav-button lang-toggle-pill';
+        authLangBtn.setAttribute('data-lang-toggle', 'true');
+        authLangBtn.textContent = 'EN';
+        authNav.insertBefore(authLangBtn, authNav.firstChild);
+      }
+      if (!authNav.querySelector('[data-theme-toggle]')) {
+        var authBtn = document.createElement('button');
+        authBtn.type = 'button';
+        authBtn.className = 'auth-nav-button theme-toggle-pill';
+        authBtn.setAttribute('data-theme-toggle', 'true');
+        authBtn.innerHTML =
+          '<span class="theme-toggle-icon" aria-hidden="true">' + MOON_ICON + '</span>' +
+          '<span class="theme-toggle-label">Dark mode</span>';
+        authNav.appendChild(authBtn);
+      }
     }
 
-    // 3. Bind all declarative toggles (Profile Menu + Settings + Auth)
+    // 3. Authenticated pages topbar (.topbar-right) — compact EN/ID pill + 1-click icon theme toggle
+    var topbarRight = document.querySelector('.topbar-right');
+    if (topbarRight) {
+      if (!topbarRight.querySelector('[data-lang-toggle]')) {
+        var langPill = document.createElement('button');
+        langPill.type = 'button';
+        langPill.className = 'topbar-quick-pill lang-toggle-pill';
+        langPill.setAttribute('data-lang-toggle', 'true');
+        langPill.textContent = 'EN';
+        topbarRight.insertBefore(langPill, topbarRight.firstChild);
+      }
+      if (!topbarRight.querySelector('.topbar-theme-icon-btn')) {
+        var themeIconBtn = document.createElement('button');
+        themeIconBtn.type = 'button';
+        themeIconBtn.className = 'topbar-quick-pill topbar-theme-icon-btn';
+        themeIconBtn.setAttribute('data-theme-toggle', 'true');
+        themeIconBtn.innerHTML = '<span class="theme-toggle-icon" aria-hidden="true">' + MOON_ICON + '</span>';
+        var profileMenu = topbarRight.querySelector('.profile-menu');
+        if (profileMenu) {
+          topbarRight.insertBefore(themeIconBtn, profileMenu);
+        } else {
+          topbarRight.appendChild(themeIconBtn);
+        }
+      }
+    }
+
+    // 4. Bind all declarative toggles (Profile Menu + Topbar + Settings + Auth)
     document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
       if (!btn.dataset.themeBound) {
         btn.dataset.themeBound = 'true';
@@ -90,8 +133,16 @@
       }
     });
 
+    if (window.GamadiemI18n && typeof window.GamadiemI18n.bindLangButtons === 'function') {
+      window.GamadiemI18n.bindLangButtons(document);
+    }
+
     updateToggleButtons(getStoredTheme());
   }
+
+  window.addEventListener('gamadiem-lang-change', function () {
+    updateToggleButtons(getStoredTheme());
+  });
 
   applyTheme(getStoredTheme());
 

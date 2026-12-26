@@ -9,10 +9,12 @@
   <title>Purchase History — Gamadiem</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/history.css">
   <link rel="stylesheet" href="css/dark-theme.css">
+  <script src="js/i18n.js"></script>
   <script src="js/theme.js"></script>
   <script type="module" async src="js/firebase-config.js"></script>
 </head>
@@ -32,44 +34,50 @@
     <nav class="navigation" aria-label="Primary navigation">
       <a class="nav-item" href="dashboard.html">
         <span class="nav-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+            stroke-linejoin="round">
             <path d="m3 10.5 9-7 9 7" />
             <path d="M5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V9.5" />
             <path d="M9.5 20.5v-6h5v6" />
           </svg>
         </span>
-        <span class="nav-label">Home</span>
+        <span class="nav-label" data-i18n="nav.home">Home</span>
       </a>
       <a class="nav-item active" href="history.html" aria-current="page">
         <span class="nav-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+            stroke-linejoin="round">
             <path d="M4 19h16M7 15v-4M12 15V7M17 15v-6" />
           </svg>
         </span>
-        <span class="nav-label">History</span>
+        <span class="nav-label" data-i18n="nav.history">History</span>
       </a>
       <a class="nav-item recommendation" href="recommendation.html">
         <span class="nav-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+            stroke-linejoin="round">
             <path d="M4 11h16v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-2Z" />
             <path d="M9 7c0-1 1-1.3 1-2.5M14 7c0-1 1-1.3 1-2.5" />
           </svg>
         </span>
-        <span class="nav-label">Food</span>
+        <span class="nav-label" data-i18n="nav.food">Food</span>
       </a>
       <a class="nav-item" href="settings.html">
         <span class="nav-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+            stroke-linejoin="round">
             <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z" />
+            <path
+              d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z" />
           </svg>
         </span>
-        <span class="nav-label">Settings</span>
+        <span class="nav-label" data-i18n="nav.settings">Settings</span>
       </a>
     </nav>
 
     <div class="sidebar-note">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
         <path d="M5 19V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v14l-2.5-1.6L14 19l-2-1.6L10 19l-2.5-1.6L5 19Z" />
       </svg>
       <span>Every receipt tells a small story.</span>
@@ -84,27 +92,31 @@
       </a>
       <div class="topbar-right">
         <div class="profile-menu">
-          <button type="button" class="topbar-user profile-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Open profile menu">
+          <button type="button" class="topbar-user profile-trigger" aria-haspopup="menu" aria-expanded="false"
+            aria-label="Open profile menu">
             <span class="topbar-avatar" data-user-initial aria-hidden="true"></span>
             <span class="topbar-user-meta">
               <span class="topbar-user-name" data-user-name>Student</span>
-              <span class="topbar-user-role">UGM Student</span>
+              <span class="topbar-user-role" data-user-role>UGM Student</span>
             </span>
-            <svg class="profile-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="profile-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="m6 9 6 6 6-6" />
             </svg>
           </button>
           <div class="profile-dropdown hidden" role="menu" aria-label="Profile menu">
             <div class="profile-dropdown-header">
               <strong data-user-name>Student</strong>
-              <span>UGM Student</span>
+              <span data-user-role>UGM Student</span>
             </div>
             <a class="profile-menu-item" href="settings.html" role="menuitem">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="3" />
-                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                <path
+                  d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
               </svg>
-              <span>Account &amp; Budgets</span>
+              <span data-i18n="topbar.accountBudgets">Account &amp; Budgets</span>
             </a>
             <button type="button" class="profile-menu-item" data-theme-toggle="true" role="menuitem">
               <span class="theme-toggle-icon" aria-hidden="true"></span>
@@ -112,10 +124,11 @@
             </button>
             <div class="profile-menu-sep" role="separator"></div>
             <a class="profile-menu-item profile-logout" href="#" id="logoutLink" role="menuitem">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
               </svg>
-              <span>Log out</span>
+              <span data-i18n="topbar.logout">Log out</span>
             </a>
           </div>
         </div>
@@ -125,9 +138,19 @@
     <main class="content history-content">
       <section class="history-heading" aria-labelledby="historyTitle">
         <div>
-          <span class="eyebrow">Ledger &amp; trends</span>
-          <h1 id="historyTitle">Purchase History</h1>
-          <p>Compare your monthly cashflow and look back over every campus expense.</p>
+          <span class="eyebrow" data-i18n="hist.eyebrow">Ledger &amp; trends</span>
+          <h1 id="historyTitle" data-i18n="hist.title">Purchase History</h1>
+          <p data-i18n="hist.sub">Compare your monthly cashflow and look back over every expense &amp; top-up.</p>
+        </div>
+        <div class="history-heading-actions">
+          <div class="quick-period-pills" role="group" aria-label="Quick month filter">
+            <button type="button" class="quick-period-pill" id="quickThisMonthBtn" data-i18n="hist.thisMonth">This
+              Month</button>
+            <button type="button" class="quick-period-pill" id="quickLastMonthBtn" data-i18n="hist.lastMonth">Last
+              Month</button>
+          </div>
+          <button type="button" class="export-csv-btn" id="exportCsvBtn" data-i18n="hist.exportCsv">↓ Export
+            CSV</button>
         </div>
       </section>
 
@@ -135,19 +158,19 @@
         <article class="history-panel cashflow-card" aria-labelledby="cashflowTitle">
           <header class="cashflow-head">
             <div>
-              <h2 id="cashflowTitle">Monthly Cashflow</h2>
+              <h2 id="cashflowTitle" data-i18n="hist.cashflowTitle">Monthly Cashflow</h2>
               <p class="spending-period" id="spendingPeriod"></p>
             </div>
             <ul class="cashflow-legend" aria-hidden="true">
-              <li><span class="legend-swatch is-income"></span>Income</li>
-              <li><span class="legend-swatch is-expense"></span>Expense</li>
+              <li><span class="legend-swatch is-income"></span><span data-i18n="hist.income">Income</span></li>
+              <li><span class="legend-swatch is-expense"></span><span data-i18n="hist.expense">Expense</span></li>
             </ul>
           </header>
           <div id="cashflowComparisonChart" class="cashflow-chart" role="img"
             aria-label="Income and spending, last month compared with this month"></div>
           <footer class="cashflow-foot">
             <div>
-              <small>Spent this month</small>
+              <small data-i18n="hist.spentThisMonth">Spent this month</small>
               <p class="spending-total" id="spendingTotal">Rp 0</p>
             </div>
             <p class="spending-trend" id="spendingTrend" aria-live="polite"></p>
@@ -156,28 +179,28 @@
 
         <aside class="history-panel overview-rail" aria-label="Spending overview">
           <div class="rail-stat">
-            <h2>Total Spent</h2>
+            <h2 data-i18n="hist.totalSpent">Total Spent</h2>
             <p class="rail-value is-primary" id="historyTotal">Rp 0</p>
-            <small>All recorded purchases</small>
+            <small data-i18n="hist.allRecorded">All recorded purchases</small>
           </div>
           <div class="rail-stat-pair">
             <div class="rail-stat">
-              <h2>Transactions</h2>
-              <p class="rail-value" id="historyCount">0</p>
-              <small id="historyCountDetail">Across 0 categories</small>
+              <h2 data-i18n="hist.extraThisMonth">Extra Funds (Month)</h2>
+              <p class="rail-value is-income-val" id="historyExtraMonth">Rp 0</p>
+              <small id="historyCountDetail">0 transactions</small>
             </div>
             <div class="rail-stat">
-              <h2>Average</h2>
+              <h2 data-i18n="hist.average">Average</h2>
               <p class="rail-value" id="historyAverage">Rp 0</p>
-              <small>Per purchase</small>
+              <small data-i18n="hist.perPurchase">Per purchase</small>
             </div>
           </div>
           <div class="rail-section">
-            <h3>This month by category</h3>
+            <h3 data-i18n="hist.byCategory">This month by category</h3>
             <div id="topCategories" class="top-categories"></div>
           </div>
           <div class="rail-section">
-            <h3>This month by week</h3>
+            <h3 data-i18n="hist.byWeek">This month by week</h3>
             <div id="weeklyBars" class="weekly-bars" role="img" aria-label="Weekly spending for the current month">
             </div>
           </div>
@@ -186,18 +209,37 @@
 
       <section class="history-toolbar" aria-label="Filter purchases">
         <label class="search" for="searchInput">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
-          <input id="searchInput" type="search" placeholder="Search purchases..." aria-label="Search purchases">
+          <input id="searchInput" type="search" data-i18n-placeholder="search.history"
+            placeholder="Search transactions..." aria-label="Search transactions">
         </label>
+        <div class="history-type-filters" id="historyTypeFilters" role="group" aria-label="Filter by transaction type">
+          <button type="button" class="history-filter active" data-tx-type="all" aria-pressed="true"
+            data-i18n="hist.typeAll">All</button>
+          <button type="button" class="history-filter" data-tx-type="expense" aria-pressed="false"
+            data-i18n="hist.typeExpense">Expenses</button>
+          <button type="button" class="history-filter" data-tx-type="income" aria-pressed="false"
+            data-i18n="hist.typeIncome">Income (+Rp)</button>
+        </div>
         <div class="history-filters" id="historyFilters" role="group" aria-label="Filter by category">
-          <button type="button" class="history-filter active" data-category="All" aria-pressed="true">All</button>
-          <button type="button" class="history-filter" data-category="Food" aria-pressed="false">Food</button>
-          <button type="button" class="history-filter" data-category="Transport" aria-pressed="false">Transport</button>
-          <button type="button" class="history-filter" data-category="Groceries" aria-pressed="false">Groceries</button>
-          <button type="button" class="history-filter" data-category="Social" aria-pressed="false">Social</button>
+          <button type="button" class="history-filter active" data-category="All" aria-pressed="true"
+            data-i18n="cat.All">All</button>
+          <button type="button" class="history-filter" data-category="Food" aria-pressed="false"
+            data-i18n="cat.Food">Food</button>
+          <button type="button" class="history-filter" data-category="Transport" aria-pressed="false"
+            data-i18n="cat.Transport">Transport</button>
+          <button type="button" class="history-filter" data-category="Groceries" aria-pressed="false"
+            data-i18n="cat.Groceries">Groceries</button>
+          <button type="button" class="history-filter" data-category="Social" aria-pressed="false"
+            data-i18n="cat.Social">Social</button>
+          <button type="button" class="history-filter" data-category="Bills &amp; Data" aria-pressed="false"
+            data-i18n="cat.Bills">Bills &amp; Data</button>
+          <button type="button" class="history-filter" data-category="Academic" aria-pressed="false"
+            data-i18n="cat.Academic">Academic</button>
         </div>
         <div class="history-period-filters">
           <label class="history-period">
@@ -213,7 +255,7 @@
 
       <section class="history-panel history-ledger" aria-labelledby="ledgerTitle">
         <header class="ledger-head">
-          <h2 id="ledgerTitle">Statement</h2>
+          <h2 id="ledgerTitle" data-i18n="hist.statement">Statement</h2>
           <p class="ledger-count" id="visibleCount" aria-live="polite">0 transactions</p>
         </header>
         <div id="transactions" class="transactions"></div>

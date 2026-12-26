@@ -494,8 +494,62 @@ select:focus-visible,
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   margin-left: auto;
+}
+
+.topbar-quick-pill {
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-soft);
+  background: var(--bg-surface);
+  color: var(--ink-700);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.topbar-quick-pill:hover {
+  border-color: var(--forest-600);
+  background: var(--bg-subtle);
+  color: var(--ink-900);
+}
+
+.topbar-quick-pill.lang-toggle-pill {
+  width: 40px;
+  min-width: 40px;
+  padding: 0;
+  letter-spacing: 0.04em;
+  color: var(--forest-800);
+}
+
+.topbar-quick-pill.lang-toggle-pill .lang-opt.is-active {
+  color: var(--forest-800);
+  font-weight: 800;
+}
+
+.topbar-theme-icon-btn {
+  width: 40px;
+  min-width: 40px;
+  padding: 0;
+  color: var(--forest-800);
+}
+
+.topbar-theme-icon-btn .theme-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-nav-fab {
+  display: none;
 }
 
 .profile-menu {
@@ -1472,6 +1526,27 @@ html[data-theme="dark"] .category-budget-note.is-over {
   gap: 8px;
 }
 
+.add-funds-note-row {
+  margin-top: 8px;
+}
+
+.add-funds-note-row input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-soft);
+  background: var(--bg-input);
+  color: var(--ink-900);
+  font-size: 0.86rem;
+}
+
+.add-funds-note-row input:focus {
+  outline: none;
+  border-color: var(--forest-600);
+  box-shadow: 0 0 0 3px var(--forest-100);
+}
+
 .add-funds-submit,
 .wishlist-submit {
   min-height: 44px;
@@ -1736,6 +1811,145 @@ html[data-theme="dark"] .wishlist-done-btn:hover {
   white-space: nowrap;
 }
 
+.day-tx-amount.is-income {
+  color: var(--income);
+}
+
+.day-tx-item.is-income {
+  border-color: rgba(23, 120, 91, 0.22);
+}
+
+/* =========================================================
+   CATEGORY BUDGET HEALTH STRIP & MOBILE 1-TAP QUICK STRIP
+   ========================================================= */
+.category-meters-section {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 18px 22px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.category-meters-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.category-meters-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.category-meters-link {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--forest-800);
+  text-decoration: none;
+}
+
+.category-meters-link:hover {
+  text-decoration: underline;
+}
+
+.category-meters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: 10px;
+}
+
+.cat-meter-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.cat-meter-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cat-meter-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.cat-meter-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cat-meter-badge.is-safe {
+  background: rgba(23, 120, 91, 0.12);
+  color: var(--income);
+}
+
+.cat-meter-badge.is-warn {
+  background: var(--ochre-100);
+  color: var(--forest-800);
+}
+
+.cat-meter-badge.is-over {
+  background: var(--expense-soft);
+  color: var(--expense);
+}
+
+.cat-meter-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(18, 19, 24, 0.09);
+  overflow: hidden;
+}
+
+.cat-meter-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--income);
+  transition: width 0.3s var(--ease-out);
+}
+
+.cat-meter-fill.is-warn {
+  background: var(--ochre-500);
+}
+
+.cat-meter-fill.is-over {
+  background: var(--expense);
+}
+
+.cat-meter-meta {
+  font-size: 0.75rem;
+  color: var(--ink-500);
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mobile-quick-strip {
+  display: none;
+}
+
 .day-tx-edit-btn,
 .day-tx-delete-btn {
   min-height: 36px;
@@ -1917,6 +2131,110 @@ html[data-theme="dark"] .wishlist-done-btn:hover {
   transform: translateX(-50%) translateY(0);
 }
 
+.feedback.has-action {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 11px 9px 18px;
+}
+
+.feedback-undo-btn {
+  min-height: 32px;
+  padding: 4px 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease;
+}
+
+.feedback-undo-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* =========================================================
+   GLOBAL QUICK-LOG SHEET / MODAL
+   ========================================================= */
+.quick-log-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 10, 13, 0.56);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 95;
+}
+
+.quick-log-sheet {
+  width: min(100%, 480px);
+  max-height: min(90vh, 680px);
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px 24px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: fadeSlideUp 0.2s var(--ease-out);
+}
+
+.quick-log-handle {
+  display: none;
+  width: 40px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  margin: 0 auto 2px;
+}
+
+.quick-log-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.quick-log-head h2 {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  color: var(--ink-900);
+}
+
+.quick-log-close {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-subtle);
+  color: var(--ink-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.quick-log-close:hover {
+  border-color: var(--forest-600);
+  color: var(--ink-900);
+}
+
+.quick-log-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
 .feedback.error {
   background: var(--expense);
 }
@@ -2020,16 +2338,23 @@ html[data-theme="dark"] .wishlist-done-btn:hover {
 
 @media (max-width: 860px) {
   html {
+    scroll-padding-top: 84px;
     scroll-padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
   }
 
-  /* Transform left rail into a bottom floating pill navigation bar */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Transform left rail into a 5-slot bottom floating pill navigation bar */
   .sidebar {
     inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px)) 12px;
     width: auto;
-    max-width: 440px;
+    max-width: 450px;
     margin: 0 auto;
-    padding: 6px;
+    padding: 6px 8px;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-pill);
     background: rgba(251, 250, 247, 0.96);
@@ -2049,6 +2374,36 @@ html[data-theme="dark"] .wishlist-done-btn:hover {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
     width: 100%;
+    align-items: center;
+  }
+
+  .navigation.has-fab {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 54px repeat(2, minmax(0, 1fr));
+  }
+
+  .mobile-nav-fab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto;
+    border-radius: 50%;
+    border: 1px solid rgba(125, 85, 27, 0.42);
+    background: linear-gradient(180deg, #DFB068 0%, #C9984A 100%);
+    color: var(--forest-ink);
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(154, 107, 37, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    transition: transform 0.14s var(--ease-out), box-shadow 0.16s ease;
+  }
+
+  .mobile-nav-fab:active {
+    transform: scale(0.95);
+  }
+
+  .mobile-nav-fab svg {
+    width: 22px;
+    height: 22px;
   }
 
   .nav-item {
@@ -2056,14 +2411,14 @@ html[data-theme="dark"] .wishlist-done-btn:hover {
     justify-content: center;
     align-items: center;
     gap: 3px;
-    min-height: 54px;
-    padding: 6px 4px;
+    min-height: 52px;
+    padding: 6px 2px;
     border-radius: var(--radius-pill);
     border-color: transparent;
     background: transparent;
     box-shadow: none;
     text-align: center;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 700;
     line-height: 1.1;
   }
@@ -2094,12 +2449,112 @@ html[data-theme="dark"] .wishlist-done-btn:hover {
   }
 
   .topbar {
-    padding: 12px 16px;
+    padding: 11px 14px;
+    gap: 8px;
+  }
+
+  .topbar-quick-pill {
+    min-height: 42px;
+    padding: 0 10px;
+    font-size: 0.74rem;
+  }
+
+  .topbar-theme-icon-btn,
+  .topbar-quick-pill.lang-toggle-pill {
+    width: 42px;
+    min-width: 42px;
+    padding: 0;
   }
 
   .content {
-    padding: 18px 16px calc(116px + env(safe-area-inset-bottom, 0px));
-    gap: 18px;
+    padding: 16px 14px calc(118px + env(safe-area-inset-bottom, 0px));
+    gap: 16px;
+  }
+
+  /* Distinct Mobile Dashboard Flow: Quick-Log Strip + Today's Purchases surfaced before Extra Funds */
+  .mobile-quick-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .mobile-quick-strip-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--forest-800);
+  }
+
+  .mobile-quick-strip-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .mobile-quick-btn {
+    min-height: 44px;
+    padding: 6px 6px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-subtle);
+    color: var(--ink-900);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mobile-quick-btn.is-primary {
+    background: linear-gradient(180deg, #DFB068 0%, #C9984A 100%);
+    border-color: rgba(125, 85, 27, 0.35);
+    color: var(--forest-ink);
+  }
+
+  /* Fold full desktop #buyForm on mobile unless user is actively editing an entry */
+  .buy-form:not(.is-mobile-expanded) {
+    display: none;
+  }
+
+  /* Surface Today's Purchases immediately below Quick-Log Strip on Mobile */
+  .day-transactions {
+    order: 4;
+  }
+
+  .workspace-bento-row {
+    order: 5;
+  }
+
+  .lunch-section {
+    order: 6;
+  }
+
+  .category-meters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quick-log-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .quick-log-sheet {
+    width: 100%;
+    max-height: 88vh;
+    border-radius: 24px 24px 0 0;
+    padding: 12px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+    border-bottom: 0;
+  }
+
+  .quick-log-handle {
+    display: block;
   }
 
   .feedback {
@@ -2122,10 +2577,39 @@ html[data-theme="dark"] .wishlist-done-btn:hover {
 }
 
 @media (max-width: 600px) {
-  .balance-side-stack,
   .buy-form-row,
   .lunch-grid {
     grid-template-columns: 1fr;
+  }
+
+  /* Keep Spendable Balance & Savings Target side-by-side in a compact 2-col KPI row on mobile */
+  .balance-side-stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .balance-side-stack .card.spendable,
+  .balance-side-stack .card.piggy {
+    padding: 14px 14px;
+    gap: 6px;
+  }
+
+  .balance-side-stack .card.spendable .amount,
+  .balance-side-stack .card.piggy .amount {
+    font-size: 1.2rem;
+  }
+
+  .balance-side-stack .stat-badge {
+    display: none;
+  }
+
+  .balance-side-stack .stat-card-note {
+    font-size: 0.74rem;
+    line-height: 1.3;
+  }
+
+  .mobile-quick-strip-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .wishlist-form {
@@ -2133,14 +2617,15 @@ html[data-theme="dark"] .wishlist-done-btn:hover {
   }
 
   .card.safe {
-    padding: 22px 20px;
+    padding: 20px 18px;
   }
 
   .buy-form,
   .card,
   .wishlist,
-  .day-transactions {
-    padding: 18px;
+  .day-transactions,
+  .category-meters-section {
+    padding: 16px;
   }
 
   .day-tx-item {

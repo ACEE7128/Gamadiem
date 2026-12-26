@@ -3,6 +3,27 @@
   const USERS_KEY = "gamadiem_users";
   const ACTIVE_USER_KEY = "gamadiem_active_user";
   const HISTORY_KEY = "history";
+  const CUSTOM_SPOTS_KEY = "gamadiem_custom_spots";
+
+  const CATEGORY_DEFS = [
+    { key: "food", label: "Food" },
+    { key: "transport", label: "Transport" },
+    { key: "groceries", label: "Groceries" },
+    { key: "social", label: "Social" },
+    { key: "bills", label: "Bills & Data" },
+    { key: "academic", label: "Academic" }
+  ];
+
+  function categoryKeyFromLabel(label) {
+    const clean = String(label || "").trim().toLowerCase();
+    if (clean === "food" || clean === "makan") return "food";
+    if (clean === "transport" || clean === "transportasi") return "transport";
+    if (clean === "groceries" || clean === "belanja") return "groceries";
+    if (clean === "social" || clean === "sosial") return "social";
+    if (clean === "bills" || clean === "bills & data" || clean === "tagihan & kuota") return "bills";
+    if (clean === "academic" || clean === "academic & other" || clean === "kuliah & lainnya" || clean === "other") return "academic";
+    return "food";
+  }
 
   function localDateKey(date) {
     const year = date.getFullYear();
@@ -22,7 +43,7 @@
 
   function normalizeBudgets(value) {
     const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
-    const keys = ["food", "transport", "groceries", "social"];
+    const keys = ["food", "transport", "groceries", "social", "bills", "academic"];
     const budgets = {};
     for (let i = 0; i < keys.length; i += 1) {
       const key = keys[i];
@@ -34,6 +55,18 @@
       budgets[key] = amount;
     }
     return budgets;
+  }
+
+  function normalizeMonthlySnapshots(raw) {
+    const out = {};
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+    Object.keys(raw).forEach(function (monthKey) {
+      if (/^\d{4}-\d{2}$/.test(monthKey)) {
+        const val = Number(raw[monthKey]);
+        if (Number.isSafeInteger(val) && val >= 0) out[monthKey] = val;
+      }
+    });
+    return out;
   }
 
   function normalizeSettings(value) {
@@ -66,6 +99,14 @@
       typeof value.lastSettledCycleStart === "string" && isValidDateKey(value.lastSettledCycleStart)
         ? value.lastSettledCycleStart
         : "";
+    const roleLabel = typeof value.roleLabel === "string" && value.roleLabel.trim()
+      ? value.roleLabel.trim().slice(0, 40)
+      : "UGM Student";
+    const monthlySnapshots = normalizeMonthlySnapshots(value.monthlySnapshots);
+    const currentMonthKey = localDateKey(new Date()).slice(0, 7);
+    if (Number.isSafeInteger(totalAllowance) && totalAllowance > 0) {
+      monthlySnapshots[currentMonthKey] = totalAllowance;
+    }
     const budgets = normalizeBudgets(value.budgets);
 
     if (!name ||
@@ -94,6 +135,8 @@
       extraFundsCycleStart: extraFundsCycleStart,
       rolloverSavings: rolloverSavings,
       lastSettledCycleStart: lastSettledCycleStart,
+      roleLabel: roleLabel,
+      monthlySnapshots: monthlySnapshots,
       budgets: budgets
     };
   }
@@ -271,7 +314,59 @@
     localStorage.removeItem(SETTINGS_KEY);
     localStorage.removeItem(HISTORY_KEY);
     localStorage.removeItem("wishlist");
+    localStorage.removeItem(CUSTOM_SPOTS_KEY);
     localStorage.removeItem("gamadiem_last_cycle_start");
+  }
+
+  function isValidCustomSpot(spot) {
+    return spot !== null &&
+      typeof spot === "object" &&
+      typeof spot.name === "string" &&
+      spot.name.trim().length > 0 &&
+      Number.isSafeInteger(Number(spot.minPrice)) &&
+      Number(spot.minPrice) >= 0 &&
+      Number.isSafeInteger(Number(spot.maxPrice)) &&
+      Number(spot.maxPrice) >= Number(spot.minPrice);
+  }
+
+  function readCustomSpots() {
+    try {
+      const raw = localStorage.getItem(CUSTOM_SPOTS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed.filter(isValidCustomSpot);
+      }
+      const activeEmail = localStorage.getItem(ACTIVE_USER_KEY);
+      if (activeEmail) {
+        const users = readUsers();
+        if (users[activeEmail] && Array.isArray(users[activeEmail].customSpots)) {
+          const fallback = users[activeEmail].customSpots.filter(isValidCustomSpot);
+          localStorage.setItem(CUSTOM_SPOTS_KEY, JSON.stringify(fallback));
+          return fallback;
+        }
+      }
+    } catch (e) {
+      // Ignore parse/storage errors
+    }
+    return [];
+  }
+
+  function persistCustomSpotsLocal(spots) {
+    const clean = Array.isArray(spots) ? spots.filter(isValidCustomSpot) : [];
+    localStorage.setItem(CUSTOM_SPOTS_KEY, JSON.stringify(clean));
+    const email = localStorage.getItem(ACTIVE_USER_KEY);
+    if (email) {
+      try {
+        const users = readUsers();
+        if (users[email] && typeof users[email] === "object") {
+          users[email] = Object.assign({}, users[email], { customSpots: clean });
+          localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+    return clean;
   }
 
   function addCalendarMonths(year, monthIndex, anchorDay, monthsToAdd) {
@@ -369,7 +464,7 @@
   function sumSpentInRange(history, startKey, endKey) {
     let total = 0;
     history.forEach(function (transaction) {
-      if (!transaction || !Number.isSafeInteger(transaction.amount) || transaction.amount <= 0) return;
+      if (!transaction || transaction.type === "income" || !Number.isSafeInteger(transaction.amount) || transaction.amount <= 0) return;
       const txKey = getTransactionDateKey(transaction);
       if (txKey >= startKey && txKey <= endKey) {
         total += transaction.amount;
@@ -401,8 +496,8 @@
       const prevSpent = sumSpentInRange(history, cycleWindow.prevCycleStartKey, cycleWindow.prevCycleEndKey);
       const prevExtra =
         Number.isSafeInteger(settings.extraFunds) &&
-        settings.extraFunds > 0 &&
-        settings.extraFundsCycleStart === cycleWindow.prevCycleStartKey
+          settings.extraFunds > 0 &&
+          settings.extraFundsCycleStart === cycleWindow.prevCycleStartKey
           ? settings.extraFunds
           : 0;
       const prevNetAllowance =
@@ -477,7 +572,7 @@
     let spentToday = 0;
 
     history.forEach(function (transaction) {
-      if (!transaction || !Number.isSafeInteger(transaction.amount) || transaction.amount <= 0) {
+      if (!transaction || transaction.type === "income" || !Number.isSafeInteger(transaction.amount) || transaction.amount <= 0) {
         return;
       }
       const txDateKey = getTransactionDateKey(transaction);
@@ -492,8 +587,8 @@
     const remaining = cycleWindow.remainingDays;
     const activeExtraFunds =
       Number.isSafeInteger(settings.extraFunds) &&
-      settings.extraFunds > 0 &&
-      settings.extraFundsCycleStart === cycleWindow.cycleStartKey
+        settings.extraFunds > 0 &&
+        settings.extraFundsCycleStart === cycleWindow.cycleStartKey
         ? settings.extraFunds
         : 0;
     const baseNetAllowance =
@@ -555,6 +650,39 @@
     });
   }
 
+  function calculateCategorySpending(settings, history, now) {
+    if (!settings || !Array.isArray(history)) return [];
+    const cycleWindow = getCurrentCycleWindow(settings, now || new Date());
+    const budgets = settings.budgets || {};
+    const spentMap = { food: 0, transport: 0, groceries: 0, social: 0, bills: 0, academic: 0 };
+
+    history.forEach(function (tx) {
+      if (!tx || tx.type === "income" || !Number.isSafeInteger(tx.amount) || tx.amount <= 0) return;
+      const txKey = getTransactionDateKey(tx);
+      if (txKey >= cycleWindow.cycleStartKey && txKey <= cycleWindow.cycleEndKey) {
+        const key = categoryKeyFromLabel(tx.category);
+        spentMap[key] = (spentMap[key] || 0) + tx.amount;
+      }
+    });
+
+    return CATEGORY_DEFS.map(function (def) {
+      const budget = Number(budgets[def.key]) || 0;
+      const spent = spentMap[def.key] || 0;
+      const remaining = budget - spent;
+      const pct = budget > 0 ? Math.round((spent / budget) * 100) : 0;
+      const status = budget <= 0 ? "unset" : (remaining < 0 ? "over" : (pct >= 80 ? "warn" : "safe"));
+      return {
+        key: def.key,
+        label: def.label,
+        budget: budget,
+        spent: spent,
+        remaining: remaining,
+        pct: pct,
+        status: status
+      };
+    });
+  }
+
   function renderUserIdentity(settings) {
     const savedSettings = settings || loadSettings();
     if (!savedSettings) return;
@@ -564,11 +692,17 @@
     document.querySelectorAll("[data-user-initial]").forEach(function (element) {
       element.textContent = savedSettings.name.charAt(0).toUpperCase();
     });
+    document.querySelectorAll("[data-user-role]").forEach(function (element) {
+      element.textContent = savedSettings.roleLabel || "UGM Student";
+    });
   }
 
   global.GamadiemFinance = {
+    CATEGORY_DEFS: CATEGORY_DEFS,
     attachThousandsFormatter: attachThousandsFormatter,
     calculateBalances: calculateBalances,
+    calculateCategorySpending: calculateCategorySpending,
+    categoryKeyFromLabel: categoryKeyFromLabel,
     clearSession: clearSession,
     formatCurrency: formatCurrency,
     getCurrentCycleWindow: getCurrentCycleWindow,
@@ -578,8 +712,14 @@
     normalizeRtdbList: normalizeRtdbList,
     normalizeSettings: normalizeSettings,
     parseMoneyInput: parseMoneyInput,
+    readCustomSpots: readCustomSpots,
     readHistory: readHistory,
     renderUserIdentity: renderUserIdentity,
+    saveCustomSpots: function (spots) {
+      const clean = persistCustomSpotsLocal(spots);
+      syncAccountToRtdb(true);
+      return clean;
+    },
     saveHistory: saveHistory,
     saveSettings: saveSettings,
     settleCompletedCycle: settleCompletedCycle,
@@ -701,6 +841,7 @@
     let settings = null;
     let history = [];
     const wishlist = readWishlistLocal();
+    const customSpots = readCustomSpots();
     try {
       settings = readSettings();
       // RTDB rules validate newData.child('amount').isNumber().
@@ -715,7 +856,8 @@
 
     const account = Object.assign({}, users[activeEmail] || {}, {
       history: history,
-      wishlist: wishlist
+      wishlist: wishlist,
+      customSpots: customSpots
     });
     if (settings) {
       Object.assign(account, {
@@ -753,6 +895,7 @@
       settings: settings,
       history: history,
       wishlist: wishlist,
+      customSpots: customSpots,
       updatedAt: Date.now()
     }).then(function () {
       if (fb.status === "permission-denied") {
@@ -881,6 +1024,15 @@
         const normalizedWishlist = normalizeRtdbList(rawWishlist);
         localStorage.setItem("wishlist", JSON.stringify(normalizedWishlist));
         updatedAccount.wishlist = normalizedWishlist;
+      }
+
+      const rawCustomSpots = remote.customSpots !== undefined
+        ? remote.customSpots
+        : (remote.account && remote.account.customSpots !== undefined ? remote.account.customSpots : undefined);
+      if (rawCustomSpots !== undefined) {
+        const normalizedSpots = normalizeRtdbList(rawCustomSpots).filter(isValidCustomSpot);
+        localStorage.setItem(CUSTOM_SPOTS_KEY, JSON.stringify(normalizedSpots));
+        updatedAccount.customSpots = normalizedSpots;
       }
 
       if (Object.keys(updatedAccount).length > 0) {

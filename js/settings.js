@@ -33,13 +33,17 @@ if (!authenticated) {
     { key: "food", input: document.getElementById("budgetFood"), hint: document.getElementById("budgetFoodDaily") },
     { key: "transport", input: document.getElementById("budgetTransport"), hint: document.getElementById("budgetTransportDaily") },
     { key: "groceries", input: document.getElementById("budgetGroceries"), hint: document.getElementById("budgetGroceriesDaily") },
-    { key: "social", input: document.getElementById("budgetSocial"), hint: document.getElementById("budgetSocialDaily") }
-  ];
+    { key: "social", input: document.getElementById("budgetSocial"), hint: document.getElementById("budgetSocialDaily") },
+    { key: "bills", input: document.getElementById("budgetBills"), hint: document.getElementById("budgetBillsDaily") },
+    { key: "academic", input: document.getElementById("budgetAcademic"), hint: document.getElementById("budgetAcademicDaily") }
+  ].filter(function (field) { return field.input && field.hint; });
+  const roleSelect = document.getElementById("settingsRole");
 
   let settings = null;
   let feedbackTimer;
 
   function showFeedback(message, isError) {
+    feedback.classList.remove("has-action");
     feedback.textContent = message;
     feedback.classList.toggle("error", Boolean(isError));
     feedback.classList.add("visible");
@@ -139,6 +143,16 @@ if (!authenticated) {
 
   function populateForm(savedSettings) {
     document.getElementById("settingsName").value = savedSettings.name;
+    if (roleSelect) {
+      const role = savedSettings.roleLabel || "UGM Student";
+      if (!Array.from(roleSelect.options).some(function (o) { return o.value === role; })) {
+        const opt = document.createElement("option");
+        opt.value = role;
+        opt.textContent = role;
+        roleSelect.appendChild(opt);
+      }
+      roleSelect.value = role;
+    }
     if (cycleStartDateInput) cycleStartDateInput.value = savedSettings.cycleStartDate;
     if (cycleModeSelect) cycleModeSelect.value = savedSettings.cycleMode === "monthly" ? "monthly" : "fixed";
     document.getElementById("totalAllowance").value = savedSettings.totalAllowance.toLocaleString("id-ID");
@@ -184,6 +198,33 @@ if (!authenticated) {
   });
   window.addEventListener("hashchange", function () {
     showPanel(window.location.hash === "#budget" ? "budget" : "settings", false);
+
+    // Mobile: collapsible grouped settings (first group open, others folded)
+    const settingsGroups = Array.from(document.querySelectorAll(".settings-group"));
+    const mobileQuery = window.matchMedia("(max-width: 860px)");
+    settingsGroups.forEach(function (group, idx) {
+      const toggle = group.querySelector(".settings-group-toggle");
+      if (!toggle) return;
+      toggle.addEventListener("click", function () {
+        const collapsed = group.classList.toggle("is-collapsed");
+        toggle.setAttribute("aria-expanded", String(!collapsed));
+      });
+      if (mobileQuery.matches && idx > 0) {
+        group.classList.add("is-collapsed");
+        toggle.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener("input", function () {
+        if (!searchInput.value.trim()) return;
+        settingsGroups.forEach(function (group) {
+          group.classList.remove("is-collapsed");
+          const toggle = group.querySelector(".settings-group-toggle");
+          if (toggle) toggle.setAttribute("aria-expanded", "true");
+        });
+      });
+    }
   });
 
   try {
@@ -302,6 +343,33 @@ if (!authenticated) {
 
   showPanel(window.location.hash === "#budget" ? "budget" : "settings", false);
 
+  // Mobile: collapsible grouped settings (first group open, others folded)
+  const settingsGroups = Array.from(document.querySelectorAll(".settings-group"));
+  const mobileQuery = window.matchMedia("(max-width: 860px)");
+  settingsGroups.forEach(function (group, idx) {
+    const toggle = group.querySelector(".settings-group-toggle");
+    if (!toggle) return;
+    toggle.addEventListener("click", function () {
+      const collapsed = group.classList.toggle("is-collapsed");
+      toggle.setAttribute("aria-expanded", String(!collapsed));
+    });
+    if (mobileQuery.matches && idx > 0) {
+      group.classList.add("is-collapsed");
+      toggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  if (searchInput) {
+    searchInput.addEventListener("input", function () {
+      if (!searchInput.value.trim()) return;
+      settingsGroups.forEach(function (group) {
+        group.classList.remove("is-collapsed");
+        const toggle = group.querySelector(".settings-group-toggle");
+        if (toggle) toggle.setAttribute("aria-expanded", "true");
+      });
+    });
+  }
+
   if (searchInput) {
     searchInput.addEventListener("input", applySettingsSearch);
     searchInput.addEventListener("search", applySettingsSearch);
@@ -389,6 +457,8 @@ if (!authenticated) {
 
     const draftSettings = finance.normalizeSettings({
       name: name,
+      roleLabel: roleSelect ? roleSelect.value : settings.roleLabel,
+      monthlySnapshots: settings.monthlySnapshots,
       totalAllowance: totalAllowance,
       rentPrice: settings.rentPrice,
       electricity: settings.electricity,
@@ -517,6 +587,8 @@ if (!authenticated) {
 
     const updatedSettings = finance.normalizeSettings({
       name: settings.name,
+      roleLabel: settings.roleLabel,
+      monthlySnapshots: settings.monthlySnapshots,
       totalAllowance: settings.totalAllowance,
       rentPrice: rentPrice,
       electricity: electricity,
@@ -540,7 +612,9 @@ if (!authenticated) {
       settings = finance.saveSettings(updatedSettings);
       populateForm(settings);
       const variablePool = settings.totalAllowance - settings.rentPrice - settings.electricity - settings.savingTarget;
-      const totalAllocated = settings.budgets.food + settings.budgets.transport + settings.budgets.groceries + settings.budgets.social;
+      const totalAllocated = Object.keys(settings.budgets).reduce(function (sum, key) {
+        return sum + (Number(settings.budgets[key]) || 0);
+      }, 0);
       const remainingVariable = variablePool - totalAllocated;
       showFeedback(
         remainingVariable < 0

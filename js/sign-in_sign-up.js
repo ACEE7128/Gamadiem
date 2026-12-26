@@ -4,6 +4,15 @@ const STORAGE_ACTIVE_USER_KEY = 'gamadiem_active_user';
 let state = createEmptyState();
 let verifiedRecoveryAccount = null;
 let verifiedRecoveryEmail = null;
+let activeAuthMode = 'signin';
+let activeSignUpStep = 1;
+
+function authT(key, fallback) {
+    if (window.GamadiemI18n && typeof window.GamadiemI18n.t === 'function') {
+        return window.GamadiemI18n.t(key, fallback);
+    }
+    return fallback;
+}
 
 const ugmAlternatives = [
     { name: 'Kantin FMIPA UGM', desc: 'Area Sekip UGM', minPrice: 10000, maxPrice: 16000, mapQuery: '-7.7688,110.3802' },
@@ -38,9 +47,41 @@ window.addEventListener('DOMContentLoaded', () => {
             handleForgotPassword();
         });
     }
-    document.getElementById('expenseForm').addEventListener('submit', event => {
-        event.preventDefault();
-        handleAddExpense();
+    const demoBtn = document.getElementById('instantDemoBtn');
+    if (demoBtn) {
+        demoBtn.addEventListener('click', handleInstantDemo);
+    }
+    const nextBtn = document.getElementById('signupNextBtn');
+    if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+            if (validateSignUpStep1()) {
+                setSignUpStep(2);
+                const allowanceEl = document.getElementById('regAllowance');
+                if (allowanceEl) allowanceEl.focus();
+            }
+        });
+    }
+    const backBtn = document.getElementById('signupBackBtn');
+    if (backBtn) {
+        backBtn.addEventListener('click', () => setSignUpStep(1));
+    }
+    const pill1 = document.getElementById('stepperPill1');
+    const pill2 = document.getElementById('stepperPill2');
+    if (pill1) pill1.addEventListener('click', () => setSignUpStep(1));
+    if (pill2) {
+        pill2.addEventListener('click', () => {
+            if (validateSignUpStep1()) setSignUpStep(2);
+        });
+    }
+    const expenseForm = document.getElementById('expenseForm');
+    if (expenseForm) {
+        expenseForm.addEventListener('submit', event => {
+            event.preventDefault();
+            handleAddExpense();
+        });
+    }
+    window.addEventListener('gamadiem-lang-change', () => {
+        updateAuthHeadingForMode(activeAuthMode);
     });
 });
 
@@ -160,12 +201,85 @@ function resetRecoveryFormState() {
     if (submitBtn) submitBtn.textContent = 'Verify Account';
 }
 
+function setSignUpStep(step) {
+    activeSignUpStep = step === 2 ? 2 : 1;
+    const step1 = document.getElementById('signupStep1');
+    const step2 = document.getElementById('signupStep2');
+    const pill1 = document.getElementById('stepperPill1');
+    const pill2 = document.getElementById('stepperPill2');
+    if (step1) step1.classList.toggle('hidden', activeSignUpStep !== 1);
+    if (step2) step2.classList.toggle('hidden', activeSignUpStep !== 2);
+    if (pill1) {
+        pill1.classList.toggle('active', activeSignUpStep === 1);
+        pill1.setAttribute('aria-selected', String(activeSignUpStep === 1));
+    }
+    if (pill2) {
+        pill2.classList.toggle('active', activeSignUpStep === 2);
+        pill2.setAttribute('aria-selected', String(activeSignUpStep === 2));
+    }
+}
+
+function validateSignUpStep1() {
+    const nameEl = document.getElementById('regName');
+    const emailEl = document.getElementById('regEmail');
+    const passEl = document.getElementById('regPassword');
+    const name = nameEl ? nameEl.value.trim() : '';
+    const email = emailEl ? emailEl.value.trim().toLowerCase() : '';
+    const password = passEl ? passEl.value : '';
+
+    if (!name) {
+        showAuthAlert('Please enter your nickname.');
+        if (nameEl) nameEl.focus();
+        return false;
+    }
+    if (!email) {
+        showAuthAlert('Please enter a username or email.');
+        if (emailEl) emailEl.focus();
+        return false;
+    }
+    if (password.length < 4) {
+        showAuthAlert('Password must be at least 4 characters.');
+        if (passEl) passEl.focus();
+        return false;
+    }
+    const users = readUsers();
+    if (!users) return false;
+    if (users[email]) {
+        showAuthAlert('That username or email is already registered. Please sign in.');
+        if (emailEl) emailEl.focus();
+        return false;
+    }
+    document.getElementById('authAlertBox').classList.add('hidden');
+    return true;
+}
+
+function updateAuthHeadingForMode(mode) {
+    const isSignUp = mode === 'signup';
+    const isForgot = mode === 'forgot';
+    const titleEl = document.getElementById('authTitleText');
+    const welcomeEl = document.querySelector('.welcome-copy');
+    if (titleEl) {
+        const titleKey = isSignUp ? 'auth.signUpTitle' : (isForgot ? 'auth.resetTitle' : 'auth.loginTitle');
+        const titleFallback = isSignUp ? 'Sign Up' : (isForgot ? 'Reset Password' : 'Login');
+        titleEl.setAttribute('data-i18n', titleKey);
+        titleEl.textContent = authT(titleKey, titleFallback);
+    }
+    if (welcomeEl) {
+        const welcomeKey = isSignUp ? 'auth.startSaving' : (isForgot ? 'auth.accountRecovery' : 'auth.welcomeBack');
+        const welcomeFallback = isSignUp ? 'Start Saving!' : (isForgot ? 'Account Recovery' : 'Welcome Back!');
+        welcomeEl.setAttribute('data-i18n', welcomeKey);
+        welcomeEl.textContent = authT(welcomeKey, welcomeFallback);
+    }
+}
+
 function switchAuthMode(mode) {
+    activeAuthMode = mode;
     const isSignUp = mode === 'signup';
     const isForgot = mode === 'forgot';
     const forgotForm = document.getElementById('forgotPasswordForm');
 
     resetRecoveryFormState();
+    if (isSignUp) setSignUpStep(1);
     document.querySelector('.auth-stage').classList.toggle('signup-mode', isSignUp);
     document.getElementById('signInForm').classList.toggle('hidden', isSignUp || isForgot);
     document.getElementById('signUpForm').classList.toggle('hidden', !isSignUp);
@@ -173,12 +287,7 @@ function switchAuthMode(mode) {
 
     document.getElementById('tabBtnSignIn').classList.toggle('active', !isSignUp);
     document.getElementById('tabBtnSignUp').classList.toggle('active', isSignUp);
-    document.getElementById('authTitleText').textContent = isSignUp
-        ? 'Sign Up'
-        : (isForgot ? 'Reset Password' : 'Login');
-    document.querySelector('.welcome-copy').textContent = isSignUp
-        ? 'Start Saving!'
-        : (isForgot ? 'Account Recovery' : 'Welcome Back!');
+    updateAuthHeadingForMode(mode);
     document.getElementById('authAlertBox').classList.add('hidden');
 }
 
@@ -301,11 +410,161 @@ async function handleForgotPassword() {
     document.getElementById('loginPassword').focus();
 }
 
+function handleInstantDemo() {
+    const users = readUsers();
+    if (!users) return;
+
+    const now = new Date();
+    const todayKey = GamadiemFinance.localDateKey(now);
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const twoDaysAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 2);
+    const cycleStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const cycleStartKey = GamadiemFinance.localDateKey(cycleStart);
+
+    const demoEmail = 'demo@gamadiem.ugm';
+    const demoSettings = GamadiemFinance.normalizeSettings({
+        name: 'Rhesa',
+        roleLabel: 'UGM Student',
+        totalAllowance: 2500000,
+        rentPrice: 500000,
+        electricity: 150000,
+        cycleDurationDays: 30,
+        cycleMode: 'monthly',
+        savingTarget: 350000,
+        cycleStartDate: cycleStartKey,
+        extraFunds: 150000,
+        extraFundsCycleStart: cycleStartKey,
+        rolloverSavings: 120000,
+        lastSettledCycleStart: cycleStartKey,
+        budgets: {
+            food: 850000,
+            transport: 200000,
+            groceries: 150000,
+            social: 150000,
+            bills: 150000,
+            academic: 100000
+        }
+    });
+
+    const demoHistory = [
+        {
+            id: 'demo-tx-1',
+            name: 'Nasi Telur & Es Teh',
+            amount: 16000,
+            category: 'Food',
+            notes: 'Kantin FMIPA UGM',
+            date: todayKey,
+            createdAt: now.toISOString()
+        },
+        {
+            id: 'demo-tx-2',
+            name: 'Gojek ke Pogung',
+            amount: 12000,
+            category: 'Transport',
+            notes: 'After afternoon class',
+            date: todayKey,
+            createdAt: now.toISOString()
+        },
+        {
+            id: 'demo-tx-3',
+            type: 'income',
+            name: 'Freelance UI Lab Assist',
+            amount: 150000,
+            category: 'Income',
+            notes: 'Mid-month extra funds top-up',
+            date: GamadiemFinance.localDateKey(yesterday),
+            createdAt: yesterday.toISOString()
+        },
+        {
+            id: 'demo-tx-4',
+            name: 'Paket Kuota 25GB',
+            amount: 65000,
+            category: 'Bills & Data',
+            notes: 'Monthly mobile data',
+            date: GamadiemFinance.localDateKey(yesterday),
+            createdAt: yesterday.toISOString()
+        },
+        {
+            id: 'demo-tx-5',
+            name: 'Print & Jilid Laporan Praktikum',
+            amount: 24000,
+            category: 'Academic',
+            notes: 'Fotokopi Klebengan',
+            date: GamadiemFinance.localDateKey(twoDaysAgo),
+            createdAt: twoDaysAgo.toISOString()
+        },
+        {
+            id: 'demo-tx-6',
+            name: 'Kopi Susu Gula Aren',
+            amount: 18000,
+            category: 'Social',
+            notes: 'Group study session',
+            date: GamadiemFinance.localDateKey(twoDaysAgo),
+            createdAt: twoDaysAgo.toISOString()
+        }
+    ];
+
+    const demoWishlist = [
+        { id: 'demo-wish-1', name: 'Sony WH-CH520 Headphones', amount: 649000 },
+        { id: 'demo-wish-2', name: 'SSD External 500GB', amount: 780000 }
+    ];
+
+    const demoCustomSpots = [
+        {
+            id: 'demo-spot-1',
+            name: 'SGPC Bu Wiryo 1959',
+            category: 'Rice Meals',
+            minPrice: 15000,
+            maxPrice: 23000,
+            area: 'Near Fakultas Peternakan UGM',
+            location: '-7.7669,110.3834',
+            custom: true
+        }
+    ];
+
+    try {
+        users[demoEmail] = {
+            ...createEmptyState(),
+            user: 'Rhesa',
+            email: demoEmail,
+            password: 'demo',
+            allowance: 2500000,
+            rentPrice: 500000,
+            electricity: 150000,
+            savingsTarget: 350000,
+            daysLeft: 30,
+            piggyBank: 470000,
+            expenses: [],
+            userSettings: demoSettings,
+            history: demoHistory,
+            wishlist: demoWishlist,
+            customSpots: demoCustomSpots
+        };
+        localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+        localStorage.setItem('wishlist', JSON.stringify(demoWishlist));
+        localStorage.setItem('gamadiem_custom_spots', JSON.stringify(demoCustomSpots));
+        GamadiemFinance.initializeSession(demoEmail, demoSettings, demoHistory);
+        window.location.assign('dashboard.html');
+    } catch (error) {
+        showAuthAlert('Could not start the instant demo in this browser.');
+        console.error('Instant demo failed:', error);
+    }
+}
+
 async function handleSignUp() {
+    if (!validateSignUpStep1()) {
+        setSignUpStep(1);
+        return;
+    }
+
     const name = document.getElementById('regName').value.trim();
+    const roleEl = document.getElementById('regRole');
+    const roleLabel = roleEl && roleEl.value ? roleEl.value : 'UGM Student';
     const email = document.getElementById('regEmail').value.trim().toLowerCase();
     const password = document.getElementById('regPassword').value;
     const allowance = cleanNumber(document.getElementById('regAllowance').value);
+    const fixedBillsEl = document.getElementById('regFixedBills');
+    const fixedBills = fixedBillsEl ? cleanNumber(fixedBillsEl.value) : 0;
     const savings = cleanNumber(document.getElementById('regSavings').value);
     const days = Number(document.getElementById('regDays').value);
     const cycleStartEl = document.getElementById('regCycleStart');
@@ -315,22 +574,29 @@ async function handleSignUp() {
         : GamadiemFinance.localDateKey(new Date());
     const cycleMode = cycleModeEl && cycleModeEl.value === 'monthly' ? 'monthly' : 'fixed';
 
-    if (!name || !email || password.length < 4 || allowance <= 0 || savings < 0 || days < 1 || days > 60) {
-        showAuthAlert('Please check your nickname, username/email, password (min. 4 characters), and budget settings.');
+    if (allowance <= 0 || fixedBills < 0 || savings < 0 || days < 1 || days > 60) {
+        showAuthAlert('Please enter a valid monthly allowance, fixed rent/bills, savings target, and cycle duration (1–60 days).');
+        return;
+    }
+
+    if (fixedBills + savings > allowance) {
+        showAuthAlert('Your fixed rent/bills plus savings target exceed your total allowance. Please adjust them so you have spendable funds.');
         return;
     }
 
     const users = readUsers();
     if (!users) return;
     if (users[email]) {
+        setSignUpStep(1);
         showAuthAlert('That username or email is already registered. Please sign in.');
         return;
     }
 
     const userSettings = GamadiemFinance.normalizeSettings({
         name,
+        roleLabel,
         totalAllowance: allowance,
-        rentPrice: 0,
+        rentPrice: fixedBills,
         electricity: 0,
         cycleDurationDays: days,
         cycleMode,
@@ -350,6 +616,8 @@ async function handleSignUp() {
         email,
         password,
         allowance,
+        rentPrice: fixedBills,
+        electricity: 0,
         savingsTarget: savings,
         daysLeft: days,
         piggyBank: savings,
@@ -362,6 +630,8 @@ async function handleSignUp() {
     try {
         users[email] = state;
         localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+        localStorage.setItem('wishlist', JSON.stringify([]));
+        localStorage.setItem('gamadiem_custom_spots', JSON.stringify([]));
         GamadiemFinance.initializeSession(email, userSettings, []);
     } catch (error) {
         showAuthAlert('Could not save account data in this browser.');

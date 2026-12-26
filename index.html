@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="css/sign-in_sign-up.css">
     <link rel="stylesheet" href="css/dark-theme.css">
+    <script src="js/i18n.js"></script>
     <script src="js/theme.js"></script>
     <script type="module" async src="js/firebase-config.js"></script>
 </head>
@@ -25,9 +26,9 @@
             </a>
             <nav class="auth-nav" aria-label="Account">
                 <button id="tabBtnSignIn" class="auth-nav-button active" type="button"
-                    onclick="switchAuthMode('signin')">Sign In</button>
+                    data-i18n="auth.signInTab" onclick="switchAuthMode('signin')">Sign In</button>
                 <button id="tabBtnSignUp" class="auth-nav-button" type="button"
-                    onclick="switchAuthMode('signup')">Sign Up</button>
+                    data-i18n="auth.signUpTab" onclick="switchAuthMode('signup')">Sign Up</button>
             </nav>
         </header>
 
@@ -35,9 +36,9 @@
             <div class="auth-deck">
                 <section class="auth-card" aria-labelledby="authTitleText">
                     <div class="auth-heading">
-                        <p class="welcome-copy">Welcome Back!</p>
-                        <h1 id="authTitleText">Login</h1>
-                        <p class="auth-sub">A calm little planner for daily student budgets around UGM.</p>
+                        <p class="welcome-copy" data-i18n="auth.welcomeBack">Welcome Back!</p>
+                        <h1 id="authTitleText" data-i18n="auth.loginTitle">Login</h1>
+                        <p class="auth-sub" data-i18n="auth.sub">A calm little planner for daily student budgets around UGM — open to everyone.</p>
                     </div>
 
                     <div class="auth-body">
@@ -45,31 +46,39 @@
 
                         <form id="signInForm">
                             <div class="form-group">
-                                <label for="loginEmail">Username or Email</label>
+                                <label for="loginEmail" data-i18n="auth.emailLabel">Username or Email</label>
                                 <div class="input-shell">
                                     <input type="text" id="loginEmail" autocomplete="username"
+                                        data-i18n-placeholder="auth.emailPlaceholder"
                                         placeholder="Enter username or email" required>
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label for="loginPassword">Password</label>
+                                <label for="loginPassword" data-i18n="auth.passwordLabel">Password</label>
                                 <div class="input-shell password-shell">
                                     <input type="password" id="loginPassword" autocomplete="current-password"
+                                        data-i18n-placeholder="auth.passwordPlaceholder"
                                         placeholder="Enter password" required>
                                     <button type="button" class="field-icon icon-button eye-icon"
                                         aria-label="Show password"
                                         onclick="togglePassword('loginPassword', this)"></button>
                                 </div>
                             </div>
-                            <button type="submit" class="btn btn-primary auth-submit">Sign In</button>
+                            <button type="submit" class="btn btn-primary auth-submit" data-i18n="auth.signInBtn">Sign In</button>
+                            <button type="button" id="instantDemoBtn" class="btn auth-demo-btn">
+                                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                                </svg>
+                                <span data-i18n="auth.demoBtn">Try Instant Demo (No Sign-Up)</span>
+                            </button>
                             <p class="auth-forgot-row">
                                 <button type="button" class="auth-switch-link" id="forgotPasswordBtn"
-                                    onclick="switchAuthMode('forgot')">Forgot password?</button>
+                                    data-i18n="auth.forgotBtn" onclick="switchAuthMode('forgot')">Forgot password?</button>
                             </p>
                             <p class="auth-switch-copy">
-                                Don't have an account?
+                                <span data-i18n="auth.noAccount">Don't have an account?</span>
                                 <button type="button" class="auth-switch-link"
-                                    onclick="switchAuthMode('signup')">Sign Up</button>
+                                    data-i18n="auth.signUpTab" onclick="switchAuthMode('signup')">Sign Up</button>
                             </p>
                         </form>
 
@@ -123,46 +132,83 @@
                             </p>
                         </form>
 
-                        <form id="signUpForm" class="hidden signup-form">
-                            <div class="signup-grid">
-                                <div class="signup-col">
-                                    <div class="form-group">
-                                        <label for="regName">Nickname</label>
+                        <form id="signUpForm" class="hidden signup-form" novalidate>
+                            <div class="signup-stepper" role="tablist" aria-label="Sign up steps">
+                                <button type="button" class="stepper-pill active" id="stepperPill1" data-step="1" aria-selected="true">
+                                    <span data-i18n="auth.step1Pill">1. Account</span>
+                                </button>
+                                <button type="button" class="stepper-pill" id="stepperPill2" data-step="2" aria-selected="false">
+                                    <span data-i18n="auth.step2Pill">2. Allowance &amp; Rent</span>
+                                </button>
+                            </div>
+
+                            <div id="signupStep1" class="signup-step-pane">
+                                <div class="form-row">
+                                    <div class="form-group flex-1">
+                                        <label for="regName" data-i18n="auth.nicknameLabel">Nickname</label>
                                         <div class="input-shell">
-                                            <input type="text" id="regName" autocomplete="name" placeholder="e.g. Raka"
+                                            <input type="text" id="regName" autocomplete="name" placeholder="e.g. Rhesa"
                                                 required>
                                         </div>
                                     </div>
-                                    <div class="form-group">
-                                        <label for="regEmail">Username or Email</label>
+                                    <div class="form-group flex-1">
+                                        <label for="regRole" data-i18n="auth.roleLabel">Profile Role</label>
                                         <div class="input-shell">
-                                            <input type="text" id="regEmail" autocomplete="username"
-                                                placeholder="username or email" required>
-                                        </div>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="regPassword">Password</label>
-                                        <div class="input-shell password-shell">
-                                            <input type="password" id="regPassword" minlength="4"
-                                                autocomplete="new-password" placeholder="Min. 4 characters" required>
-                                            <button type="button" class="field-icon icon-button eye-icon"
-                                                aria-label="Show password"
-                                                onclick="togglePassword('regPassword', this)"></button>
+                                            <select id="regRole">
+                                                <option value="UGM Student" data-i18n="auth.roleUgm">UGM Student</option>
+                                                <option value="University Student" data-i18n="auth.roleStudent">University Student</option>
+                                                <option value="Personal Planner" data-i18n="auth.rolePersonal">Personal Planner</option>
+                                            </select>
                                         </div>
                                     </div>
                                 </div>
+                                <div class="form-group">
+                                    <label for="regEmail" data-i18n="auth.emailLabel">Username or Email</label>
+                                    <div class="input-shell">
+                                        <input type="text" id="regEmail" autocomplete="username"
+                                            data-i18n-placeholder="auth.emailPlaceholder"
+                                            placeholder="Enter username or email" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="regPassword" data-i18n="auth.passwordLabel">Password</label>
+                                    <div class="input-shell password-shell">
+                                        <input type="password" id="regPassword" minlength="4"
+                                            autocomplete="new-password" placeholder="Min. 4 characters" required>
+                                        <button type="button" class="field-icon icon-button eye-icon"
+                                            aria-label="Show password"
+                                            onclick="togglePassword('regPassword', this)"></button>
+                                    </div>
+                                </div>
+                                <div class="signup-footer">
+                                    <button type="button" id="signupNextBtn" class="btn btn-primary auth-submit" data-i18n="auth.nextStepBtn">Continue to Budget Plan →</button>
+                                    <p class="auth-switch-copy">
+                                        <span data-i18n="auth.hasAccount">Already have an account?</span>
+                                        <button type="button" class="auth-switch-link"
+                                            data-i18n="auth.signInTab" onclick="switchAuthMode('signin')">Sign In</button>
+                                    </p>
+                                </div>
+                            </div>
 
-                                <div class="signup-col">
-                                    <div class="form-row">
-                                        <div class="form-group flex-1">
-                                            <label for="regAllowance">Allowance (Rp)</label>
+                            <div id="signupStep2" class="signup-step-pane hidden">
+                                <div class="signup-grid signup-step2-grid">
+                                    <div class="signup-col">
+                                        <div class="form-group">
+                                            <label for="regAllowance" data-i18n="auth.allowanceLabel">Monthly Allowance (Rp)</label>
                                             <div class="input-shell">
                                                 <input type="text" id="regAllowance" inputmode="numeric"
                                                     placeholder="2.500.000" oninput="formatRupiah(this)" required>
                                             </div>
                                         </div>
-                                        <div class="form-group flex-1">
-                                            <label for="regSavings">Savings Target (Rp)</label>
+                                        <div class="form-group">
+                                            <label for="regFixedBills" data-i18n="auth.fixedBillsLabel">Fixed Rent &amp; Electricity (Rp)</label>
+                                            <div class="input-shell">
+                                                <input type="text" id="regFixedBills" inputmode="numeric"
+                                                    placeholder="650.000 (0 if already covered)" oninput="formatRupiah(this)">
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="regSavings" data-i18n="auth.savingsLabel">Savings Target (Rp)</label>
                                             <div class="input-shell">
                                                 <input type="text" id="regSavings" inputmode="numeric"
                                                     placeholder="300.000" oninput="formatRupiah(this)" required>
@@ -170,58 +216,62 @@
                                         </div>
                                     </div>
 
-                                    <div class="form-group">
-                                        <label for="regCycleStart">Cycle Start Date (Payday)</label>
-                                        <div class="input-shell">
-                                            <input type="date" id="regCycleStart" required>
-                                        </div>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label for="regDays">Cycle Schedule</label>
-                                        <div class="cycle-control">
-                                            <input type="number" id="regDays" value="30" min="1" max="60" required>
-                                            <input type="hidden" id="regCycleMode" value="monthly">
-                                            <div class="cycle-presets" role="group" aria-label="Quick cycle presets">
-                                                <button type="button" class="cycle-chip active" data-mode="monthly" data-days="30" aria-pressed="true">Monthly</button>
-                                                <button type="button" class="cycle-chip" data-mode="fixed" data-days="7" aria-pressed="false">7 Days</button>
-                                                <button type="button" class="cycle-chip" data-mode="fixed" data-days="14" aria-pressed="false">14 Days</button>
-                                                <button type="button" class="cycle-chip" data-mode="fixed" data-days="30" aria-pressed="false">30 Days</button>
+                                    <div class="signup-col">
+                                        <div class="form-group">
+                                            <label for="regCycleStart" data-i18n="auth.cycleStartLabel">Cycle Start Date (Payday)</label>
+                                            <div class="input-shell">
+                                                <input type="date" id="regCycleStart" required>
                                             </div>
                                         </div>
-                                    </div>
 
-                                    <div class="live-preview-card" id="signupLivePreview" aria-live="polite">
-                                        <div class="preview-header">
-                                            <span class="preview-badge">Live Preview</span>
-                                            <span class="preview-cycle-tag" id="previewCycleLabel">30-day cycle</span>
-                                        </div>
-                                        <div class="preview-hero">
-                                            <span class="preview-label">Daily Safe Limit</span>
-                                            <strong class="preview-hero-value" id="previewDailyLimit">Rp 0 /
-                                                day</strong>
-                                        </div>
-                                        <div class="preview-metrics">
-                                            <div class="preview-metric">
-                                                <span class="preview-label">Spendable Balance</span>
-                                                <strong id="previewSpendable">Rp 0</strong>
+                                        <div class="form-group">
+                                            <label for="regDays" data-i18n="auth.cycleScheduleLabel">Cycle Schedule</label>
+                                            <div class="cycle-control">
+                                                <input type="number" id="regDays" value="30" min="1" max="60" required>
+                                                <input type="hidden" id="regCycleMode" value="monthly">
+                                                <div class="cycle-presets" role="group" aria-label="Quick cycle presets">
+                                                    <button type="button" class="cycle-chip active" data-mode="monthly" data-days="30" aria-pressed="true" data-i18n="auth.cycleMonthly">Monthly</button>
+                                                    <button type="button" class="cycle-chip" data-mode="fixed" data-days="7" aria-pressed="false" data-i18n="auth.cycle7d">7 Days</button>
+                                                    <button type="button" class="cycle-chip" data-mode="fixed" data-days="14" aria-pressed="false" data-i18n="auth.cycle14d">14 Days</button>
+                                                    <button type="button" class="cycle-chip" data-mode="fixed" data-days="30" aria-pressed="false" data-i18n="auth.cycle30d">30 Days</button>
+                                                </div>
                                             </div>
-                                            <div class="preview-metric">
-                                                <span class="preview-label">Virtual Piggy Bank</span>
-                                                <strong id="previewPiggy">Rp 0</strong>
+                                        </div>
+
+                                        <div class="live-preview-card" id="signupLivePreview" aria-live="polite">
+                                            <div class="preview-header">
+                                                <span class="preview-badge" data-i18n="auth.livePreview">Live Preview</span>
+                                                <span class="preview-cycle-tag" id="previewCycleLabel">Monthly cycle</span>
+                                            </div>
+                                            <div class="preview-hero">
+                                                <span class="preview-label" data-i18n="auth.dailySafeLimit">Daily Safe Limit</span>
+                                                <strong class="preview-hero-value" id="previewDailyLimit">Rp 0 / day</strong>
+                                            </div>
+                                            <div class="preview-metrics">
+                                                <div class="preview-metric">
+                                                    <span class="preview-label" data-i18n="auth.spendableBalance">Spendable Balance</span>
+                                                    <strong id="previewSpendable">Rp 0</strong>
+                                                </div>
+                                                <div class="preview-metric">
+                                                    <span class="preview-label" data-i18n="auth.piggyBank">Virtual Piggy Bank</span>
+                                                    <strong id="previewPiggy">Rp 0</strong>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="signup-footer">
-                                <button type="submit" class="btn btn-primary auth-submit">Create Account</button>
-                                <p class="auth-switch-copy">
-                                    Already have an account?
-                                    <button type="button" class="auth-switch-link"
-                                        onclick="switchAuthMode('signin')">Sign In</button>
-                                </p>
+                                <div class="signup-footer">
+                                    <div class="signup-step-actions">
+                                        <button type="button" id="signupBackBtn" class="btn auth-secondary-btn" data-i18n="auth.backStepBtn">← Back</button>
+                                        <button type="submit" class="btn btn-primary auth-submit-flex" data-i18n="auth.createAccountBtn">Create Account</button>
+                                    </div>
+                                    <p class="auth-switch-copy">
+                                        <span data-i18n="auth.hasAccount">Already have an account?</span>
+                                        <button type="button" class="auth-switch-link"
+                                            data-i18n="auth.signInTab" onclick="switchAuthMode('signin')">Sign In</button>
+                                    </p>
+                                </div>
                             </div>
                         </form>
                     </div>
@@ -229,8 +279,8 @@
 
                 <section class="auth-features" aria-label="Key Features">
                     <div class="auth-planner-intro">
-                        <h2>Spend thoughtfully, eat well on campus.</h2>
-                        <p>Keep rent, savings, and lunch money clearly separated—without spreadsheets.</p>
+                        <h2 data-i18n="auth.heroHeadline">Spend thoughtfully, eat well on campus.</h2>
+                        <p data-i18n="auth.heroCopy">Keep rent, savings, and lunch money clearly separated—without spreadsheets.</p>
                     </div>
 
                     <article class="feature-card">
@@ -242,8 +292,8 @@
                             </svg>
                         </span>
                         <div class="feature-copy">
-                            <h2>Safe-to-Spend Engine</h2>
-                            <p>Daily allowance updates automatically each cycle</p>
+                            <h2 data-i18n="auth.feat1Title">Safe-to-Spend Engine</h2>
+                            <p data-i18n="auth.feat1Desc">Rent, electricity &amp; savings are set aside upfront from day one</p>
                         </div>
                     </article>
 
@@ -256,8 +306,8 @@
                             </svg>
                         </span>
                         <div class="feature-copy">
-                            <h2>Virtual Piggy Bank</h2>
-                            <p>Set aside your savings goal upfront</p>
+                            <h2 data-i18n="auth.feat2Title">6 Category Budgets &amp; CSV Export</h2>
+                            <p data-i18n="auth.feat2Desc">Track Food, Transport, Bills, Academic &amp; export statements</p>
                         </div>
                     </article>
 
@@ -271,8 +321,8 @@
                             </svg>
                         </span>
                         <div class="feature-copy">
-                            <h2>A little lunch break</h2>
-                            <p>Affordable meals within walking distance of UGM</p>
+                            <h2 data-i18n="auth.feat3Title">UGM Lunch Guide + Custom Favorites</h2>
+                            <p data-i18n="auth.feat3Desc">Filter meals fitting today's limit &amp; save your own favorite spots</p>
                         </div>
                     </article>
                 </section>
@@ -379,6 +429,7 @@
     <script>
         (function () {
             const allowanceInput = document.getElementById('regAllowance');
+            const fixedBillsInput = document.getElementById('regFixedBills');
             const savingsInput = document.getElementById('regSavings');
             const daysInput = document.getElementById('regDays');
             const cycleStartInput = document.getElementById('regCycleStart');
@@ -407,12 +458,13 @@
 
             function updateLivePreview() {
                 const allowance = toNumber(allowanceInput.value);
+                const fixedBills = toNumber(fixedBillsInput ? fixedBillsInput.value : 0);
                 const savings = toNumber(savingsInput.value);
                 const mode = cycleModeInput ? cycleModeInput.value : 'fixed';
                 const rawDays = Math.floor(Number(daysInput.value) || 0);
                 const days = rawDays > 0 ? rawDays : 0;
 
-                const spendable = Math.max(0, allowance - savings);
+                const spendable = Math.max(0, allowance - fixedBills - savings);
                 const piggy = Math.max(0, savings);
                 const dailySafe = days > 0 && spendable > 0 ? Math.floor(spendable / days) : 0;
 
@@ -423,7 +475,7 @@
                     ? 'Monthly cycle'
                     : (days > 0 ? days : 0) + '-day cycle';
 
-                previewCard.classList.toggle('is-over-target', allowance > 0 && savings > allowance);
+                previewCard.classList.toggle('is-over-target', allowance > 0 && (fixedBills + savings) > allowance);
 
                 chips.forEach(function (chip) {
                     const chipMode = chip.dataset.mode || 'fixed';
@@ -446,8 +498,8 @@
                 updateLivePreview();
             });
 
-            [allowanceInput, savingsInput].forEach(function (el) {
-                el.addEventListener('input', updateLivePreview);
+            [allowanceInput, fixedBillsInput, savingsInput].forEach(function (el) {
+                if (el) el.addEventListener('input', updateLivePreview);
             });
 
             updateLivePreview();

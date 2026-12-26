@@ -92,6 +92,25 @@ html[data-theme="dark"] .day-tx-amount {
   color: var(--expense);
 }
 
+html[data-theme="dark"] .day-tx-amount.is-income {
+  color: var(--income);
+}
+
+html[data-theme="dark"] .topbar-quick-pill.lang-toggle-pill .lang-opt.is-active,
+html[data-theme="dark"] .topbar-theme-icon-btn,
+html[data-theme="dark"] .category-meters-link,
+html[data-theme="dark"] .mobile-quick-strip-label {
+  color: #F0CC88;
+}
+
+html[data-theme="dark"] .cat-meter-track {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="dark"] .cat-meter-badge.is-warn {
+  color: #F0CC88;
+}
+
 html[data-theme="dark"] .wishlist-progress-track {
   background: rgba(255, 255, 255, 0.1);
 }
@@ -164,6 +183,14 @@ html[data-theme="dark"] .mobile-brand {
     border-color: rgba(240, 204, 136, 0.45);
     color: var(--forest-ink);
     box-shadow: 0 4px 12px rgba(217, 170, 91, 0.24);
+  }
+
+  html[data-theme="dark"] .mobile-nav-fab,
+  html[data-theme="dark"] .mobile-quick-btn.is-primary {
+    background: #D9AA5B;
+    border-color: rgba(240, 204, 136, 0.55);
+    color: #090A0D;
+    box-shadow: 0 6px 18px rgba(217, 170, 91, 0.34);
   }
 }
 

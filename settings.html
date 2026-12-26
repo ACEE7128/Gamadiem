@@ -9,10 +9,12 @@
   <title>Settings — Gamadiem</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/settings.css">
   <link rel="stylesheet" href="css/dark-theme.css">
+  <script src="js/i18n.js"></script>
   <script src="js/theme.js"></script>
   <script type="module" async src="js/firebase-config.js"></script>
 </head>
@@ -39,7 +41,7 @@
             <path d="M9.5 20.5v-6h5v6" />
           </svg>
         </span>
-        <span class="nav-label">Home</span>
+        <span class="nav-label" data-i18n="nav.home">Home</span>
       </a>
       <a class="nav-item" href="history.html">
         <span class="nav-icon" aria-hidden="true">
@@ -48,7 +50,7 @@
             <path d="M4 19h16M7 15v-4M12 15V7M17 15v-6" />
           </svg>
         </span>
-        <span class="nav-label">History</span>
+        <span class="nav-label" data-i18n="nav.history">History</span>
       </a>
       <a class="nav-item recommendation" href="recommendation.html">
         <span class="nav-icon" aria-hidden="true">
@@ -58,7 +60,7 @@
             <path d="M9 7c0-1 1-1.3 1-2.5M14 7c0-1 1-1.3 1-2.5" />
           </svg>
         </span>
-        <span class="nav-label">Food</span>
+        <span class="nav-label" data-i18n="nav.food">Food</span>
       </a>
       <a class="nav-item active" href="settings.html" aria-current="page">
         <span class="nav-icon" aria-hidden="true">
@@ -69,7 +71,7 @@
               d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z" />
           </svg>
         </span>
-        <span class="nav-label">Settings</span>
+        <span class="nav-label" data-i18n="nav.settings">Settings</span>
       </a>
     </nav>
 
@@ -95,7 +97,8 @@
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" />
         </svg>
-        <input id="searchInput" type="search" placeholder="Search for anything..." aria-label="Search">
+        <input id="searchInput" type="search" data-i18n-placeholder="search.settings" placeholder="Search settings..."
+          aria-label="Search">
       </label>
       <div class="topbar-right">
         <div class="profile-menu">
@@ -104,7 +107,7 @@
             <span class="topbar-avatar" data-user-initial aria-hidden="true"></span>
             <span class="topbar-user-meta">
               <span class="topbar-user-name" data-user-name>Student</span>
-              <span class="topbar-user-role">UGM Student</span>
+              <span class="topbar-user-role" data-user-role>UGM Student</span>
             </span>
             <svg class="profile-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -114,14 +117,14 @@
           <div class="profile-dropdown hidden" role="menu" aria-label="Profile menu">
             <div class="profile-dropdown-header">
               <strong data-user-name>Student</strong>
-              <span>UGM Student</span>
+              <span data-user-role>UGM Student</span>
             </div>
             <a class="profile-menu-item" href="settings.html#budget" role="menuitem">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4 19h16M7 15v-4M12 15V7M17 15v-6" />
               </svg>
-              <span>Category Budgets</span>
+              <span data-i18n="topbar.categoryBudgets">Category Budgets</span>
             </a>
             <button type="button" class="profile-menu-item" data-theme-toggle="true" role="menuitem">
               <span class="theme-toggle-icon" aria-hidden="true"></span>
@@ -133,7 +136,7 @@
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
               </svg>
-              <span>Log out</span>
+              <span data-i18n="topbar.logout">Log out</span>
             </a>
           </div>
         </div>
@@ -142,116 +145,165 @@
 
     <main class="content settings-content">
       <header class="settings-header">
-        <span class="eyebrow">Preferences</span>
-        <h1 class="settings-title">Settings</h1>
-        <p class="settings-subtitle">Manage your allowance cycle, savings goal, and category allocations.</p>
+        <span class="eyebrow" data-i18n="set.eyebrow">Preferences &amp; Budgets</span>
+        <h1 class="settings-title" data-i18n="set.title">Settings</h1>
+        <p class="settings-subtitle" data-i18n="set.sub">Manage your allowance cycle, savings goal, and 6 category
+          allocations.</p>
       </header>
 
       <section class="settings-panel" id="settingsPanel" aria-labelledby="settingsPanelTitle">
         <div class="settings-panel-header">
-          <h2 id="settingsPanelTitle">Account &amp; Budget Preferences</h2>
-          <button type="button" class="settings-nav-btn" id="openBudgetPanelBtn">
-            Configure Category Budgets →
+          <h2 id="settingsPanelTitle" data-i18n="set.accountTitle">Account &amp; Budget Preferences</h2>
+          <button type="button" class="settings-nav-btn" id="openBudgetPanelBtn" data-i18n="set.openBudgetsBtn">
+            Configure 6 Category Budgets →
           </button>
         </div>
         <div class="settings-db-status" id="firebaseStatusBadge" role="status" aria-live="polite">
           Checking Firebase database connection...
         </div>
-        <form class="settings-form" id="settingsForm">
-          <div class="settings-field">
-            <label for="settingsName">Name</label>
-            <input id="settingsName" type="text" autocomplete="name" maxlength="80" required>
-          </div>
-          <div class="settings-field">
-            <label for="cycleStartDate">Cycle Start Date (Payday)</label>
-            <input id="cycleStartDate" type="date" required>
-          </div>
-          <div class="settings-field">
-            <label for="cycleMode">Cycle Schedule</label>
-            <select id="cycleMode">
-              <option value="monthly">Monthly (same date each month)</option>
-              <option value="fixed">Fixed number of days</option>
-            </select>
-          </div>
-          <div class="settings-field" id="cycleDurationField">
-            <label for="cycleDurationDays">Cycle Duration (Days)</label>
-            <input id="cycleDurationDays" type="number" min="1" max="365" step="1" required>
-          </div>
-          <div class="settings-field">
-            <label for="totalAllowance">Total Allowance (Rp)</label>
-            <input id="totalAllowance" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
-              autocomplete="off" required>
-          </div>
-          <div class="settings-field">
-            <label for="savingTarget">Savings Target (Rp)</label>
-            <input id="savingTarget" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
-              autocomplete="off" required>
-          </div>
-          <div class="settings-actions-row">
-            <button type="submit" class="settings-save">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" aria-hidden="true">
-                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" />
-                <path d="M17 21v-8H7v8M7 3v5h8" />
-              </svg>
-              <span>Save Changes</span>
-            </button>
-            <button type="button" class="settings-secondary-btn" id="startNewCycleBtn">
-              Start New Cycle Today
-            </button>
-          </div>
-        </form>
 
-        <div class="settings-subsection" id="changePasswordSection">
-          <div class="settings-subsection-head">
-            <h3 class="settings-subsection-title">Change Password</h3>
-            <p class="settings-subsection-sub">Update the password for your active Gamadiem account.</p>
+        <div class="settings-group">
+          <button type="button" class="settings-group-toggle" aria-expanded="true">
+            <span>1. Allowance &amp; Payday Cycle</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          <div class="settings-group-body">
+            <form class="settings-form" id="settingsForm">
+              <div class="settings-field">
+                <label for="settingsName" data-i18n="set.nameLabel">Display Name</label>
+                <input id="settingsName" type="text" autocomplete="name" maxlength="80" required>
+              </div>
+              <div class="settings-field">
+                <label for="settingsRole" data-i18n="set.roleLabel">Profile Role</label>
+                <select id="settingsRole">
+                  <option value="UGM Student" data-i18n="auth.roleUgm">UGM Student</option>
+                  <option value="University Student" data-i18n="auth.roleStudent">University Student</option>
+                  <option value="Personal Planner" data-i18n="auth.rolePersonal">Personal Planner</option>
+                </select>
+              </div>
+              <div class="settings-field">
+                <label for="cycleStartDate" data-i18n="set.cycleStartLabel">Cycle Start Date (Payday)</label>
+                <input id="cycleStartDate" type="date" required>
+              </div>
+              <div class="settings-field">
+                <label for="cycleMode" data-i18n="set.cycleModeLabel">Cycle Schedule</label>
+                <select id="cycleMode">
+                  <option value="monthly">Monthly (same date each month)</option>
+                  <option value="fixed">Fixed number of days</option>
+                </select>
+              </div>
+              <div class="settings-field" id="cycleDurationField">
+                <label for="cycleDurationDays" data-i18n="set.cycleDurationLabel">Cycle Duration (Days)</label>
+                <input id="cycleDurationDays" type="number" min="1" max="365" step="1" required>
+              </div>
+              <div class="settings-field">
+                <label for="totalAllowance" data-i18n="set.totalAllowanceLabel">Total Allowance (Rp)</label>
+                <input id="totalAllowance" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
+                  autocomplete="off" required>
+              </div>
+              <div class="settings-field">
+                <label for="savingTarget" data-i18n="set.savingTargetLabel">Savings Target (Rp)</label>
+                <input id="savingTarget" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
+                  autocomplete="off" required>
+              </div>
+              <div class="settings-actions-row">
+                <button type="submit" class="settings-save">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" />
+                    <path d="M17 21v-8H7v8M7 3v5h8" />
+                  </svg>
+                  <span data-i18n="set.saveChanges">Save Changes</span>
+                </button>
+                <button type="button" class="settings-secondary-btn" id="startNewCycleBtn"
+                  data-i18n="set.startNewCycle">
+                  Start New Cycle Today
+                </button>
+              </div>
+            </form>
           </div>
-          <form class="settings-form" id="changePasswordForm">
-            <div class="settings-field">
-              <label for="currentPassword">Current Password</label>
-              <input id="currentPassword" type="password" autocomplete="current-password"
-                placeholder="Enter current password" required>
-            </div>
-            <div class="settings-field">
-              <label for="newPassword">New Password</label>
-              <input id="newPassword" type="password" minlength="4" autocomplete="new-password"
-                placeholder="Min. 4 characters" required>
-            </div>
-            <div class="settings-field">
-              <label for="confirmNewPassword">Confirm New Password</label>
-              <input id="confirmNewPassword" type="password" minlength="4" autocomplete="new-password"
-                placeholder="Re-enter new password" required>
-            </div>
-            <button type="submit" class="settings-save" id="changePasswordBtn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="11" width="18" height="10" rx="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
-              <span>Update Password</span>
-            </button>
-          </form>
         </div>
 
-        <div class="settings-appearance-row">
-          <div>
-            <strong>Appearance</strong>
-            <span>Switch between Warm Porcelain light and Obsidian dark themes.</span>
-          </div>
-          <button type="button" class="settings-theme-btn" data-theme-toggle="true" aria-pressed="false">
-            <span class="theme-toggle-icon" aria-hidden="true"></span>
-            <span class="theme-toggle-label">Dark mode</span>
+        <div class="settings-group">
+          <button type="button" class="settings-group-toggle" aria-expanded="true">
+            <span>2. Appearance &amp; Language</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
           </button>
+          <div class="settings-group-body">
+            <div class="settings-appearance-row">
+              <div>
+                <strong data-i18n="set.appearanceTitle">Appearance &amp; Language</strong>
+                <span data-i18n="set.appearanceSub">Switch between Warm Porcelain &amp; Obsidian themes, or English
+                  &amp; Bahasa Indonesia.</span>
+              </div>
+              <div class="settings-appearance-actions">
+                <button type="button" class="settings-theme-btn settings-lang-btn" data-lang-toggle="true">EN</button>
+                <button type="button" class="settings-theme-btn" data-theme-toggle="true" aria-pressed="false">
+                  <span class="theme-toggle-icon" aria-hidden="true"></span>
+                  <span class="theme-toggle-label">Dark mode</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <button type="button" class="settings-group-toggle" aria-expanded="true">
+            <span>3. Change Password</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          <div class="settings-group-body">
+            <div class="settings-subsection" id="changePasswordSection">
+              <div class="settings-subsection-head">
+                <h3 class="settings-subsection-title" data-i18n="set.passwordTitle">Change Password</h3>
+                <p class="settings-subsection-sub" data-i18n="set.passwordSub">Update the password for your active
+                  Gamadiem account.</p>
+              </div>
+              <form class="settings-form" id="changePasswordForm">
+                <div class="settings-field">
+                  <label for="currentPassword">Current Password</label>
+                  <input id="currentPassword" type="password" autocomplete="current-password"
+                    placeholder="Enter current password" required>
+                </div>
+                <div class="settings-field">
+                  <label for="newPassword">New Password</label>
+                  <input id="newPassword" type="password" minlength="4" autocomplete="new-password"
+                    placeholder="Min. 4 characters" required>
+                </div>
+                <div class="settings-field">
+                  <label for="confirmNewPassword">Confirm New Password</label>
+                  <input id="confirmNewPassword" type="password" minlength="4" autocomplete="new-password"
+                    placeholder="Re-enter new password" required>
+                </div>
+                <button type="submit" class="settings-save" id="changePasswordBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="11" width="18" height="10" rx="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                  <span data-i18n="set.updatePasswordBtn">Update Password</span>
+                </button>
+              </form>
+            </div>
+          </div>
         </div>
       </section>
 
       <section class="settings-panel hidden" id="budgetPanel" aria-labelledby="budgetPanelTitle">
         <div class="settings-panel-header">
-          <button type="button" class="settings-back-btn" id="backToSettingsBtn">
+          <button type="button" class="settings-back-btn" id="backToSettingsBtn" data-i18n="set.backToSettings">
             ← Back to Settings
           </button>
-          <h2 id="budgetPanelTitle">Category Budgets</h2>
+          <h2 id="budgetPanelTitle" data-i18n="set.catBudgetsTitle">6 Category Budgets</h2>
         </div>
 
         <div class="budget-summary-card" id="budgetSummaryCard">
@@ -310,12 +362,24 @@
               autocomplete="off" required>
             <small class="field-daily-hint" id="budgetSocialDaily">Est. Rp 0/day</small>
           </div>
+          <div class="settings-field">
+            <label for="budgetBills" data-i18n="set.billsBudgetLabel">Bills &amp; Mobile Data Budget (Rp)</label>
+            <input id="budgetBills" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
+              autocomplete="off">
+            <small class="field-daily-hint" id="budgetBillsDaily">Est. Rp 0/day</small>
+          </div>
+          <div class="settings-field">
+            <label for="budgetAcademic" data-i18n="set.academicBudgetLabel">Academic &amp; Other Budget (Rp)</label>
+            <input id="budgetAcademic" class="money-input" type="text" inputmode="numeric" pattern="[0-9.]*"
+              autocomplete="off">
+            <small class="field-daily-hint" id="budgetAcademicDaily">Est. Rp 0/day</small>
+          </div>
           <button type="submit" class="settings-save" id="saveBudgetsBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
               stroke-linejoin="round" aria-hidden="true">
               <path d="M20 6 9 17l-5-5" />
             </svg>
-            <span>Save Category Budgets</span>
+            <span data-i18n="set.saveBudgetsBtn">Save Category Budgets</span>
           </button>
         </form>
       </section>
@@ -327,7 +391,8 @@
     <section class="logout-dialog" role="dialog" aria-modal="true" aria-labelledby="newCycleTitle"
       aria-describedby="newCycleMessage">
       <h2 id="newCycleTitle">Start New Cycle Today</h2>
-      <p id="newCycleMessage">Any unspent Spendable Balance will be moved into your Virtual Piggy Bank, and all past history stays saved.</p>
+      <p id="newCycleMessage">Any unspent Spendable Balance will be moved into your Virtual Piggy Bank, and all past
+        history stays saved.</p>
       <div class="logout-actions">
         <button type="button" class="settings-save" id="confirmNewCycle">Start New Cycle</button>
         <button type="button" class="logout-cancel" id="cancelNewCycle">Cancel</button>

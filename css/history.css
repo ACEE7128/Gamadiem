@@ -29,6 +29,64 @@
   font-size: 0.94rem;
 }
 
+.history-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.quick-period-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+}
+
+.quick-period-pill {
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: transparent;
+  color: var(--ink-700);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quick-period-pill.active {
+  background: var(--ochre-100);
+  color: var(--forest-800);
+}
+
+.export-csv-btn {
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(125, 85, 27, 0.35);
+  background: linear-gradient(180deg, #DFB068 0%, #C9984A 100%);
+  color: var(--forest-ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(154, 107, 37, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  transition: background 0.16s ease, transform 0.12s ease;
+}
+
+.export-csv-btn:hover {
+  background: linear-gradient(180deg, #E5BA6F 0%, #D4A455 100%);
+}
+
+.history-type-filters {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .history-panel {
   background: var(--bg-surface);
   border: 1px solid var(--border-soft);
@@ -127,12 +185,10 @@
   border-radius: var(--radius-md);
   background: var(--bg-input);
   border: 1px solid var(--border-soft);
-  background-image: repeating-linear-gradient(
-    to top,
-    transparent 0,
-    transparent 47px,
-    var(--border-soft) 48px
-  );
+  background-image: repeating-linear-gradient(to top,
+      transparent 0,
+      transparent 47px,
+      var(--border-soft) 48px);
 }
 
 .cashflow-group {
@@ -260,6 +316,10 @@
   color: var(--expense);
 }
 
+.rail-value.is-income-val {
+  color: var(--income);
+}
+
 .rail-stat-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -283,7 +343,7 @@
   color: var(--ink-900);
 }
 
-.top-category > span:first-child {
+.top-category>span:first-child {
   font-weight: 600;
 }
 
@@ -301,26 +361,26 @@
   overflow: hidden;
 }
 
-.category-track > span {
+.category-track>span {
   display: block;
   height: 100%;
   border-radius: var(--radius-pill);
   background: var(--ochre-500);
 }
 
-.top-category:nth-child(1) .category-track > span {
+.top-category:nth-child(1) .category-track>span {
   background: var(--expense);
 }
 
-.top-category:nth-child(2) .category-track > span {
+.top-category:nth-child(2) .category-track>span {
   background: var(--ochre-500);
 }
 
-.top-category:nth-child(3) .category-track > span {
+.top-category:nth-child(3) .category-track>span {
   background: var(--info-teal);
 }
 
-.top-category:nth-child(4) .category-track > span {
+.top-category:nth-child(4) .category-track>span {
   background: var(--forest-500);
 }
 
@@ -537,6 +597,20 @@
   white-space: nowrap;
 }
 
+.transaction-row.is-income {
+  border-color: rgba(23, 120, 91, 0.22);
+}
+
+.transaction-icon.is-income {
+  background: rgba(23, 120, 91, 0.12);
+  border-color: rgba(23, 120, 91, 0.28);
+  color: var(--income);
+}
+
+.transaction-amount.is-income {
+  color: var(--income);
+}
+
 .transaction-actions {
   display: flex;
   gap: 6px;
@@ -620,6 +694,22 @@ html[data-theme="dark"] .ledger-action.is-danger {
   color: var(--expense);
 }
 
+html[data-theme="dark"] .transaction-amount.is-income,
+html[data-theme="dark"] .transaction-icon.is-income,
+html[data-theme="dark"] .rail-value.is-income-val {
+  color: var(--income);
+}
+
+html[data-theme="dark"] .quick-period-pill.active {
+  color: #F0CC88;
+}
+
+html[data-theme="dark"] .export-csv-btn {
+  background: #D9AA5B;
+  border-color: rgba(240, 204, 136, 0.45);
+  color: #090A0D;
+}
+
 html[data-theme="dark"] .spending-trend.trend-down {
   color: #34D399;
 }
@@ -663,11 +753,27 @@ html[data-theme="dark"] .ledger-action.is-primary:hover {
     gap: 8px 12px;
   }
 
-  .transaction-icon { grid-area: icon; }
-  .transaction-info { grid-area: info; }
-  .transaction-amount { grid-area: amount; }
-  .transaction-category { grid-area: cat; justify-self: start; }
-  .transaction-actions { grid-area: actions; justify-self: end; }
+  .transaction-icon {
+    grid-area: icon;
+  }
+
+  .transaction-info {
+    grid-area: info;
+  }
+
+  .transaction-amount {
+    grid-area: amount;
+  }
+
+  .transaction-category {
+    grid-area: cat;
+    justify-self: start;
+  }
+
+  .transaction-actions {
+    grid-area: actions;
+    justify-self: end;
+  }
 
   .transaction-edit {
     grid-template-columns: 1fr;

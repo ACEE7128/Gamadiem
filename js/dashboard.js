@@ -1092,13 +1092,14 @@ if (!isLoggedIn) {
 
   function applySelectedDate(nextKey) {
     const todayKey = localDateKey(new Date());
-    if (!isValidDateKey(nextKey) || nextKey > todayKey) {
+    const resolvedKey = nextKey ? String(nextKey).trim() : todayKey;
+    if (!isValidDateKey(resolvedKey) || resolvedKey > todayKey) {
       showFeedback("Please choose today or a past date.", true);
       datePickerInput.value = selectedDateKey;
       return;
     }
-    if (nextKey === selectedDateKey) return;
-    selectedDateKey = nextKey;
+    if (resolvedKey === selectedDateKey) return;
+    selectedDateKey = resolvedKey;
     if (editingIndex !== null) {
       editingIndex = null;
       resetBuyFormFields();
@@ -1108,21 +1109,34 @@ if (!isLoggedIn) {
     renderDayTransactions();
   }
 
-  datePickerBtn.addEventListener("click", function () {
+  function tryOpenNativeDatePicker() {
     if (typeof datePickerInput.showPicker === "function") {
       try {
         datePickerInput.showPicker();
         return;
       } catch (err) {
-        // Fallback to focus/click below
+        // Native tap or focus handles opening when showPicker is restricted
       }
     }
     datePickerInput.focus();
-    datePickerInput.click();
+  }
+
+  datePickerBtn.addEventListener("click", tryOpenNativeDatePicker);
+
+  datePickerInput.addEventListener("click", function () {
+    if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      tryOpenNativeDatePicker();
+    }
   });
 
   datePickerInput.addEventListener("change", function () {
     applySelectedDate(datePickerInput.value);
+  });
+
+  datePickerInput.addEventListener("blur", function () {
+    if (datePickerInput.value && datePickerInput.value !== selectedDateKey) {
+      applySelectedDate(datePickerInput.value);
+    }
   });
 
   resetTodayBtn.addEventListener("click", function () {

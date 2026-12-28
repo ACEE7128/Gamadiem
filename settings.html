@@ -86,64 +86,68 @@
   </aside>
 
   <div class="main">
-    <header class="topbar">
-      <a class="mobile-brand" href="dashboard.html" aria-label="Gamadiem home">
-        <img src="assets/gamadiem-logo.svg" alt="">
-        <span>Gamadiem</span>
-      </a>
-      <label class="search" for="searchInput">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
-          stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" />
-        </svg>
-        <input id="searchInput" type="search" data-i18n-placeholder="search.settings" placeholder="Search settings..."
-          aria-label="Search">
-      </label>
-      <div class="topbar-right">
-        <div class="profile-menu">
-          <button type="button" class="topbar-user profile-trigger" aria-haspopup="menu" aria-expanded="false"
-            aria-label="Open profile menu">
-            <span class="topbar-avatar" data-user-initial aria-hidden="true"></span>
-            <span class="topbar-user-meta">
-              <span class="topbar-user-name" data-user-name>Student</span>
-              <span class="topbar-user-role" data-user-role>UGM Student</span>
-            </span>
-            <svg class="profile-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
-          <div class="profile-dropdown hidden" role="menu" aria-label="Profile menu">
-            <div class="profile-dropdown-header">
-              <strong data-user-name>Student</strong>
-              <span data-user-role>UGM Student</span>
+    <main class="content settings-content">
+      <header class="page-head-stack">
+        <div class="page-head-row">
+          <a class="brand-pill" href="dashboard.html" aria-label="Gamadiem home">
+            <img src="assets/gamadiem-logo.svg" alt="">
+            <span>Gamadiem</span>
+          </a>
+          <div class="topbar-right">
+            <div class="profile-menu">
+              <button type="button" class="topbar-user profile-trigger" aria-haspopup="menu" aria-expanded="false"
+                aria-label="Open profile menu">
+                <span class="topbar-avatar" data-user-initial aria-hidden="true"></span>
+                <span class="topbar-user-meta">
+                  <span class="topbar-user-name" data-user-name>Student</span>
+                  <span class="topbar-user-role" data-user-role>UGM Student</span>
+                </span>
+                <svg class="profile-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                  aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <div class="profile-dropdown hidden" role="menu" aria-label="Profile menu">
+                <div class="profile-dropdown-header">
+                  <strong data-user-name>Student</strong>
+                  <span data-user-role>UGM Student</span>
+                </div>
+                <a class="profile-menu-item" href="settings.html#budget" role="menuitem">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 19h16M7 15v-4M12 15V7M17 15v-6" />
+                  </svg>
+                  <span data-i18n="topbar.categoryBudgets">Category Budgets</span>
+                </a>
+                <button type="button" class="profile-menu-item" data-theme-toggle="true" role="menuitem">
+                  <span class="theme-toggle-icon" aria-hidden="true"></span>
+                  <span class="theme-toggle-label">Dark mode</span>
+                </button>
+                <div class="profile-menu-sep" role="separator"></div>
+                <a class="profile-menu-item profile-logout" href="#" id="logoutLink" role="menuitem">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+                  </svg>
+                  <span data-i18n="topbar.logout">Log out</span>
+                </a>
+              </div>
             </div>
-            <a class="profile-menu-item" href="settings.html#budget" role="menuitem">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 19h16M7 15v-4M12 15V7M17 15v-6" />
-              </svg>
-              <span data-i18n="topbar.categoryBudgets">Category Budgets</span>
-            </a>
-            <button type="button" class="profile-menu-item" data-theme-toggle="true" role="menuitem">
-              <span class="theme-toggle-icon" aria-hidden="true"></span>
-              <span class="theme-toggle-label">Dark mode</span>
-            </button>
-            <div class="profile-menu-sep" role="separator"></div>
-            <a class="profile-menu-item profile-logout" href="#" id="logoutLink" role="menuitem">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
-              </svg>
-              <span data-i18n="topbar.logout">Log out</span>
-            </a>
           </div>
         </div>
-      </div>
-    </header>
-
-    <main class="content settings-content">
+        <div class="page-toolbar-row">
+          <label class="search" for="searchInput">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input id="searchInput" type="search" data-i18n-placeholder="search.settings" placeholder="Search settings..."
+              aria-label="Search">
+          </label>
+        </div>
+      </header>
       <header class="settings-header">
         <span class="eyebrow" data-i18n="set.eyebrow">Preferences &amp; Budgets</span>
         <h1 class="settings-title" data-i18n="set.title">Settings</h1>

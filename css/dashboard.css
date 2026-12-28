@@ -435,29 +435,40 @@ select:focus-visible,
 }
 
 /* =========================================================
-   TOPBAR & PROFILE MENU
+   INLINE HEADER ROW & PROFILE MENU
    ========================================================= */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
+.page-head-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.page-head-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 18px 34px;
-  background: rgba(245, 244, 240, 0.92);
-  border-bottom: 1px solid var(--border-soft);
-  backdrop-filter: blur(6px);
+  gap: 10px;
+  width: 100%;
 }
 
+.page-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.page-toolbar-row .search {
+  width: min(100%, 340px);
+}
+
+.brand-pill,
 .mobile-brand {
-  display: none;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   min-width: 42px;
   min-height: 42px;
-  padding: 5px 10px 5px 6px;
+  padding: 5px 13px 5px 7px;
   border-radius: var(--radius-pill);
   background: var(--bg-surface);
   border: 1px solid var(--border-soft);
@@ -465,30 +476,23 @@ select:focus-visible,
   color: var(--forest-800);
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1.04rem;
   flex-shrink: 0;
   box-shadow: var(--shadow-sm);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 
+.brand-pill:hover,
+.mobile-brand:hover {
+  border-color: var(--forest-600);
+  background: var(--bg-subtle);
+}
+
+.brand-pill img,
 .mobile-brand img {
-  width: 28px;
-  height: 28px;
-}
-
-.topbar-greeting h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.38rem, 2.2vw, 1.85rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--ink-900);
-  line-height: 1.2;
-}
-
-.topbar-subtitle {
-  margin: 2px 0 0;
-  font-size: 0.86rem;
-  color: #585D68;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
 }
 
 .topbar-right {
@@ -496,6 +500,7 @@ select:focus-visible,
   align-items: center;
   gap: 8px;
   margin-left: auto;
+  flex-shrink: 0;
 }
 
 .topbar-quick-pill {
@@ -815,6 +820,7 @@ select:focus-visible,
 
 .date-picker-wrap {
   position: relative;
+  display: inline-flex;
 }
 
 .date-btn {
@@ -831,18 +837,25 @@ select:focus-visible,
   font-size: 0.9rem;
   cursor: pointer;
   box-shadow: var(--shadow-sm);
-  transition: border-color 0.18s ease, background-color 0.18s ease;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .date-btn svg {
   width: 16px;
   height: 16px;
   color: var(--forest-800);
+  flex-shrink: 0;
 }
 
+.date-picker-wrap:hover .date-btn,
 .date-btn:hover {
   border-color: var(--forest-600);
   background: var(--bg-subtle);
+}
+
+.date-picker-wrap:focus-within .date-btn {
+  border-color: var(--forest-600);
+  box-shadow: 0 0 0 3px var(--forest-100);
 }
 
 .date-btn.is-past-date {
@@ -854,10 +867,36 @@ select:focus-visible,
 .date-picker-native {
   position: absolute;
   inset: 0;
-  opacity: 0;
+  z-index: 2;
   width: 100%;
   height: 100%;
-  pointer-events: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: transparent;
+  opacity: 0.01;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.date-picker-native::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.date-picker-native::-webkit-date-and-time-value {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  text-align: left;
 }
 
 .date-today-btn,
@@ -2338,7 +2377,7 @@ html[data-theme="dark"] .wishlist-done-btn:hover {
 
 @media (max-width: 860px) {
   html {
-    scroll-padding-top: 84px;
+    scroll-padding-top: 20px;
     scroll-padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
   }
 
@@ -2444,30 +2483,38 @@ html[data-theme="dark"] .wishlist-done-btn:hover {
     margin-left: 0;
   }
 
+  .brand-pill,
   .mobile-brand {
-    display: inline-flex;
+    min-height: 40px;
+    padding: 4px 11px 4px 6px;
+    font-size: 0.98rem;
   }
 
-  .topbar {
-    padding: 11px 14px;
-    gap: 8px;
+  .brand-pill img,
+  .mobile-brand img {
+    width: 24px;
+    height: 24px;
+  }
+
+  .topbar-right {
+    gap: 6px;
   }
 
   .topbar-quick-pill {
-    min-height: 42px;
+    min-height: 40px;
     padding: 0 10px;
     font-size: 0.74rem;
   }
 
   .topbar-theme-icon-btn,
   .topbar-quick-pill.lang-toggle-pill {
-    width: 42px;
-    min-width: 42px;
+    width: 40px;
+    min-width: 40px;
     padding: 0;
   }
 
   .content {
-    padding: 16px 14px calc(118px + env(safe-area-inset-bottom, 0px));
+    padding: 14px 14px calc(118px + env(safe-area-inset-bottom, 0px));
     gap: 16px;
   }
 
@@ -2566,8 +2613,19 @@ html[data-theme="dark"] .wishlist-done-btn:hover {
   }
 
   .topbar-user.profile-trigger {
-    padding: 5px 10px 5px 5px;
-    gap: 6px;
+    min-height: 40px;
+    padding: 3px 9px 3px 4px;
+    gap: 5px;
+  }
+
+  .topbar-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 0.88rem;
+  }
+
+  .page-toolbar-row .search {
+    width: 100%;
   }
 
   .search {
@@ -2638,25 +2696,66 @@ html[data-theme="dark"] .wishlist-done-btn:hover {
     justify-content: space-between;
   }
 
+  .pill-toolbar {
+    gap: 8px;
+  }
+
+  .pill-toolbar-left,
+  .date-controls {
+    gap: 8px;
+  }
+
+  .date-btn,
+  .date-today-btn,
+  .toolbar-pill-link {
+    min-height: 40px;
+    padding: 7px 13px;
+    font-size: 0.84rem;
+  }
+
+  /* Compact expandable search pill button on mobile toolbar */
   .pill-toolbar .search {
+    flex: 0 0 40px;
+    width: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    margin-left: auto;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .pill-toolbar .search input {
+    width: 0;
+    min-width: 0;
+    padding: 0;
+    opacity: 0;
+  }
+
+  .pill-toolbar .search:focus-within,
+  .pill-toolbar .search.has-value,
+  .pill-toolbar .search:has(input:not(:placeholder-shown)) {
+    flex: 1 0 100%;
     width: 100%;
+    padding: 0 14px;
+    justify-content: flex-start;
+    gap: 8px;
+    cursor: text;
+  }
+
+  .pill-toolbar .search:focus-within input,
+  .pill-toolbar .search.has-value input,
+  .pill-toolbar .search:has(input:not(:placeholder-shown)) input {
+    width: 100%;
+    padding: 8px 0;
+    opacity: 1;
   }
 }
 
 @media (min-width: 861px) {
-  .topbar {
-    position: static;
-    width: 100%;
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 26px 34px 0;
-    background: transparent;
-    border-bottom: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
   .content {
-    padding: 16px 34px 48px;
+    padding: 24px 34px 48px;
   }
 }

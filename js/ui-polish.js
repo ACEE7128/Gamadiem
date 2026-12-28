@@ -172,7 +172,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 3. Quick-Amount Chips on Dashboard Buy Form
+  // 3. Mobile Expandable Search Pill State + Quick-Amount Chips on Dashboard Buy Form
+  const globalSearchInput = document.getElementById('searchInput');
+  if (globalSearchInput && globalSearchInput.closest('.search')) {
+    const searchLabel = globalSearchInput.closest('.search');
+    const syncSearchHasValue = () => {
+      searchLabel.classList.toggle('has-value', Boolean(globalSearchInput.value.trim()));
+    };
+    globalSearchInput.addEventListener('input', syncSearchHasValue);
+    globalSearchInput.addEventListener('search', syncSearchHasValue);
+    syncSearchHasValue();
+  }
+
   const priceInput = document.getElementById('price');
   if (priceInput && priceInput.parentElement && !priceInput.parentElement.querySelector('.quick-price-chips')) {
     const presets = [10000, 15000, 25000, 50000];
@@ -416,13 +427,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         const now = new Date();
+        const activeDateInput = document.getElementById('datePickerInput');
+        const activeDateKey =
+          activeDateInput && /^\d{4}-\d{2}-\d{2}$/.test(activeDateInput.value)
+            ? activeDateInput.value
+            : GamadiemFinance.localDateKey(now);
         const tx = {
           id: String(now.getTime()) + '-' + Math.random().toString(36).slice(2, 7),
           name,
           amount,
           category: qlSelectedCategory,
           notes,
-          date: GamadiemFinance.localDateKey(now),
+          date: activeDateKey,
           createdAt: now.toISOString()
         };
         const currentHistory = GamadiemFinance.readHistory();

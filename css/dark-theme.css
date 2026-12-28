@@ -163,6 +163,7 @@ html[data-theme="dark"] .wishlist-progress-track {
   }
 }
 
+html[data-theme="dark"] .brand-pill,
 html[data-theme="dark"] .mobile-brand {
   color: #F0CC88;
 }

@@ -542,6 +542,14 @@ html[data-theme="dark"] .settings-appearance-row .settings-lang-btn .lang-opt.is
   }
 }
 
+.settings-action-row {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
 @media (max-width: 680px) {
   .settings-panel {
     padding: 20px 18px;
@@ -552,7 +560,9 @@ html[data-theme="dark"] .settings-appearance-row .settings-lang-btn .lang-opt.is
     grid-template-columns: 1fr;
   }
 
-  .settings-save {
+  .settings-save,
+  .settings-action-row .settings-nav-btn {
     width: 100%;
+    justify-content: center;
   }
 }

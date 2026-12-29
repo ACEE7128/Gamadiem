@@ -861,6 +861,35 @@ if (!authenticated) {
     });
   }
 
+  const syncSheetsBtn = document.getElementById("syncSheetsBtn");
+  if (syncSheetsBtn) {
+    syncSheetsBtn.addEventListener("click", function () {
+      const fin = window.GamadiemFinance;
+      if (!fin || typeof fin.loadSettings !== "function" || typeof fin.syncCycleToSheets !== "function") return;
+      const activeSettings = fin.loadSettings();
+      if (!activeSettings || !fin.isValidSheetsWebhookUrl(activeSettings.sheetsWebhookUrl)) {
+        showFeedback("Connect your Google Sheets URL first in Settings → 4. Google Sheets Cycle Report.", true);
+        return;
+      }
+      syncSheetsBtn.disabled = true;
+      fin.syncCycleToSheets(activeSettings, transactions, { mode: "current" })
+        .then(function (res) {
+          if (res && res.sent) {
+            showFeedback("Synced cycle report (" + res.payload.cycleStartKey + " to " + res.payload.cycleEndKey + ") to Google Sheets.", false);
+          } else {
+            showFeedback((res && res.error) || "Could not sync report to Google Sheets.", true);
+          }
+        })
+        .catch(function (err) {
+          console.error("Google Sheets sync failed:", err);
+          showFeedback("Network error while syncing to Google Sheets.", true);
+        })
+        .finally(function () {
+          syncSheetsBtn.disabled = false;
+        });
+    });
+  }
+
   searchInput.addEventListener("input", renderTransactions);
   // Month and date filters are exclusive so the active period is never ambiguous.
   monthInput.addEventListener("input", function () {

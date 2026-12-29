@@ -102,6 +102,9 @@
     const roleLabel = typeof value.roleLabel === "string" && value.roleLabel.trim()
       ? value.roleLabel.trim().slice(0, 40)
       : "UGM Student";
+    const sheetsWebhookUrl = typeof value.sheetsWebhookUrl === "string" && isValidSheetsWebhookUrl(value.sheetsWebhookUrl)
+      ? value.sheetsWebhookUrl.trim()
+      : "";
     const monthlySnapshots = normalizeMonthlySnapshots(value.monthlySnapshots);
     const currentMonthKey = localDateKey(new Date()).slice(0, 7);
     if (Number.isSafeInteger(totalAllowance) && totalAllowance > 0) {
@@ -136,6 +139,7 @@
       rolloverSavings: rolloverSavings,
       lastSettledCycleStart: lastSettledCycleStart,
       roleLabel: roleLabel,
+      sheetsWebhookUrl: sheetsWebhookUrl,
       monthlySnapshots: monthlySnapshots,
       budgets: budgets
     };
@@ -1067,8 +1071,151 @@
     syncAccountToRtdb(true);
   };
 
+  function isValidSheetsWebhookUrl(url) {
+    if (typeof url !== "string") return false;
+    const trimmed = url.trim();
+    if (!trimmed) return false;
+    return /^https:\/\/script\.(google|googleusercontent)\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec(\?.*)?$/i.test(trimmed);
+  }
+
+  function buildCycleSheetsPayload(settings, history, options) {
+    const opts = options && typeof options === "object" ? options : {};
+    const now = opts.now instanceof Date ? opts.now : new Date();
+    const activeWindow = getCurrentCycleWindow(settings, now);
+    let targetWindow = activeWindow;
+
+    if (opts.mode === "previous") {
+      const parts = activeWindow.cycleStartKey.split("-").map(Number);
+      const prevEndDate = new Date(parts[0], parts[1] - 1, parts[2] - 1);
+      targetWindow = getCurrentCycleWindow(settings, prevEndDate);
+    }
+
+    const list = Array.isArray(history) ? history : [];
+    const cycleTxs = [];
+    const spentByCategory = {};
+    CATEGORY_DEFS.forEach(function (def) {
+      spentByCategory[def.key] = 0;
+    });
+
+    let totalSpent = 0;
+    let cycleIncomeExtra = 0;
+    for (let i = 0; i < list.length; i += 1) {
+      const tx = list[i];
+      if (!tx || typeof tx !== "object") continue;
+      const key = getTransactionDateKey(tx);
+      if (!key || key < targetWindow.cycleStartKey || key > targetWindow.cycleEndKey) continue;
+      const amount = Number(tx.amount);
+      if (!Number.isFinite(amount) || amount <= 0) continue;
+
+      cycleTxs.push({
+        date: key,
+        type: tx.type === "income" ? "income" : "expense",
+        name: String(tx.name || ""),
+        category: tx.type === "income" ? "Income" : String(tx.category || "Food"),
+        amount: Math.round(amount),
+        notes: String(tx.notes || "")
+      });
+
+      if (tx.type === "income") {
+        cycleIncomeExtra += Math.round(amount);
+      } else {
+        totalSpent += Math.round(amount);
+        const catKey = categoryKeyFromLabel(tx.category);
+        spentByCategory[catKey] = (spentByCategory[catKey] || 0) + Math.round(amount);
+      }
+    }
+
+    const extraFunds = opts.mode === "previous"
+      ? (settings.extraFundsCycleStart === targetWindow.cycleStartKey ? (Number(settings.extraFunds) || 0) : cycleIncomeExtra)
+      : (settings.extraFundsCycleStart === targetWindow.cycleStartKey ? (Number(settings.extraFunds) || 0) : 0);
+
+    const netAllowance = settings.totalAllowance - settings.rentPrice - settings.electricity - settings.savingTarget + extraFunds;
+    const remainingBalance = typeof opts.sweptAmount === "number"
+      ? opts.sweptAmount
+      : Math.max(0, netAllowance - totalSpent);
+
+    const budgets = settings.budgets || {};
+    const categories = CATEGORY_DEFS.map(function (def) {
+      return {
+        key: def.key,
+        label: def.label,
+        budget: Number(budgets[def.key]) || 0,
+        spent: spentByCategory[def.key] || 0
+      };
+    });
+
+    return {
+      accountName: settings.name || "Student",
+      cycleStartKey: targetWindow.cycleStartKey,
+      cycleEndKey: targetWindow.cycleEndKey,
+      totalAllowance: settings.totalAllowance,
+      rentPrice: settings.rentPrice,
+      electricity: settings.electricity,
+      savingTarget: settings.savingTarget,
+      extraFunds: extraFunds,
+      totalSpent: totalSpent,
+      remainingBalance: remainingBalance,
+      categories: categories,
+      transactions: cycleTxs,
+      syncedAt: new Date().toISOString()
+    };
+  }
+
+  function syncCycleToSheets(settings, history, options) {
+    const opts = options && typeof options === "object" ? options : {};
+    const url = settings && typeof settings.sheetsWebhookUrl === "string" ? settings.sheetsWebhookUrl.trim() : "";
+    if (!isValidSheetsWebhookUrl(url)) {
+      return Promise.resolve({ sent: false, reason: "missing_url" });
+    }
+
+    const payload = buildCycleSheetsPayload(settings, history, opts);
+    const LAST_SHEETS_KEY = "gamadiem_last_sheets_cycle";
+    if (opts.auto) {
+      try {
+        if (localStorage.getItem(LAST_SHEETS_KEY) === payload.cycleStartKey) {
+          return Promise.resolve({ sent: false, reason: "already_synced" });
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    // text/plain avoids CORS preflight while still letting us read Apps Script's JSON { ok: true/false } response.
+    return fetch(url, {
+      method: "POST",
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).then(function (response) {
+      return response.text().then(function (text) {
+        let parsed = null;
+        try {
+          parsed = JSON.parse(text);
+        } catch (e) {
+          parsed = null;
+        }
+        if (!response.ok || !parsed || parsed.ok !== true) {
+          const msg = parsed && parsed.error
+            ? parsed.error
+            : "Apps Script did not return OK. Check that Deploy -> Who has access is set to 'Anyone'.";
+          return { sent: false, error: msg, payload: payload };
+        }
+        if (opts.auto) {
+          try {
+            localStorage.setItem(LAST_SHEETS_KEY, payload.cycleStartKey);
+          } catch (e) {
+            // Ignore storage errors
+          }
+        }
+        return { sent: true, payload: payload };
+      });
+    });
+  }
+
   global.GamadiemFinance.saveSettings = saveSettings;
   global.GamadiemFinance.saveHistory = saveHistory;
+  global.GamadiemFinance.isValidSheetsWebhookUrl = isValidSheetsWebhookUrl;
+  global.GamadiemFinance.syncCycleToSheets = syncCycleToSheets;
   global.GamadiemFinance.syncAccountToRtdb = syncAccountToRtdb;
   global.GamadiemFinance.syncRecoveredAccountToRtdb = syncRecoveredAccountToRtdb;
   global.GamadiemFinance.listenUserFromRtdb = listenUserFromRtdb;

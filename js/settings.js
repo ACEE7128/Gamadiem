@@ -160,6 +160,8 @@ if (!authenticated) {
     budgetElectricityInput.value = savedSettings.electricity.toLocaleString("id-ID");
     cycleDurationInput.value = String(savedSettings.cycleDurationDays);
     document.getElementById("savingTarget").value = savedSettings.savingTarget.toLocaleString("id-ID");
+    const sheetsUrlEl = document.getElementById("sheetsWebhookUrl");
+    if (sheetsUrlEl) sheetsUrlEl.value = savedSettings.sheetsWebhookUrl || "";
     syncCycleModeUI();
     const budgets = savedSettings.budgets || { food: 0, transport: 0, groceries: 0, social: 0 };
     budgetFields.forEach(function (field) {
@@ -470,6 +472,7 @@ if (!authenticated) {
       extraFundsCycleStart: settings.extraFundsCycleStart,
       rolloverSavings: settings.rolloverSavings,
       lastSettledCycleStart: settings.lastSettledCycleStart,
+      sheetsWebhookUrl: settings.sheetsWebhookUrl,
       budgets: settings.budgets
     });
 
@@ -522,9 +525,14 @@ if (!authenticated) {
       return;
     }
     try {
+      const prevSettings = settings;
       const history = finance.readHistory();
-      const result = finance.startNewCycleToday(settings, history, new Date());
+      const result = finance.startNewCycleToday(prevSettings, history, new Date());
       settings = result.settings;
+      if (prevSettings.sheetsWebhookUrl && typeof finance.syncCycleToSheets === "function") {
+        finance.syncCycleToSheets(prevSettings, history, { mode: "current", sweptAmount: result.sweptAmount, auto: true })
+          .catch(function (err) { console.error("Google Sheets cycle sync failed:", err); });
+      }
       try {
         localStorage.setItem("gamadiem_last_cycle_start", settings.cycleStartDate);
       } catch (e) {
@@ -600,6 +608,7 @@ if (!authenticated) {
       extraFundsCycleStart: settings.extraFundsCycleStart,
       rolloverSavings: settings.rolloverSavings,
       lastSettledCycleStart: settings.lastSettledCycleStart,
+      sheetsWebhookUrl: settings.sheetsWebhookUrl,
       budgets: budgets
     });
 
@@ -627,6 +636,63 @@ if (!authenticated) {
       showFeedback("Could not save category budgets. Please check your browser storage.", true);
     }
   });
+
+  const sheetsSyncForm = document.getElementById("sheetsSyncForm");
+  const sheetsWebhookUrlInput = document.getElementById("sheetsWebhookUrl");
+  const syncSheetsNowBtn = document.getElementById("syncSheetsNowBtn");
+
+  if (sheetsSyncForm && sheetsWebhookUrlInput) {
+    sheetsSyncForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!settings) {
+        showFeedback("Account settings are not available yet.", true);
+        return;
+      }
+      const rawUrl = sheetsWebhookUrlInput.value.trim();
+      if (rawUrl && (!finance.isValidSheetsWebhookUrl || !finance.isValidSheetsWebhookUrl(rawUrl))) {
+        showFeedback("Enter a valid Google Apps Script URL ending in /exec (or leave blank to disconnect).", true);
+        sheetsWebhookUrlInput.focus();
+        return;
+      }
+      const updated = finance.normalizeSettings(Object.assign({}, settings, { sheetsWebhookUrl: rawUrl }));
+      if (!updated) {
+        showFeedback("Could not update Google Sheets URL.", true);
+        return;
+      }
+      settings = finance.saveSettings(updated);
+      populateForm(settings);
+      showFeedback(rawUrl ? "Google Sheets auto-report URL saved." : "Google Sheets auto-report disconnected.", false);
+    });
+  }
+
+  if (syncSheetsNowBtn && sheetsWebhookUrlInput) {
+    syncSheetsNowBtn.addEventListener("click", function () {
+      if (!settings || typeof finance.syncCycleToSheets !== "function") return;
+      const activeUrl = sheetsWebhookUrlInput.value.trim() || settings.sheetsWebhookUrl || "";
+      if (!finance.isValidSheetsWebhookUrl || !finance.isValidSheetsWebhookUrl(activeUrl)) {
+        showFeedback("Paste and save a valid Google Apps Script Web App URL first.", true);
+        sheetsWebhookUrlInput.focus();
+        return;
+      }
+      const syncSettings = Object.assign({}, settings, { sheetsWebhookUrl: activeUrl });
+      syncSheetsNowBtn.disabled = true;
+      finance.syncCycleToSheets(syncSettings, finance.readHistory(), { mode: "current" })
+        .then(function (res) {
+          if (res && res.sent) {
+            showFeedback("Synced cycle report (" + res.payload.cycleStartKey + " to " + res.payload.cycleEndKey + ") to Google Sheets.", false);
+          } else {
+            showFeedback((res && res.error) || "Could not send report. Check your Google Apps Script URL.", true);
+          }
+        })
+        .catch(function (err) {
+          console.error("Google Sheets sync failed:", err);
+          showFeedback("Network error while syncing to Google Sheets.", true);
+        })
+        .finally(function () {
+          syncSheetsNowBtn.disabled = false;
+        });
+    });
+  }
 
   const logoutModal = document.getElementById("logoutModal");
   const logoutLink = document.getElementById("logoutLink");

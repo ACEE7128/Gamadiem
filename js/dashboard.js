@@ -840,6 +840,15 @@ if (!isLoggedIn) {
       if (settledNow || (previousCycleStart && balances.cycleStartKey > previousCycleStart)) {
         localStorage.setItem(LAST_CYCLE_START_KEY, balances.cycleStartKey);
         showRolloverBanner(sweptAmount);
+        if (financialSettings.sheetsWebhookUrl && typeof window.GamadiemFinance.syncCycleToSheets === "function") {
+          window.GamadiemFinance.syncCycleToSheets(financialSettings, state.history, {
+            mode: "previous",
+            sweptAmount: sweptAmount,
+            auto: true
+          }).catch(function (err) {
+            console.error("Automatic Google Sheets cycle sync failed:", err);
+          });
+        }
         showFeedback(
           sweptAmount > 0
             ? "New budget cycle started — " + formatRupiah(sweptAmount) + " leftover moved to Virtual Piggy Bank."

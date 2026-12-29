@@ -261,7 +261,11 @@ if (!authenticated) {
     if (!notice) {
       notice = document.createElement("p");
       notice.className = "settings-search-empty hidden";
-      panel.insertBefore(notice, anchorEl);
+      if (anchorEl && anchorEl.parentNode === panel) {
+        panel.insertBefore(notice, anchorEl);
+      } else {
+        panel.appendChild(notice);
+      }
     }
     return notice;
   }
@@ -659,9 +663,14 @@ if (!authenticated) {
         showFeedback("Could not update Google Sheets URL.", true);
         return;
       }
-      settings = finance.saveSettings(updated);
-      populateForm(settings);
-      showFeedback(rawUrl ? "Google Sheets auto-report URL saved." : "Google Sheets auto-report disconnected.", false);
+      try {
+        settings = finance.saveSettings(updated);
+        populateForm(settings);
+        showFeedback(rawUrl ? "Google Sheets auto-report URL saved." : "Google Sheets auto-report disconnected.", false);
+      } catch (err) {
+        console.error("Could not save Google Sheets URL.", err);
+        showFeedback("Could not save Google Sheets URL. Please sign in again or check browser storage.", true);
+      }
     });
   }
 
